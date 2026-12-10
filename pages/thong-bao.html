@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thông báo | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -42,14 +43,23 @@
 
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script>
     const icons = {
       DOI_TRANG_THAI: 'fa-sync-alt',
       PHONG_VAN: 'fa-calendar-check',
       TIN_SAP_HET_HAN: 'fa-exclamation-triangle',
-      DON_MOI: 'fa-file-alt'
+      DON_MOI: 'fa-file-alt',
+      THONG_BAO_GIANG_VIEN: 'fa-bullhorn'
     };
-    document.getElementById('tb-list').innerHTML = THONG_BAO.map(tb => `
+    const publicAnnouncements = readPortalValue(PORTAL_KEYS.publicAnnouncements, []).map(item => ({
+      Loai: 'THONG_BAO_GIANG_VIEN',
+      TieuDe: item.title,
+      NoiDung: item.message,
+      DaDoc: false,
+      NgayTao: item.at
+    }));
+    document.getElementById('tb-list').innerHTML = [...publicAnnouncements, ...THONG_BAO].map(tb => `
       <div class="tb-item ${tb.DaDoc ? '' : 'unread'}">
         <div class="tb-icon"><i class="fas ${icons[tb.Loai] || 'fa-bell'}"></i></div>
         <div class="tb-content">

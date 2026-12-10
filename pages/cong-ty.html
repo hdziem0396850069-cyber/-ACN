@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Công ty | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -32,34 +33,66 @@
   <div class="page-header">
     <div class="container">
       <h1>Doanh nghiệp đối tác</h1>
-      <p>Các công ty đã được duyệt (TrangThaiDuyet = DA_DUYET)</p>
     </div>
   </div>
 
   <div class="container" style="padding:24px 16px;">
+    <div class="company-toolbar">
+      <input id="companySearch" class="form-control" type="search" placeholder="Tìm theo tên công ty hoặc tỉnh/thành">
+      <select id="companyProvince" class="form-control" aria-label="Lọc theo tỉnh thành">
+        <option value="">Tất cả địa điểm</option>
+      </select>
+    </div>
     <div class="company-grid" id="company-list"></div>
   </div>
 
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script>
-    document.getElementById('company-list').innerHTML = DOANH_NGHIEP.map(dn => {
-      const tinh = TINH_THANH.find(t => t.MaTinhThanh === dn.MaTinhThanh);
-      const soTin = TIN_TUYEN_DUNG.filter(t => t.MaDoanhNghiep === dn.MaDoanhNghiep).length;
-      return `
-        <div class="company-card">
-          <img src="${dn.LinkLogo}" class="company-logo" alt="">
-          <h3>${dn.TenDoanhNghiep}</h3>
-          <p><i class="fas fa-map-marker-alt"></i> ${tinh ? tinh.TenTinhThanh : ''}</p>
-          <p><i class="fas fa-users"></i> Quy mô: ${dn.QuyMo}</p>
-          <p class="so-tin">${soTin} tin đang tuyển</p>
-          <a href="viec-lam.html?company=${dn.MaDoanhNghiep}" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:12px;">Xem việc làm</a>
-        </div>
-      `;
-    }).join('');
+    const provinceSelect = document.getElementById('companyProvince');
+    provinceSelect.insertAdjacentHTML('beforeend', TINH_THANH.map(tinh =>
+      `<option value="${tinh.MaTinhThanh}">${tinh.TenTinhThanh}</option>`
+    ).join(''));
+
+    function renderCompanies() {
+      const keyword = document.getElementById('companySearch').value.trim().toLowerCase();
+      const province = Number(provinceSelect.value);
+      const filtered = DOANH_NGHIEP.filter(dn => {
+        const tinh = TINH_THANH.find(t => t.MaTinhThanh === dn.MaTinhThanh);
+        const searchable = `${dn.TenDoanhNghiep} ${tinh?.TenTinhThanh || ''} ${dn.QuyMo}`.toLowerCase();
+        return (!keyword || searchable.includes(keyword))
+          && (!province || dn.MaTinhThanh === province);
+      });
+
+      document.getElementById('company-list').innerHTML = filtered.length ? filtered.map(dn => {
+        const tinh = TINH_THANH.find(t => t.MaTinhThanh === dn.MaTinhThanh);
+        const soTin = TIN_TUYEN_DUNG.filter(t => t.MaDoanhNghiep === dn.MaDoanhNghiep).length;
+        const logo = dn.LinkLogo?.startsWith('assets/') ? `../${dn.LinkLogo}` : dn.LinkLogo;
+        return `
+          <div class="company-card">
+            <img src="${logo}" class="company-logo" alt="${dn.TenDoanhNghiep}">
+            <h3>${dn.TenDoanhNghiep}</h3>
+            <p><i class="fas fa-map-marker-alt"></i> ${tinh ? tinh.TenTinhThanh : ''}</p>
+            <p><i class="fas fa-users"></i> Quy mô: ${dn.QuyMo}</p>
+            <p class="so-tin">${soTin} tin đang tuyển</p>
+            <div style="display:grid;gap:8px;margin-top:12px;">
+              <a href="viec-lam.html?company=${dn.MaDoanhNghiep}" class="btn btn-outline" style="width:100%;justify-content:center;">Xem việc làm</a>
+              ${dn.LinkFanpage ? `<a href="${dn.LinkFanpage}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fab fa-facebook"></i> Fanpage công ty</a>` : ''}
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty-state"><i class="fas fa-building"></i><h3>Không tìm thấy công ty</h3><p>Hãy thử tên hoặc địa điểm khác.</p></div>';
+    }
+
+    document.getElementById('companySearch').addEventListener('input', renderCompanies);
+    provinceSelect.addEventListener('change', renderCompanies);
+    renderCompanies();
   </script>
   <script src="../css/js/portal.js?v=2"></script>
   <style>
+    .company-toolbar { display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:12px;margin-bottom:16px }
+    .company-toolbar .form-control { width:100% }
+    @media(max-width:600px){.company-toolbar{grid-template-columns:1fr}}
     .company-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dành cho doanh nghiệp | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -33,7 +34,6 @@
   <div class="page-header">
     <div class="container">
       <h1>Dashboard doanh nghiệp</h1>
-      <p>Quản lý tin tuyển dụng & ứng viên (vai trò DOANH_NGHIEP)</p>
     </div>
   </div>
 
@@ -41,25 +41,25 @@
     <div class="stats-grid" style="margin-bottom:24px;">
       <div class="stat-card">
         <i class="fas fa-briefcase"></i>
-        <div><strong>5</strong><span>Tin đang tuyển</span></div>
+        <div><strong data-employer-stat="jobs">0</strong><span>Tin đang tuyển</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-file-alt"></i>
-        <div><strong>42</strong><span>Đơn ứng tuyển</span></div>
+        <div><strong data-employer-stat="applications">0</strong><span>Đơn ứng tuyển</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-user-check"></i>
-        <div><strong>8</strong><span>Đang phỏng vấn</span></div>
+        <div><strong data-employer-stat="interviews">0</strong><span>Đang phỏng vấn</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-handshake"></i>
-        <div><strong>3</strong><span>Đã nhận offer</span></div>
+        <div><strong data-employer-stat="offers">0</strong><span>Đã nhận offer</span></div>
       </div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
       <h2 style="font-size:18px;">Tin tuyển dụng của bạn</h2>
-      <button class="btn btn-primary"><i class="fas fa-plus"></i> Đăng tin mới</button>
+      <button class="btn btn-primary" id="employerCreateJob"><i class="fas fa-plus"></i> Đăng tin mới</button>
     </div>
 
     <table class="table">
@@ -73,33 +73,29 @@
           <th></th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td><strong>Thực tập sinh Frontend ReactJS</strong></td>
-          <td><span class="badge-status dang-tuyen">Đang tuyển</span></td>
-          <td>18</td>
-          <td>30/11/2026</td>
-          <td>1280</td>
-          <td><a href="ung-tuyen.html" class="link-more">Quản lý</a></td>
-        </tr>
-        <tr>
-          <td><strong>Thực tập sinh DevOps / Cloud</strong></td>
-          <td><span class="badge-status dang-tuyen">Đang tuyển</span></td>
-          <td>9</td>
-          <td>25/11/2026</td>
-          <td>710</td>
-          <td><a href="ung-tuyen.html" class="link-more">Quản lý</a></td>
-        </tr>
-        <tr>
-          <td><strong>Intern Backend Node.js</strong></td>
-          <td><span class="badge-status cho-duyet">Chờ duyệt</span></td>
-          <td>0</td>
-          <td>15/12/2026</td>
-          <td>0</td>
-          <td><a href="dang-tin.html" class="link-more">Sửa</a></td>
-        </tr>
-      </tbody>
+      <tbody></tbody>
     </table>
+
+    <section class="dashboard-panel employer-candidates">
+      <div class="panel-toolbar">
+        <h2>Quản lý ứng viên</h2>
+        <div class="candidate-tools">
+          <input id="employerCandidateSearch" class="form-control" type="search" placeholder="Tìm ứng viên hoặc vị trí">
+          <select id="employerCandidateStatus" class="form-control" aria-label="Lọc trạng thái ứng viên">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="DA_NOP">Đã nộp</option><option value="DA_XEM">Đã xem</option>
+            <option value="PHONG_VAN">Phỏng vấn</option><option value="DAT">Đạt</option><option value="KHONG_DAT">Không đạt</option>
+          </select>
+          <button class="btn btn-outline" id="employerExportApplicants"><i class="fas fa-download"></i> Xuất CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Ứng viên</th><th>Vị trí</th><th>CV / Điểm AI</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="employerCandidateTable"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <style>
@@ -115,9 +111,15 @@
     .table th { background: var(--bg); font-weight: 600; color: var(--text-muted); font-size: 13px; }
     .table tr:last-child td { border-bottom: none; }
     .table tr:hover td { background: #fafafa; }
+    .dashboard-panel{margin-top:24px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+    .panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}.panel-toolbar h2{font-size:18px;margin:0}
+    .candidate-tools{display:flex;flex-wrap:wrap;gap:8px}.candidate-tools .form-control{width:auto;min-width:170px}.table-wrap{overflow-x:auto}
+    .table .btn{padding:6px 9px;font-size:12px;margin:2px}
+    @media(max-width:760px){.panel-toolbar{align-items:flex-start;flex-direction:column}.candidate-tools{width:100%}.candidate-tools .form-control{width:100%}}
   </style>
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script src="../css/js/portal.js?v=2"></script>
 </body>
 </html>

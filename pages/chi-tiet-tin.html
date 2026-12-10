@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chi tiết tin tuyển dụng | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -32,16 +33,18 @@
 
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script>
     const id = +(getQueryParam('id') || 1);
     const job = getAllPortalJobs().find(j => j.MaTin === id) || TIN_TUYEN_DUNG[0];
     const isSaved = getSavedJobIds().includes(job.MaTin);
+    const jobLogo = job.LinkLogo?.startsWith('assets/') ? `../${job.LinkLogo}` : job.LinkLogo;
 
     document.getElementById('detail-container').innerHTML = `
       <div class="detail-layout">
         <div class="detail-main">
           <div class="detail-header">
-            <img src="${escapeHTML(job.LinkLogo)}" class="job-logo" style="width:72px;height:72px;" alt="${escapeHTML(job.TenDoanhNghiep)}">
+            <img src="${escapeHTML(jobLogo)}" class="job-logo" style="width:72px;height:72px;" alt="${escapeHTML(job.TenDoanhNghiep)}">
             <div>
               <h1>${escapeHTML(job.TieuDe)}</h1>
               <p class="company-name">${escapeHTML(job.TenDoanhNghiep)}</p>
@@ -106,7 +109,7 @@
           </div>
           <div class="company-box">
             <h4>Về công ty</h4>
-            <img src="${escapeHTML(job.LinkLogo)}" style="width:48px;height:48px;border-radius:8px;margin:8px 0;" alt="">
+            <img src="${escapeHTML(jobLogo)}" style="width:48px;height:48px;border-radius:8px;margin:8px 0;" alt="">
             <p><strong>${escapeHTML(job.TenDoanhNghiep)}</strong></p>
             <a href="cong-ty.html" class="link-more">Xem trang công ty →</a>
           </div>

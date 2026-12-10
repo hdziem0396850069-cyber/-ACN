@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chat hỗ trợ | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -53,14 +54,17 @@
       padding: 0; box-shadow: var(--shadow); overflow: hidden;
     }
     .chat-header { display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.82); }
+    .chat-inbox { display:flex;gap:8px;padding:10px 20px;border-bottom:1px solid var(--border);overflow-x:auto;background:#f8fafc }
+    .chat-inbox-item { flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px 10px;color:#475569;cursor:pointer;text-align:left }
+    .chat-inbox-item.active { border-color:#6366f1;background:#eef2ff;color:#4338ca }
+    .chat-inbox-item i { width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#eef2ff }
+    .chat-inbox-item span { display:grid;gap:2px }.chat-inbox-item strong{font-size:12px}.chat-inbox-item small{font-size:10px;color:#64748b}
     .chat-avatar { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; color:#fff; background:linear-gradient(135deg,#36c7e6,#5c5ee9 58%,#9549dc); box-shadow:0 6px 15px rgba(83,83,214,.22); }
     .chat-header > div { display:grid; gap:2px; }
     .chat-header > div strong { color:#25365f; font-size:14px; }
     .chat-header > div span { color:var(--text-muted); font-size:12px; }
     .chat-online { margin-left:auto; color:#476895; font-size:12px; white-space:nowrap; }
     .chat-online i { color:#22b980; font-size:8px; margin-right:4px; }
-    .chat-contact-picker { margin-left:auto; max-width:220px; }
-    .chat-contact-picker .form-control { padding:8px 10px; font-size:12px; }
     .chat-empty { align-self:center; max-width:480px; margin:auto; padding:24px; color:var(--text-muted); text-align:center; }
     .chat-messages { display:flex; flex-direction:column; gap:12px; min-height:300px; max-height:min(58vh,560px); overflow-y:auto; padding:20px; scroll-behavior:smooth; }
     .chat-message {
@@ -89,6 +93,7 @@
   </style>
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script src="../css/js/portal.js?v=2"></script>
 </body>
 </html>

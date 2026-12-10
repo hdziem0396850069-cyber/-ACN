@@ -25,7 +25,8 @@ const PORTAL_KEYS = {
   profile: 'hutech.profile',
   cvs: 'hutech.cvs',
   messages: 'hutech.messages',
-  users: 'hutech.users'
+  users: 'hutech.users',
+  publicAnnouncements: 'hutech.publicAnnouncements'
 };
 
 function readPortalValue(key, fallback) {
@@ -41,6 +42,43 @@ function writePortalValue(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
   return value;
 }
+
+function migrateSampleApplicationNames() {
+  const applications = readPortalValue(PORTAL_KEYS.applications, null);
+  if (!Array.isArray(applications)) return;
+
+  const fallbackNames = [
+    'Trần Minh Anh', 'Nguyễn Bảo Ngọc', 'Lê Hoàng Nam', 'Phạm Gia Hân',
+    'Đỗ Quốc Bảo', 'Võ Thanh Tâm', 'Hoàng Đức Thịnh', 'Bùi Khánh Linh'
+  ];
+  const usedNames = new Set(applications
+    .map(application => application.TenUngVien)
+    .filter(name => name && name !== 'Nguyễn Văn A'));
+  let nameIndex = 0;
+  const nextUniqueName = () => {
+    while (nameIndex < fallbackNames.length && usedNames.has(fallbackNames[nameIndex])) nameIndex++;
+    const name = fallbackNames[nameIndex] || `Ứng viên ${nameIndex + 1}`;
+    nameIndex++;
+    usedNames.add(name);
+    return name;
+  };
+
+  let changed = false;
+  const updated = applications.map(application => {
+    const sample = DON_UNG_TUYEN.find(item =>
+      item.MaDon === application.MaDon && item.TieuDe === application.TieuDe
+    );
+    if (application.TenUngVien !== 'Nguyễn Văn A') return application;
+    changed = true;
+    const name = sample && !usedNames.has(sample.TenUngVien) ? sample.TenUngVien : nextUniqueName();
+    usedNames.add(name);
+    return { ...application, TenUngVien: name };
+  });
+
+  if (changed) writePortalValue(PORTAL_KEYS.applications, updated);
+}
+
+migrateSampleApplicationNames();
 
 function getSavedJobIds() {
   return readPortalValue(PORTAL_KEYS.savedJobs, []);
@@ -73,19 +111,27 @@ function daysLeft(hanNop) {
   return `Còn ${diff} ngày`;
 }
 
-function renderJobCard(job) {
+function renderJobCard(job, matchScore = null) {
   const isSaved = getSavedJobIds().includes(job.MaTin);
   const salary = job.CoLuong
     ? `<span class="salary"><i class="fas fa-money-bill-wave"></i> ${escapeHTML(job.MucHoTro)}</span>`
     : `<span><i class="fas fa-hand-holding-heart"></i> Không lương</span>`;
+  const matchBadge = Number.isFinite(matchScore)
+    ? `<span class="ai-match-badge"><i class="fas fa-wand-magic-sparkles"></i> AI phù hợp: ${matchScore}%</span>`
+    : '';
 
   const base = location.pathname.includes('/pages/') ? '' : 'pages/';
+  const logo = job.LinkLogo
+    ? (location.pathname.includes('/pages/') && job.LinkLogo.startsWith('assets/')
+      ? `../${job.LinkLogo}`
+      : job.LinkLogo)
+    : '';
 
   return `
     <article class="job-card" data-id="${Number(job.MaTin)}">
       ${job.LuotXem > 1000 ? '<span class="badge-hot">HOT</span>' : ''}
       <div class="job-card-header">
-        <img src="${escapeHTML(job.LinkLogo)}" alt="${escapeHTML(job.TenDoanhNghiep)}" class="job-logo">
+        <img src="${escapeHTML(logo)}" alt="${escapeHTML(job.TenDoanhNghiep)}" class="job-logo">
         <div>
           <a href="${base}chi-tiet-tin.html?id=${Number(job.MaTin)}" class="job-title">${escapeHTML(job.TieuDe)}</a>
           <div class="job-company">${escapeHTML(job.TenDoanhNghiep)}</div>
@@ -97,6 +143,7 @@ function renderJobCard(job) {
         <span><i class="fas fa-clock"></i> ${escapeHTML(job.ThoiGianThang || '?')} tháng</span>
         <span><i class="fas fa-laptop-house"></i> ${escapeHTML(HINH_THUC[job.HinhThucLamViec] || job.HinhThucLamViec)}</span>
       </div>
+      ${matchBadge}
       <div class="job-footer">
         <span class="time"><i class="far fa-calendar"></i> ${escapeHTML(daysLeft(job.HanNop))}</span>
         <button class="btn-save ${isSaved ? 'saved' : ''}" title="Lưu tin" aria-label="Lưu tin" aria-pressed="${isSaved}" onclick="toggleSave(this, ${Number(job.MaTin)})">

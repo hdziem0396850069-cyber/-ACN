@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tài khoản HUTECH IT Pro</title>
+  <title>Cổng giảng viên | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -13,27 +14,111 @@
     <div class="container header-inner">
       <a href="../index.html" class="logo">
         <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
-        <span class="logo-text">HUTECH <strong>IT Pro</strong></span>
+        <span class="logo-text">HUTECH <strong>Giảng viên</strong></span>
       </a>
       <div class="header-right">
-        <span class="user-name" id="vipAccountName"></span>
-        <button class="btn btn-outline" id="vipLogout">Đăng xuất</button>
+        <span class="user-name" id="lecturerAccountName"></span>
+        <button class="btn btn-outline" id="lecturerLogout">Đăng xuất</button>
       </div>
     </div>
   </header>
 
   <main class="container" style="padding:40px 16px;">
-    <section class="form-card" style="max-width:640px;margin:auto;background:#fff;border:1px solid var(--border);border-radius:18px;padding:32px;box-shadow:var(--shadow);">
-      <span class="badge-status dang-tuyen">Tài khoản khách hàng VIP</span>
-      <h1 style="margin:16px 0 8px;">Chào mừng đến với HUTECH IT Pro</h1>
-      <p style="color:var(--text-muted);">Bạn đã đăng nhập bằng tài khoản khách hàng VIP.</p>
-      <p style="margin-top:16px;"><i class="fas fa-envelope"></i> <span id="vipAccountEmail"></span></p>
-      <a href="../index.html" class="btn btn-primary" style="margin-top:24px;">Về trang chủ</a>
+    <section style="max-width:1100px;margin:auto;">
+      <div class="form-card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);">
+        <span class="badge-status dang-tuyen">Tài khoản giảng viên</span>
+        <h1 style="margin:16px 0 8px;">Cổng theo dõi giảng viên</h1>
+        <p style="margin-top:12px;"><i class="fas fa-envelope"></i> <span id="lecturerAccountEmail"></span></p>
+      </div>
+
+      <div class="lecturer-tabs" aria-label="Chức năng giảng viên">
+        <button class="lecturer-tab active" data-lecturer-view="overview"><i class="fas fa-chart-line"></i> Tổng quan</button>
+        <button class="lecturer-tab" data-lecturer-view="students"><i class="fas fa-users"></i> Sinh viên</button>
+        <button class="lecturer-tab" data-lecturer-view="internships"><i class="fas fa-briefcase"></i> Quản lý thực tập</button>
+        <button class="lecturer-tab" data-lecturer-view="reports"><i class="fas fa-file-signature"></i> Báo cáo & đánh giá</button>
+      </div>
+
+      <div id="lecturerOverview">
+        <div class="stats-grid" style="margin:20px 0;">
+          <div class="stat-card"><i class="fas fa-user-graduate"></i><div><strong data-lecturer-stat="studentCount">0</strong><span>Sinh viên theo dõi</span></div></div>
+          <div class="stat-card"><i class="fas fa-file-alt"></i><div><strong data-lecturer-stat="applicationCount">0</strong><span>Đơn ứng tuyển</span></div></div>
+          <div class="stat-card"><i class="fas fa-user-check"></i><div><strong data-lecturer-stat="interviewCount">0</strong><span>Đang phỏng vấn</span></div></div>
+          <div class="stat-card"><i class="fas fa-handshake"></i><div><strong data-lecturer-stat="completedCount">0</strong><span>Đã đạt thực tập</span></div></div>
+          <div class="stat-card"><i class="fas fa-robot"></i><div><strong data-lecturer-stat="averageScore">0</strong><span>Điểm AI trung bình</span></div></div>
+          <div class="stat-card"><i class="fas fa-clock"></i><div><strong data-lecturer-stat="pendingReports">0</strong><span>Báo cáo chờ duyệt</span></div></div>
+        </div>
+        <div class="lecturer-grid">
+          <div class="dashboard-panel"><h2>Tiến độ thực tập</h2><div id="lecturerProgressChart" class="progress-chart"></div></div>
+          <div class="dashboard-panel lecturer-chat-panel">
+            <h2><i class="fas fa-comments"></i> Chat với sinh viên</h2>
+            <select id="lecturerStudentChatSelect" class="form-control" aria-label="Chọn sinh viên"></select>
+            <div id="lecturerStudentChatMessages" class="lecturer-chat-messages" role="log" aria-live="polite"></div>
+            <form id="lecturerStudentChatForm" class="lecturer-chat-form">
+              <input id="lecturerStudentChatInput" class="form-control" type="text" placeholder="Nhập tin nhắn cho sinh viên..." autocomplete="off">
+              <button class="btn btn-primary" type="submit" aria-label="Gửi tin nhắn"><i class="fas fa-paper-plane"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="lecturerStudents" class="dashboard-panel lecturer-view" hidden>
+        <div class="panel-toolbar">
+          <h2>Sinh viên</h2>
+          <input id="lecturerStudentSearch" class="form-control" type="search" placeholder="Tìm theo tên, MSSV, ngành...">
+        </div>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>MSSV</th><th>Ngành</th><th>GPA</th><th>Tiến độ</th><th>Thao tác</th></tr></thead><tbody id="lecturerStudentTable"></tbody></table></div>
+      </div>
+
+      <div id="lecturerInternships" class="dashboard-panel lecturer-view" hidden>
+        <div class="panel-toolbar">
+          <h2>Quản lý phê duyệt thực tập</h2>
+          <button class="btn btn-outline" id="lecturerExportCsv"><i class="fas fa-download"></i> Xuất CSV</button>
+        </div>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th><th>Phê duyệt</th></tr></thead><tbody id="lecturerApplicationTable"></tbody></table></div>
+      </div>
+
+      <div id="lecturerReports" class="dashboard-panel lecturer-view" hidden>
+        <div class="panel-toolbar">
+          <h2>Báo cáo & thông báo chung</h2>
+          <button class="btn btn-primary" id="lecturerSendNotice"><i class="fas fa-bullhorn"></i> Đăng thông báo cho tất cả sinh viên</button>
+        </div>
+        <div id="lecturerPublicAnnouncements" class="public-announcement-list"></div>
+        <div id="lecturerReportList" class="report-list"></div>
+      </div>
     </section>
   </main>
 
+  <style>
+    .dashboard-panel {
+      background:#fff;border:1px solid var(--border);border-radius:18px;
+      padding:22px;box-shadow:var(--shadow);overflow-x:auto;
+    }
+    .data-table { width:100%;border-collapse:collapse;font-size:14px; }
+    .data-table th,.data-table td { padding:12px 14px;text-align:left;border-bottom:1px solid var(--border); }
+    .data-table th { background:#f8fafc;color:#475467; }
+    .lecturer-tabs{display:flex;gap:8px;overflow-x:auto;margin-top:20px;border-bottom:1px solid var(--border)}
+    .lecturer-tab{border:0;border-bottom:3px solid transparent;background:none;padding:12px 14px;color:#64748b;font-weight:700;cursor:pointer;white-space:nowrap}
+    .lecturer-tab.active{border-bottom-color:var(--primary);color:var(--primary)}
+    .lecturer-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+    .lecturer-grid h2,.dashboard-panel h2{font-size:17px;margin-bottom:14px}
+    .panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .panel-toolbar h2{margin:0}.panel-toolbar .form-control{max-width:280px}
+    .data-table-wrap{overflow-x:auto}.data-table td .btn{padding:6px 9px;font-size:12px;margin:2px}
+    .lecturer-view{margin-top:20px}.progress-chart{display:grid;gap:12px}.progress-row{display:grid;grid-template-columns:120px 1fr 45px;align-items:center;gap:10px;font-size:13px}
+    .progress-track{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress-track span{display:block;height:100%;background:linear-gradient(90deg,#00b14f,#22c55e);border-radius:999px}
+    .announcement-list,.report-list{display:grid;gap:10px}.announcement-item,.report-item{border:1px solid var(--border);border-radius:10px;padding:12px}.announcement-item small,.report-item small{display:block;color:#64748b;margin-top:4px}
+    .report-item{display:flex;justify-content:space-between;align-items:center;gap:12px}.report-item-actions{display:flex;gap:6px;flex-shrink:0}.report-item-actions .btn{padding:6px 9px;font-size:12px}
+    .lecturer-chat-panel{display:flex;flex-direction:column}.lecturer-chat-panel h2{margin-bottom:10px}.lecturer-chat-panel select{margin-bottom:10px;font-size:13px}
+    .lecturer-chat-messages{display:flex;flex-direction:column;gap:8px;height:230px;overflow-y:auto;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px}
+    .lecturer-chat-message{max-width:82%;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.45;word-break:break-word}.lecturer-chat-message.user{align-self:flex-end;background:#dcfce7}.lecturer-chat-message.student{align-self:flex-start;background:#eef2ff}.lecturer-chat-message small{display:block;margin-top:3px;font-size:10px;color:#64748b;text-align:right}
+    .lecturer-chat-form{display:flex;gap:8px;margin-top:10px}.lecturer-chat-form input{flex:1}.lecturer-chat-form button{width:42px;padding:0}
+    .public-announcement-list{display:grid;gap:10px;margin-bottom:16px}.public-announcement-item{border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:10px;padding:12px;background:#eff6ff}.public-announcement-item strong{display:block;margin-bottom:4px}.public-announcement-item small{display:block;color:#64748b;margin-top:6px}.public-announcement-label{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;background:#2563eb;color:#fff;font-size:10px;font-weight:700}
+    @media(max-width:760px){.lecturer-grid{grid-template-columns:1fr}.panel-toolbar{align-items:flex-start;flex-direction:column}.panel-toolbar .form-control{max-width:none;width:100%}.report-item{align-items:flex-start;flex-direction:column}}
+  </style>
+
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script src="../css/js/portal.js?v=2"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HUTECH IT Intern - Tìm việc làm nhanh</title>
+  <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -45,6 +46,7 @@
             <div class="dropdown">
               <a href="pages/ho-so.html"><i class="fas fa-user"></i> Tài khoản sinh viên</a>
               <a href="pages/doanh-nghiep.html"><i class="fas fa-building"></i> Nhà tuyển dụng</a>
+              <a href="pages/hutech-it-pro.html"><i class="fas fa-chalkboard-user"></i> Cổng giảng viên</a>
               <a href="pages/admin.html"><i class="fas fa-shield-alt"></i> Admin</a>
               <hr>
               <a href="index.html" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
@@ -52,7 +54,7 @@
           </div>
         </div>
 
-        <a href="pages/hutech-it-pro.html" class="btn-pro" id="vipPortalLink">HUTECH IT Pro</a>
+        <a href="pages/hutech-it-pro.html" class="btn-pro" id="lecturerPortalLink">Cổng giảng viên</a>
       </div>
     </div>
   </header>
@@ -61,7 +63,7 @@
     <div class="container hero-shell">
       <div class="hero-row">
         <div class="hero-copy">
-          <span class="hero-eyebrow"><i class="fas fa-sparkles"></i> Cơ hội thực tập dành riêng cho sinh viên HUTECH</span>
+          <span class="hero-eyebrow"><i class="fas fa-sparkles"></i> Cơ hội thực tập dành riêng cho sinh viên CNTT HUTECH</span>
           <h1>Tìm việc làm nhanh, việc làm nổi bật trên toàn quốc</h1>
           <p>Tiếp cận hơn 10.000+ tin tuyển dụng mới mỗi ngày từ các doanh nghiệp uy tín tại Việt Nam</p>
           <div class="hero-highlights" aria-label="Điểm nổi bật">
@@ -72,10 +74,6 @@
         <div class="hero-side">
           <div class="mini-portrait">
             <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập ngành công nghệ thông tin đang lập trình">
-          </div>
-          <div class="hero-float-card">
-            <span class="hero-float-icon"><i class="fas fa-briefcase"></i></span>
-            <span><strong>Việc tốt đang chờ</strong><small>Bắt đầu hành trình của bạn</small></span>
           </div>
         </div>
       </div>
@@ -107,15 +105,26 @@
           <i class="fas fa-map-marker-alt"></i>
           <select name="tinh">
             <option value="">Địa điểm</option>
-            <option value="1">TP. Hồ Chí Minh</option>
-            <option value="2">Hà Nội</option>
-            <option value="3">Đà Nẵng</option>
-            <option value="4">Cần Thơ</option>
-            <option value="5">Bình Dương</option>
           </select>
         </div>
         <button type="submit" class="btn-search"><i class="fas fa-search"></i> Tìm kiếm</button>
       </form>
+    </div>
+  </section>
+
+  <section class="partners-strip" aria-label="Doanh nghiệp đồng hành">
+    <div class="container partners-inner">
+      <span class="partners-label">Đối tác tuyển dụng tiêu biểu</span>
+      <div class="partners-logos">
+        <a href="pages/cong-ty.html" class="partner-pill" title="FPT Software"><img src="assets/logos/fpt.png" alt="FPT Software"><span>FPT Software</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="VNG Corporation"><img src="assets/logos/vng.png" alt="VNG Corporation"><span>VNG</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="Viettel Solutions"><img src="assets/logos/viettel.png" alt="Viettel Solutions"><span>Viettel</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="Shopee Vietnam"><img src="assets/logos/shopee.png" alt="Shopee Vietnam"><span>Shopee</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="Tiki Corporation"><img src="assets/logos/tiki.png" alt="Tiki Corporation"><span>Tiki</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="Bosch Vietnam"><img src="assets/logos/bosch.png" alt="Bosch Vietnam"><span>Bosch</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="KMS Technology"><img src="assets/logos/kms.png" alt="KMS Technology"><span>KMS Tech</span></a>
+        <a href="pages/cong-ty.html" class="partner-pill" title="MISA JSC"><img src="assets/logos/misa.png" alt="MISA JSC"><span>MISA</span></a>
+      </div>
     </div>
   </section>
 
@@ -167,37 +176,29 @@
     </div>
   </section>
 
-  <section class="section role-portal">
+  <section class="section journey-section" aria-labelledby="journeyTitle">
     <div class="container">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">Một nền tảng, nhiều hành trình</span>
-          <h2>Không gian dành cho mọi vai trò</h2>
+      <div class="journey-panel">
+        <div class="journey-copy">
+          <span class="section-kicker">BẮT ĐẦU HÀNH TRÌNH CỦA BẠN</span>
+          <h2 id="journeyTitle">Từ giảng đường đến cơ hội nghề nghiệp</h2>
+          <p>Chuẩn bị hồ sơ, khám phá công việc phù hợp và tự tin ứng tuyển vào doanh nghiệp bạn yêu thích.</p>
+          <a href="pages/viec-lam.html" class="journey-link">Khám phá việc làm <i class="fas fa-arrow-right"></i></a>
         </div>
-        <p>Công cụ cần thiết để sinh viên, doanh nghiệp và đội ngũ quản trị kết nối hiệu quả hơn.</p>
-      </div>
-
-      <div class="portal-grid">
-        <article class="portal-card portal-student">
-          <div class="portal-icon"><i class="fas fa-user-graduate"></i></div>
-          <h3>Sinh viên</h3>
-          <p>Quản lý hồ sơ, CV, ứng tuyển, theo dõi trạng thái đơn và lưu tin yêu thích.</p>
-          <a href="pages/ho-so.html" class="portal-btn">Vào hồ sơ</a>
-        </article>
-
-        <article class="portal-card portal-company">
-          <div class="portal-icon"><i class="fas fa-building"></i></div>
-          <h3>Nhà tuyển dụng</h3>
-          <p>Đăng tin tuyển dụng, quản lý đơn ứng tuyển, phỏng vấn và đánh giá thực tập.</p>
-          <a href="pages/dang-tin.html" class="portal-btn">Đăng tin</a>
-        </article>
-
-        <article class="portal-card portal-admin">
-          <div class="portal-icon"><i class="fas fa-shield-alt"></i></div>
-          <h3>Admin</h3>
-          <p>Duyệt doanh nghiệp, quản lý tin tuyển dụng, thống kê người dùng và báo cáo hệ thống.</p>
-          <a href="pages/admin.html" class="portal-btn">Dashboard</a>
-        </article>
+        <ol class="journey-steps">
+          <li class="journey-step">
+            <span class="journey-step-icon"><i class="fas fa-id-card"></i></span>
+            <div><span class="journey-step-label">BƯỚC 01</span><h3>Hoàn thiện hồ sơ</h3><p>Thể hiện kỹ năng và dấu ấn của bạn.</p></div>
+          </li>
+          <li class="journey-step">
+            <span class="journey-step-icon"><i class="fas fa-compass"></i></span>
+            <div><span class="journey-step-label">BƯỚC 02</span><h3>Chọn cơ hội phù hợp</h3><p>Tìm vị trí thực tập theo lĩnh vực yêu thích.</p></div>
+          </li>
+          <li class="journey-step">
+            <span class="journey-step-icon"><i class="fas fa-paper-plane"></i></span>
+            <div><span class="journey-step-label">BƯỚC 03</span><h3>Sẵn sàng ứng tuyển</h3><p>Bắt đầu kết nối với nhà tuyển dụng.</p></div>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -214,7 +215,7 @@
           <button class="tab" data-tab="moi-nhat">Mới nhất</button>
           <button class="tab" data-tab="luong-cao">Có hỗ trợ</button>
         </div>
-        <a href="pages/viec-lam.html" class="link-more">Xem tất cả <i class="fas fa-arrow-right"></i></a>
+        <a href="pages/viec-lam.html" class="link-more jobs-view-all">Xem tất cả</a>
       </div>
 
       <div class="filter-chips">
@@ -275,7 +276,6 @@
           <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
           <span class="logo-text">HUTECH <strong>Intern</strong></span>
         </div>
-        <p>Hệ thống hỗ trợ tìm kiếm và ứng tuyển thực tập dành cho sinh viên Khoa CNTT - HUTECH</p>
       </div>
       <div>
         <h4>Dành cho sinh viên</h4>
@@ -301,7 +301,6 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container">© 2026 HUTECH Intern - Đồ án chuyên ngành CNTT</div>
     </div>
   </footer>
 
@@ -323,7 +322,7 @@
       <div class="role-switch">
         <button class="role-option active" data-role="student">Sinh viên</button>
         <button class="role-option" data-role="employer">Nhà tuyển dụng</button>
-        <button class="role-option" data-role="vip">Khách hàng VIP</button>
+        <button class="role-option" data-role="lecturer">Giảng viên</button>
         <button class="role-option" data-role="admin">Admin</button>
       </div>
 
@@ -349,6 +348,7 @@
         </div>
         <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn">Đăng nhập</button>
         <button type="button" class="auth-mode-switch" id="authModeSwitch"></button>
+        <button type="button" class="auth-mode-switch hidden" id="forgotPassword">Quên mật khẩu?</button>
         <button type="button" class="auth-mode-switch hidden" id="resetDemoAccount">Tạo lại mật khẩu tài khoản demo</button>
       </form>
     </div>
@@ -369,14 +369,20 @@
 
   <script src="css/js/data.js"></script>
   <script src="css/js/common.js?v=2"></script>
+  <script src="css/js/ai-assistant.js"></script>
   <script src="css/js/home.js?v=2"></script>
   <script>
     const AUTH_KEY = 'HUTECH IT_user';
     const ROLE_TEXT = {
       student: 'Sinh viên',
       employer: 'Nhà tuyển dụng',
-      vip: 'Khách hàng VIP',
+      lecturer: 'Giảng viên',
       admin: 'Admin'
+    };
+    const FIXED_ACCOUNTS = {
+      employer: { name: 'Nhà tuyển dụng', email: 'nhatuyendung@gmail.com', password: '123' },
+      lecturer: { name: 'Giảng viên', email: 'giangvien@gmail.com', password: '123' },
+      admin: { name: 'Admin', email: 'admin@gmail.com', password: '123' }
     };
 
     const authModal = document.getElementById('authModal');
@@ -394,6 +400,28 @@
     let accountPortalRedirect = null;
     const demoAccountsModal = document.getElementById('demoAccountsModal');
     const resetDemoAccountButton = document.getElementById('resetDemoAccount');
+    const forgotPasswordButton = document.getElementById('forgotPassword');
+    const LOGIN_FAILURE_KEY = 'hutech.loginFailures';
+
+    function getLoginFailureCount(email, role) {
+      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
+      return Number(failures[`${role}:${String(email).trim().toLowerCase()}`] || 0);
+    }
+
+    function incrementLoginFailure(email, role) {
+      const key = `${role}:${String(email).trim().toLowerCase()}`;
+      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
+      failures[key] = Number(failures[key] || 0) + 1;
+      writePortalValue(LOGIN_FAILURE_KEY, failures);
+      return failures[key];
+    }
+
+    function resetLoginFailure(email, role) {
+      const key = `${role}:${String(email).trim().toLowerCase()}`;
+      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
+      delete failures[key];
+      writePortalValue(LOGIN_FAILURE_KEY, failures);
+    }
 
     function getAuthUser() {
       try {
@@ -438,13 +466,14 @@
       nameLabel.textContent = role === 'employer' ? 'Tên công ty' : 'Họ và tên';
       if (nameInput) nameInput.placeholder = role === 'employer' ? 'Nhập tên công ty' : 'Nhập tên của bạn';
       if (nameInput && !isRegister) nameInput.value = '';
-      authModeSwitch.classList.toggle('hidden', role === 'employer' || role === 'admin');
+      authModeSwitch.classList.toggle('hidden', role === 'employer' || role === 'admin' || role === 'lecturer');
       resetDemoAccountButton.classList.toggle('hidden', !hasDemoAccount(role));
+      forgotPasswordButton.classList.toggle('hidden', isRegister);
       authModeSwitch.textContent = isRegister
         ? 'Đã có tài khoản? Đăng nhập'
-        : role === 'vip' ? 'Chưa có tài khoản VIP? Đăng ký'
+        : role === 'lecturer' ? 'Tài khoản giảng viên do quản trị viên cấp'
           : role === 'employer' ? 'Chưa có tài khoản công ty? Đăng ký' : 'Chưa có tài khoản? Đăng ký';
-      if (role === 'employer' || role === 'admin') {
+      if (role === 'employer' || role === 'admin' || role === 'lecturer') {
         showAuthMessage(`Tài khoản ${ROLE_TEXT[role].toLowerCase()} được cấp riêng. Vui lòng đăng nhập bằng email và mật khẩu đã được cấp.`, 'info');
       } else {
         authMessage.classList.add('hidden');
@@ -486,15 +515,15 @@
       });
     });
 
-    document.getElementById('vipPortalLink').addEventListener('click', (event) => {
+    document.getElementById('lecturerPortalLink').addEventListener('click', (event) => {
       event.preventDefault();
       const user = getAuthUser();
-      if (user?.role === 'vip') {
+      if (user?.role === 'lecturer') {
         window.location.href = event.currentTarget.href;
         return;
       }
-      openAuthModal('login', 'vip', {
-        portalRole: 'vip',
+      openAuthModal('login', 'lecturer', {
+        portalRole: 'lecturer',
         redirectTo: 'pages/hutech-it-pro.html'
       });
     });
@@ -527,7 +556,7 @@
     roleButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const role = button.dataset.role;
-        const mode = (role === 'employer' || role === 'admin')
+        const mode = (role === 'employer' || role === 'admin' || role === 'lecturer')
           ? 'login'
           : authForm.dataset.mode || 'login';
         const portalRole = authForm.dataset.accountPortal;
@@ -584,7 +613,7 @@
       const accounts = readPortalValue(PORTAL_KEYS.users, []);
       return Array.isArray(accounts) && accounts.some(account =>
         account.role === role && typeof account.email === 'string'
-        && account.email.endsWith('@hutech-demo.local'));
+        && account.email.endsWith('@hutech-demo.local') && !FIXED_ACCOUNTS[role]);
     }
 
     async function resetDemoAccountPassword() {
@@ -614,35 +643,84 @@
       });
     });
 
-    async function initializeDemoAccounts() {
+    forgotPasswordButton.addEventListener('click', () => {
+      const role = authForm.dataset.role || 'student';
+      const email = document.getElementById('userEmail').value.trim().toLowerCase();
+      if (!email) {
+        showAuthMessage('Hãy nhập email trước khi đặt lại mật khẩu.', 'info');
+        return;
+      }
+      if (getLoginFailureCount(email, role) < 3) {
+        showAuthMessage('Chức năng quên mật khẩu sẽ xuất hiện sau 3 lần nhập sai mật khẩu.', 'info');
+        return;
+      }
       const accounts = readPortalValue(PORTAL_KEYS.users, []);
+      const account = accounts.find(item => item.email === email && item.role === role);
+      if (!account) {
+        showAuthMessage('Không tìm thấy tài khoản phù hợp với email và vai trò đã chọn.', 'error');
+        return;
+      }
+      const fixedAccount = FIXED_ACCOUNTS[role];
+      let newPassword;
+      if (fixedAccount) {
+        newPassword = '123';
+      } else {
+        newPassword = window.prompt('Nhập mật khẩu mới cho tài khoản:');
+      }
+      if (!newPassword) return;
+      hashPassword(newPassword).then(passwordHash => {
+        const updatedAccounts = accounts.map(item =>
+          item.email === email && item.role === role ? { ...item, passwordHash } : item
+        );
+        writePortalValue(PORTAL_KEYS.users, updatedAccounts);
+        resetLoginFailure(email, role);
+        forgotPasswordButton.classList.add('hidden');
+        document.getElementById('userPassword').value = '';
+        showAuthMessage(`Mật khẩu đã được đặt lại${fixedAccount ? ' thành 123' : ' thành công'}.`, 'success');
+      });
+    });
+
+    async function initializeDemoAccounts() {
+      let accounts = readPortalValue(PORTAL_KEYS.users, []);
       if (!Array.isArray(accounts)) {
         throw new Error('Dữ liệu tài khoản không hợp lệ.');
       }
-
-      const credentials = [];
-      for (const role of ['employer', 'admin']) {
-        if (accounts.some(account => account.role === role)) continue;
-        const baseEmail = `${role}@hutech-demo.local`;
-        let email = baseEmail;
-        let suffix = 2;
-        while (accounts.some(account => account.email === email)) {
-          email = `${role}${suffix}@hutech-demo.local`;
-          suffix += 1;
-        }
-        const password = createDemoPassword();
-        const account = {
-          name: ROLE_TEXT[role],
-          email,
+      const fixedRoles = new Set(Object.keys(FIXED_ACCOUNTS));
+      const fixedEmails = new Set(Object.values(FIXED_ACCOUNTS).map(config => config.email));
+      const previousFixedAccounts = Object.fromEntries(
+        Object.keys(FIXED_ACCOUNTS).map(role => [
           role,
-          passwordHash: await hashPassword(password)
-        };
-        accounts.push(account);
-        credentials.push({ ...account, password });
+          accounts.find(account => account.role === role)
+        ])
+      );
+      accounts = accounts.filter(account =>
+        account?.role !== 'vip'
+        && !(fixedRoles.has(account?.role))
+        && !fixedEmails.has(account?.email));
+      const currentUser = getAuthUser();
+      if (currentUser?.role === 'vip') {
+        localStorage.removeItem(AUTH_KEY);
       }
 
+      const credentials = [];
+      for (const [role, config] of Object.entries(FIXED_ACCOUNTS)) {
+        const passwordHash = await hashPassword(config.password);
+        const previous = previousFixedAccounts[role];
+        const alreadyCorrect = previous
+          && previous.email === config.email
+          && previous.passwordHash === passwordHash;
+        const account = {
+          name: config.name,
+          email: config.email,
+          role,
+          passwordHash
+        };
+        accounts.push(account);
+        if (!alreadyCorrect) credentials.push({ ...account, password: config.password });
+      }
+
+      writePortalValue(PORTAL_KEYS.users, accounts);
       if (credentials.length) {
-        writePortalValue(PORTAL_KEYS.users, accounts);
         displayDemoCredentials(credentials);
       }
     }
@@ -672,8 +750,8 @@
       const accounts = readPortalValue(PORTAL_KEYS.users, []);
 
       if (mode === 'register') {
-        if (role === 'admin' || role === 'employer') {
-          showAuthMessage('Tài khoản nhà tuyển dụng và quản trị được cấp riêng. Vui lòng đăng nhập.');
+        if (role === 'admin' || role === 'employer' || role === 'lecturer') {
+          showAuthMessage('Tài khoản giảng viên, nhà tuyển dụng và quản trị được cấp riêng. Vui lòng đăng nhập.');
           return;
         }
         if (accounts.some(account => account.email === payload.email)) {
@@ -690,9 +768,22 @@
       } else {
         const account = accounts.find(item => item.email === payload.email && item.passwordHash === passwordHash && item.role === role);
         if (!account) {
-          showAuthMessage('Email, mật khẩu hoặc vai trò không chính xác. Vui lòng kiểm tra lại thông tin đăng nhập.');
+          const failureCount = incrementLoginFailure(payload.email, role);
+          if (failureCount >= 3) {
+            forgotPasswordButton.classList.remove('hidden');
+            showAuthMessage(`Bạn đã nhập sai ${failureCount} lần. Đã mở liên kết “Quên mật khẩu?”.`, 'error');
+          } else {
+            forgotPasswordButton.classList.add('hidden');
+            showAuthMessage(`Email, mật khẩu hoặc vai trò không chính xác. Còn ${3 - failureCount} lần thử trước khi mở “Quên mật khẩu?”.`, 'error');
+          }
           return;
         }
+        if (account.disabled) {
+          showAuthMessage('Tài khoản này đã bị quản trị viên khóa. Vui lòng liên hệ bộ phận hỗ trợ.', 'error');
+          return;
+        }
+        resetLoginFailure(payload.email, role);
+        forgotPasswordButton.classList.add('hidden');
         saveAuthUser({ name: account.name, email: account.email, role: account.role });
         renderAuthUI();
         closeAuthModal();
@@ -723,6 +814,13 @@
 
     authForm.addEventListener('input', () => {
       authMessage.classList.add('hidden');
+      const role = authForm.dataset.role || 'student';
+      const email = document.getElementById('userEmail').value.trim().toLowerCase();
+      forgotPasswordButton.classList.toggle('hidden',
+        authForm.dataset.mode !== 'login'
+        || !email
+        || getLoginFailureCount(email, role) < 3
+      );
     });
 
     categoryTrigger?.addEventListener('click', (event) => {
@@ -752,6 +850,12 @@
     });
 
     applyCategory('Tất cả');
+    const provinceSelect = document.querySelector('.search-field.location select');
+    if (provinceSelect && typeof TINH_THANH !== 'undefined') {
+      provinceSelect.insertAdjacentHTML('beforeend', TINH_THANH.map(tinh =>
+        `<option value="${tinh.MaTinhThanh}">${tinh.TenTinhThanh}</option>`
+      ).join(''));
+    }
     renderAuthUI();
 
     initializeDemoAccounts().catch(error => {
@@ -762,16 +866,16 @@
 
     const portalParams = new URLSearchParams(window.location.search);
     const portalRole = portalParams.get('portal');
-    if (portalRole === 'employer' || portalRole === 'vip' || portalRole === 'admin') {
+    if (portalRole === 'employer' || portalRole === 'lecturer' || portalRole === 'admin') {
       const allowedNextPages = {
         employer: new Set(['doanh-nghiep.html', 'dang-tin.html']),
-        vip: new Set(['hutech-it-pro.html']),
+        lecturer: new Set(['hutech-it-pro.html']),
         admin: new Set(['admin.html'])
       }[portalRole];
       const requestedPage = portalParams.get('next');
       const nextPage = allowedNextPages.has(requestedPage)
         ? requestedPage
-        : portalRole === 'vip' ? 'hutech-it-pro.html'
+        : portalRole === 'lecturer' ? 'hutech-it-pro.html'
           : portalRole === 'admin' ? 'admin.html' : 'doanh-nghiep.html';
       const currentUser = getAuthUser();
       if (currentUser?.role === portalRole) {

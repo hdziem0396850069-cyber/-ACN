@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -28,7 +29,6 @@
   <div class="page-header">
     <div class="container">
       <h1>Admin Dashboard</h1>
-      <p>Quản lý dữ liệu theo mô hình DB VaiTro, NguoiDung, TinTuyenDung, DonUngTuyen</p>
     </div>
   </div>
 
@@ -36,24 +36,24 @@
     <div class="stats-grid admin-grid">
       <div class="stat-card">
         <i class="fas fa-user-graduate"></i>
-        <div><strong data-admin-stat="students">1250</strong><span>Sinh viên</span></div>
+        <div><strong data-admin-stat="students">0</strong><span>Sinh viên</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-building"></i>
-        <div><strong data-admin-stat="companies">48</strong><span>Doanh nghiệp</span></div>
+        <div><strong data-admin-stat="companies">0</strong><span>Doanh nghiệp</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-briefcase"></i>
-        <div><strong data-admin-stat="jobs">86</strong><span>Tin đang tuyển</span></div>
+        <div><strong data-admin-stat="jobs">0</strong><span>Tin đang tuyển</span></div>
       </div>
       <div class="stat-card">
         <i class="fas fa-file-alt"></i>
-        <div><strong data-admin-stat="applications">3200</strong><span>Đơn ứng tuyển</span></div>
+        <div><strong data-admin-stat="applications">0</strong><span>Đơn ứng tuyển</span></div>
       </div>
     </div>
 
     <div class="dashboard-panel">
-      <h3>Kiểm duyệt tin tuyển dụng</h3>
+      <div class="admin-toolbar"><h3>Kiểm duyệt tin tuyển dụng</h3><span id="adminPendingCount" class="badge-status cho-duyet"></span></div>
       <table class="data-table">
         <thead>
           <tr>
@@ -63,13 +63,24 @@
             <th>Thao tác</th>
           </tr>
         </thead>
-        <tbody>
-          <tr><td>Doanh nghiệp</td><td>FPT Software chờ duyệt</td><td><span class="badge-status cho-duyet">Chờ duyệt</span></td></tr>
-          <tr><td>Đơn ứng tuyển</td><td>Đơn #2012 từ sinh viên Nguyễn Văn A</td><td><span class="badge-status da-xem">Đã xem</span></td></tr>
-          <tr><td>Tin tuyển dụng</td><td>Intern AI / Machine Learning</td><td><span class="badge-status dang-tuyen">Đang tuyển</span></td></tr>
-          <tr><td>Thông báo</td><td>Hệ thống đã gửi email xác thực</td><td><span class="badge-status dat">Hoàn tất</span></td></tr>
-        </tbody>
+        <tbody id="adminModerationTable"></tbody>
       </table>
+    </div>
+
+    <div class="dashboard-panel">
+      <div class="admin-toolbar"><h3>Quản lý tài khoản</h3><input id="adminUserSearch" class="form-control" type="search" placeholder="Tìm theo tên hoặc email"></div>
+      <div class="admin-toolbar admin-user-actions"><span id="adminUserCount"></span><button class="btn btn-outline" id="adminExportUsers"><i class="fas fa-download"></i> Xuất CSV</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Người dùng</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminUserTable"></tbody></table></div>
+    </div>
+
+    <div class="dashboard-panel">
+      <div class="admin-toolbar"><h3>Giám sát đơn ứng tuyển</h3>
+        <select id="adminApplicationStatus" class="form-control" aria-label="Lọc đơn ứng tuyển">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="DA_NOP">Đã nộp</option><option value="DA_XEM">Đã xem</option><option value="PHONG_VAN">Phỏng vấn</option><option value="DAT">Đạt</option><option value="KHONG_DAT">Không đạt</option>
+        </select>
+      </div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th></tr></thead><tbody id="adminApplicationTable"></tbody></table></div>
     </div>
   </div>
 
@@ -89,9 +100,13 @@
       text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border);
     }
     .data-table th { color: #475467; background: #f8fafc; }
+    .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.admin-toolbar h3{margin:0}
+    .admin-toolbar .form-control{max-width:320px}.table-wrap{overflow-x:auto}.data-table .btn{padding:6px 10px;font-size:12px}
+    @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}}
   </style>
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js"></script>
   <script src="../css/js/portal.js?v=2"></script>
 </body>
 </html>

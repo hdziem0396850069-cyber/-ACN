@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Việc làm thực tập | HUTECH Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -34,7 +35,6 @@
   <div class="page-header">
     <div class="container">
       <h1>Việc làm thực tập</h1>
-      <p>Tìm kiếm cơ hội thực tập phù hợp với ngành CNTT HUTECH</p>
     </div>
   </div>
 
@@ -65,22 +65,25 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <span id="result-count" style="color:var(--text-muted);font-size:14px;"></span>
         <select id="sort-select" class="form-control" style="width:auto;" onchange="applyFilter()">
-          <option value="moi">Mới nhất</option>
+          <option value="tatca">Xem tất cả</option>
+          <option value="ai">Gợi ý AI phù hợp nhất</option>
+          <option value="moi" selected>Mới nhất</option>
           <option value="luotxem">Lượt xem nhiều</option>
           <option value="han">Sắp hết hạn</option>
         </select>
       </div>
+      <p id="ai-match-note" class="ai-match-note" hidden>Điểm phù hợp được ước tính từ kỹ năng, nguyện vọng và địa điểm trong hồ sơ của bạn.</p>
       <div class="job-grid" id="job-list"></div>
     </main>
   </div>
 
   <footer class="footer">
-    <div class="footer-bottom"><div class="container">© 2026 HUTECH Intern</div></div>
   </footer>
 
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=2"></script>
-  <script src="../css/js/viec-lam.js?v=2"></script>
+  <script src="../css/js/common.js?v=3"></script>
+  <script src="../css/js/ai-assistant.js"></script>
+  <script src="../css/js/viec-lam.js?v=3"></script>
   <script src="../css/js/portal.js?v=2"></script>
 </body>
 </html>
