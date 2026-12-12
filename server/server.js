@@ -235,7 +235,7 @@ function createApp(options = {}) {
         return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
       }
     }
-    if (req.get('sec-fetch-site') === 'cross-site' && origin !== allowedOrigin) return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
+    if (req.get('sec-fetch-site') === 'cross-site' && origin && origin !== allowedOrigin) return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
     next();
   });
 
