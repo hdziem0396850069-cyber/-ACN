@@ -13,7 +13,7 @@ const { OAuth2Client } = require('google-auth-library');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.hutech-intern-data');
-const COOKIE_NAME = 'hutech_session';(env.HUTECH_DEMO_ACCOUNTS === 'true' || (env.NODE_ENV !== 'production' && env.HUTECH_DEMO_ACCOUNTS !== 'false'))
+const COOKIE_NAME = 'hutech_session';
 const SESSION_HOURS = 8;
 const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
@@ -196,7 +196,7 @@ function createApp(options = {}) {
   fs.mkdirSync(storageDir, { recursive: true });
   const db = options.db || createDatabase(options.dbPath || path.join(dataDir, 'hutech.sqlite'));
   const demoSeedingEnabled = options.seedDemo == null
-    ? env.NODE_ENV !== 'production' && env.HUTECH_DEMO_ACCOUNTS !== 'false'
+    ? (env.HUTECH_DEMO_ACCOUNTS === 'true' || (env.NODE_ENV !== 'production' && env.HUTECH_DEMO_ACCOUNTS !== 'false'))
     : Boolean(options.seedDemo);
   const weakPasswordsAllowed = env.NODE_ENV !== 'production';
   const registrationLimit = env.NODE_ENV === 'production' ? 6 : 20;
