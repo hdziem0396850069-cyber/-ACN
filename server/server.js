@@ -13,7 +13,7 @@ const { OAuth2Client } = require('google-auth-library');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.hutech-intern-data');
-const COOKIE_NAME = 'hutech_session';
+const COOKIE_NAME = 'hutech_session';(env.HUTECH_DEMO_ACCOUNTS === 'true' || (env.NODE_ENV !== 'production' && env.HUTECH_DEMO_ACCOUNTS !== 'false'))
 const SESSION_HOURS = 8;
 const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
