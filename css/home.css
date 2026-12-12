@@ -847,7 +847,38 @@
 .google-login-group { margin-top: 14px; }
 .google-login-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--text-muted); font-size: 12px; }
 .google-login-divider::before, .google-login-divider::after { content: ''; height: 1px; flex: 1; background: var(--border); }
-.google-login-button { display: flex; justify-content: center; min-height: 40px; }
+.google-login-button {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 46px;
+}
+.google-login-button::before {
+  content: 'G';
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 178px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: #4285f4;
+  font: 700 20px Arial, sans-serif;
+  pointer-events: none;
+}
+.google-login-button::after {
+  content: 'ÄÄƒng nháº­p vá»›i Google';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #1a73e8;
+  border-radius: 4px;
+  background: #eef5ff;
+  color: #3c4043;
+  font: 600 16px Arial, sans-serif;
+  pointer-events: none;
+}
 .google-login-button iframe { max-width: 100%; }
 .auth-mode-switch {
   display: block;
@@ -1090,3 +1121,4 @@
 @media (prefers-reduced-motion: reduce) {
   .stats-section .stat-card { transition: none; }
 }
+
