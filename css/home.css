@@ -865,7 +865,7 @@
   pointer-events: none;
 }
 .google-login-button::after {
-  content: 'ÄÄƒng nháº­p vá»›i Google';
+  content: 'Đăng nhập với Google';
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -1121,5 +1121,4 @@
 @media (prefers-reduced-motion: reduce) {
   .stats-section .stat-card { transition: none; }
 }
-
 
