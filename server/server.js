@@ -225,17 +225,17 @@ function createApp(options = {}) {
   });
   app.use((req, res, next) => {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
-    const origin = req.get('origin');
+    const origin = req.get('origin');     const allowedOrigin = String(env.ALLOWED_ORIGIN || '').trim();
     if (origin) {
       try {
-        if (new URL(origin).host.toLowerCase() !== req.get('host').toLowerCase()) {
+        if (origin !== allowedOrigin && new URL(origin).host.toLowerCase() !== req.get('host').toLowerCase()) {
           return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
         }
       } catch {
         return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
       }
     }
-    if (req.get('sec-fetch-site') === 'cross-site') return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
+    if (req.get('sec-fetch-site') === 'cross-site' && origin !== allowedOrigin) return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
     next();
   });
 
