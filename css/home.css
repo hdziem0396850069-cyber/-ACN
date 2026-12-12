@@ -702,6 +702,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
+  overflow-y: auto;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(6px);
   display: grid;
@@ -777,12 +778,77 @@
   color: var(--primary);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
+.quick-login-panel {
+  margin: -4px 0 18px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+.quick-login-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.quick-login-heading span,
+.quick-login-note {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.quick-login-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.quick-login-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 9px 5px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.quick-login-option:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: #edfff5;
+  color: var(--primary);
+}
+.quick-login-option:disabled { cursor: wait; opacity: 0.65; }
+.quick-login-option i { color: var(--primary); font-size: 16px; }
+.quick-login-note { margin: 9px 0 0; }
 .auth-submit {
   width: 100%;
   height: 44px;
   border-radius: 12px;
   margin-top: 6px;
 }
+.remember-login {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.remember-login input { width: 16px; height: 16px; accent-color: var(--primary); }
+.google-login-group { margin-top: 14px; }
+.google-login-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--text-muted); font-size: 12px; }
+.google-login-divider::before, .google-login-divider::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+.google-login-button { display: flex; justify-content: center; min-height: 40px; }
+.google-login-button iframe { max-width: 100%; }
 .auth-mode-switch {
   display: block;
   width: 100%;

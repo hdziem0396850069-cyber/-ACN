@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cổng giảng viên | HUTECH Intern</title>
+  <title>Cổng giảng viên | ANDIEM Intern</title>
   <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=2">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -38,7 +38,7 @@
         <button class="lecturer-tab" data-lecturer-view="reports"><i class="fas fa-file-signature"></i> Báo cáo & đánh giá</button>
       </div>
 
-      <div id="lecturerOverview">
+      <div id="lecturerOverview" class="role-nav-anchor">
         <div class="stats-grid" style="margin:20px 0;">
           <div class="stat-card"><i class="fas fa-user-graduate"></i><div><strong data-lecturer-stat="studentCount">0</strong><span>Sinh viên theo dõi</span></div></div>
           <div class="stat-card"><i class="fas fa-file-alt"></i><div><strong data-lecturer-stat="applicationCount">0</strong><span>Đơn ứng tuyển</span></div></div>
@@ -61,7 +61,7 @@
         </div>
       </div>
 
-      <div id="lecturerStudents" class="dashboard-panel lecturer-view" hidden>
+      <div id="lecturerStudents" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
         <div class="panel-toolbar">
           <h2>Sinh viên</h2>
           <input id="lecturerStudentSearch" class="form-control" type="search" placeholder="Tìm theo tên, MSSV, ngành...">
@@ -69,7 +69,7 @@
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>MSSV</th><th>Ngành</th><th>GPA</th><th>Tiến độ</th><th>Thao tác</th></tr></thead><tbody id="lecturerStudentTable"></tbody></table></div>
       </div>
 
-      <div id="lecturerInternships" class="dashboard-panel lecturer-view" hidden>
+      <div id="lecturerInternships" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
         <div class="panel-toolbar">
           <h2>Quản lý phê duyệt thực tập</h2>
           <button class="btn btn-outline" id="lecturerExportCsv"><i class="fas fa-download"></i> Xuất CSV</button>
@@ -77,7 +77,7 @@
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th><th>Phê duyệt</th></tr></thead><tbody id="lecturerApplicationTable"></tbody></table></div>
       </div>
 
-      <div id="lecturerReports" class="dashboard-panel lecturer-view" hidden>
+      <div id="lecturerReports" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
         <div class="panel-toolbar">
           <h2>Báo cáo & thông báo chung</h2>
           <button class="btn btn-primary" id="lecturerSendNotice"><i class="fas fa-bullhorn"></i> Đăng thông báo cho tất cả sinh viên</button>
@@ -95,6 +95,7 @@
     }
     .data-table { width:100%;border-collapse:collapse;font-size:14px; }
     .data-table th,.data-table td { padding:12px 14px;text-align:left;border-bottom:1px solid var(--border); }
+    .data-table td small { display:block;margin-top:3px;color:#64748b;font-size:12px; }
     .data-table th { background:#f8fafc;color:#475467; }
     .lecturer-tabs{display:flex;gap:8px;overflow-x:auto;margin-top:20px;border-bottom:1px solid var(--border)}
     .lecturer-tab{border:0;border-bottom:3px solid transparent;background:none;padding:12px 14px;color:#64748b;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -117,8 +118,8 @@
   </style>
 
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/common.js?v=5"></script>
   <script src="../css/js/ai-assistant.js"></script>
-  <script src="../css/js/portal.js?v=2"></script>
+  <script src="../css/js/portal.js?v=3"></script>
 </body>
 </html>

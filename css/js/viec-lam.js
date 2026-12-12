@@ -16,54 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
   applyFilter();
 });
 
-function normalizeJobMatchText(value) {
-  return String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('vi')
-    .replace(/đ/g, 'd')
-    .replace(/ơ/g, 'o')
-    .replace(/ư/g, 'u')
-    .replace(/[^a-z0-9+#.]+/g, ' ')
-    .trim();
-}
-
-function getJobMatchProfile() {
-  const savedProfile = readPortalValue(PORTAL_KEYS.profile, {});
-  const profile = savedProfile && typeof savedProfile === 'object' ? savedProfile : {};
-  const savedSkills = profile['Kỹ năng'];
-  const skills = Array.isArray(savedSkills)
-    ? savedSkills
-    : ['JavaScript', 'ReactJS', 'HTML/CSS', 'Git', 'SQL', 'Node.js'];
-  const hasSavedPreferences = profile['Nguyện vọng thực tập']
-    && typeof profile['Nguyện vọng thực tập'] === 'object';
-  const preferences = hasSavedPreferences ? profile['Nguyện vọng thực tập'] : {};
-
-  return {
-    skills: new Set(skills.map(normalizeJobMatchText).filter(Boolean)),
-    roles: (hasSavedPreferences
-      ? [preferences.field0, preferences.field1]
-      : ['Frontend Developer Intern', 'Lập trình Web'])
-      .map(normalizeJobMatchText).filter(Boolean),
-    location: normalizeJobMatchText(hasSavedPreferences ? preferences.field2 : 'TP. Hồ Chí Minh')
-  };
-}
-
-function scoreJobMatch(job, profile) {
-  const requiredSkills = (job.KyNang || []).map(normalizeJobMatchText).filter(Boolean);
-  const skillRatio = requiredSkills.length
-    ? requiredSkills.filter(skill => profile.skills.has(skill)).length / requiredSkills.length
-    : 0;
-  const jobText = normalizeJobMatchText(`${job.TieuDe || ''} ${job.TenLinhVuc || ''}`);
-  const roleMatch = profile.roles.some(role =>
-    jobText.includes(role) || role.split(' ').some(word => word.length >= 5 && jobText.includes(word))
-  );
-  const locationMatch = profile.location
-    && normalizeJobMatchText(job.TenTinhThanh).includes(profile.location);
-
-  return Math.round(skillRatio * 70 + (roleMatch ? 20 : 0) + (locationMatch ? 10 : 0));
-}
-
 function applyFilter() {
   let jobs = getAllPortalJobs();
 
@@ -106,8 +58,8 @@ function applyFilter() {
   const sort = document.getElementById('sort-select').value;
   const matchScores = new Map();
   if (sort === 'ai') {
-    const profile = getJobMatchProfile();
-    jobs.forEach(job => matchScores.set(job.MaTin, scoreJobMatch(job, profile)));
+    jobs = jobs.filter(HutechAI.isJobOpen);
+    jobs.forEach(job => matchScores.set(job.MaTin, HutechAI.computeJobFit(job).score));
     jobs.sort((a, b) => matchScores.get(b.MaTin) - matchScores.get(a.MaTin));
   }
   if (sort === 'moi') jobs.sort((a, b) => new Date(b.NgayTao) - new Date(a.NgayTao));
@@ -119,7 +71,7 @@ function applyFilter() {
   if (aiMatchNote) aiMatchNote.hidden = sort !== 'ai';
   document.getElementById('job-list').innerHTML = jobs.length
     ? jobs.map(job => renderJobCard(job, matchScores.get(job.MaTin) ?? null)).join('')
-    : `<div class="empty-state"><i class="fas fa-search"></i><h3>Không tìm thấy tin phù hợp</h3><button type="button" class="btn btn-primary" id="clear-job-filters">Xóa bộ lọc</button></div>`;
+    : `<div class="empty-state"><i class="fas fa-search"></i><h3>${sort === 'ai' ? 'Không còn tin đang tuyển phù hợp' : 'Không tìm thấy tin phù hợp'}</h3><button type="button" class="btn btn-primary" id="clear-job-filters">${sort === 'ai' ? 'Xem tin mới nhất' : 'Xóa bộ lọc'}</button></div>`;
 
   document.getElementById('clear-job-filters')?.addEventListener('click', () => {
     document.querySelectorAll('.filter-lv, .filter-tinh, .filter-hinhthuc').forEach(input => {

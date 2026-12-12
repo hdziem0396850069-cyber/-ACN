@@ -1,5 +1,5 @@
 /**
- * HUTECH IT Intern - AI Career Assistant & Smart Matching Engine
+ * ANDIEM Intern - AI Career Assistant & Smart Matching Engine
  * Hoạt động ngay lập tức với Smart Local AI Engine và hỗ trợ nâng cấp qua Gemini API Key (tùy chọn).
  */
 (function () {
@@ -11,14 +11,65 @@
   }
 
   function getStudentProfile() {
-    if (typeof readPortalValue !== 'function') return {};
-    return readPortalValue(PORTAL_KEYS.profile, {
+    const fallback = {
       name: 'Sinh viên HUTECH',
       major: 'Công nghệ thông tin',
       gpa: '3.2',
       skills: ['JavaScript', 'ReactJS', 'SQL', 'Git'],
-      projects: 'Website quản lý tuyển dụng thực tập'
-    });
+      projects: 'Website quản lý tuyển dụng thực tập',
+      desiredRole: 'Frontend Developer Intern',
+      desiredField: 'Lập trình Web',
+      preferredLocation: 'TP. Hồ Chí Minh'
+    };
+    if (typeof readPortalValue !== 'function') return fallback;
+
+    let profileKey = PORTAL_KEYS.profile;
+    try {
+      const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null');
+      if (typeof user?.email === 'string' && user.email.trim()) {
+        profileKey = `${PORTAL_KEYS.profile}.${encodeURIComponent(user.email.trim().toLowerCase())}`;
+      }
+    } catch {
+      // Use the shared profile when no valid signed-in user is available.
+    }
+
+    const stored = readPortalValue(profileKey, null) || readPortalValue(PORTAL_KEYS.profile, {});
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return fallback;
+    const personal = stored['Thông tin cá nhân'] || {};
+    const preferences = stored['Nguyện vọng thực tập'] || {};
+    const hasPreferences = Object.keys(preferences).length > 0;
+    const skills = stored['Kỹ năng'] ?? stored.skills;
+    const projects = stored['Dự án'] ?? stored.projects;
+
+    return {
+      ...fallback,
+      name: personal.fullName || stored.name || fallback.name,
+      major: personal.field2 || preferences.field1 || stored.major || fallback.major,
+      gpa: personal.field3 || stored.gpa || fallback.gpa,
+      skills: skills == null ? fallback.skills : normalizeSkills(skills),
+      projects: Array.isArray(projects) ? projects.join('; ') : projects || fallback.projects,
+      desiredRole: preferences.field0 || stored.desiredRole || (hasPreferences ? '' : fallback.desiredRole),
+      desiredField: preferences.field1 || stored.desiredField || (hasPreferences ? '' : fallback.desiredField),
+      preferredLocation: preferences.field2 || stored.preferredLocation || (hasPreferences ? '' : fallback.preferredLocation)
+    };
+  }
+
+  function normalizeMatchText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .toLowerCase()
+      .replace(/[^a-z0-9+#.]+/g, ' ')
+      .trim();
+  }
+
+  function isJobOpen(job) {
+    const deadline = String(job?.HanNop || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return true;
+    const today = new Date();
+    const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    return deadline >= localDate;
   }
 
   function normalizeSkills(skills) {
@@ -32,36 +83,45 @@
   }
 
   function computeJobFit(job, profile = getStudentProfile()) {
-    const userSkills = normalizeSkills(profile.skills).map(s => s.toLowerCase());
+    const userSkills = new Set(normalizeSkills(profile.skills).map(normalizeMatchText).filter(Boolean));
     const jobSkills = normalizeSkills(job?.KyNang || []);
     const matched = [];
     const missing = [];
 
     jobSkills.forEach(skill => {
-      const lower = skill.toLowerCase();
-      const hit = userSkills.some(u => u.includes(lower) || lower.includes(u));
+      const hit = userSkills.has(normalizeMatchText(skill));
       if (hit) matched.push(skill);
       else missing.push(skill);
     });
 
-    const skillRatio = jobSkills.length ? matched.length / jobSkills.length : 0.65;
-    let score = Math.round(48 + skillRatio * 42);
-    if (job.CoLuong) score += 4;
-    const major = String(profile.major || '').toLowerCase();
-    const field = String(job.TenLinhVuc || '').toLowerCase();
-    if (major && (major.includes('công nghệ thông tin') || major.includes('phần mềm') || field.includes('web'))) {
-      score += 4;
-    }
-    score = Math.max(42, Math.min(98, score));
+    const skillRatio = jobSkills.length ? matched.length / jobSkills.length : 0;
+    const jobText = normalizeMatchText(`${job?.TieuDe || ''} ${job?.TenLinhVuc || ''}`);
+    const rolePreferences = [profile.desiredRole, profile.desiredField]
+      .map(normalizeMatchText)
+      .filter(Boolean);
+    const roleTerms = rolePreferences.flatMap(role => role.split(' ').filter(term =>
+      term.length > 2 && !['intern', 'developer', 'thuc', 'tap', 'sinh'].includes(term)
+    ));
+    const roleMatch = roleTerms.some(term => jobText.includes(term));
+    const preferredLocation = normalizeMatchText(profile.preferredLocation);
+    const locationMatch = Boolean(preferredLocation && (
+      normalizeMatchText(job?.TenTinhThanh).includes(preferredLocation) ||
+      job?.HinhThucLamViec === 'TU_XA'
+    ));
+    const score = Math.round(skillRatio * 70 + (roleMatch ? 20 : 0) + (locationMatch ? 10 : 0));
+    const reasons = [];
+    if (jobSkills.length) reasons.push(`Khớp ${matched.length}/${jobSkills.length} kỹ năng`);
+    if (roleMatch) reasons.push('Đúng lĩnh vực hoặc vị trí mong muốn');
+    if (locationMatch) reasons.push('Phù hợp địa điểm hoặc làm việc từ xa');
 
-    let verdict = 'Khá phù hợp — bạn đã có nền tảng tốt, chỉ cần ôn thêm một vài kỹ năng.';
+    let verdict = 'Mức phù hợp tham khảo dựa trên hồ sơ hiện tại và yêu cầu của tin tuyển dụng.';
     if (score >= 85) {
-      verdict = 'Rất phù hợp! Kỹ năng của bạn khớp gần như toàn bộ yêu cầu của vị trí này.';
+      verdict = 'Rất phù hợp! Hồ sơ của bạn khớp tốt với các yêu cầu của vị trí này.';
     } else if (score < 65) {
-      verdict = 'Tiềm năng mở rộng — bạn nên bổ sung thêm các kỹ năng còn thiếu trước khi phỏng vấn.';
+      verdict = 'Bạn có thể cải thiện mức phù hợp bằng cách bổ sung các kỹ năng còn thiếu.';
     }
 
-    return { score, matched, missing, verdict };
+    return { score, matched, missing, verdict, reasons };
   }
 
   function buildLocalCoverLetter(job, profile = getStudentProfile()) {
@@ -74,7 +134,7 @@
       : 'Trong quá trình học tập tại HUTECH, em đã tích cực thực hiện nhiều đồ án thực hành, rèn luyện tư duy giải quyết vấn đề và kỹ năng làm việc nhóm.';
 
     return `Kính gửi Bộ phận Tuyển dụng – ${job.TenDoanhNghiep},\n\n` +
-      `Em tên là ${name}, hiện là sinh viên ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Qua tìm hiểu trên cổng thông tin thực tập HUTECH IT Intern, em rất ấn tượng với môi trường chuyên nghiệp tại ${job.TenDoanhNghiep} và mong muốn ứng tuyển vào vị trí ${job.TieuDe}.\n\n` +
+      `Em tên là ${name}, hiện là sinh viên ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Qua tìm hiểu trên cổng thông tin thực tập ANDIEM Intern, em rất ấn tượng với môi trường chuyên nghiệp tại ${job.TenDoanhNghiep} và mong muốn ứng tuyển vào vị trí ${job.TieuDe}.\n\n` +
       `Với nền tảng kiến thức về ${topSkills}, em tin mình có thể nhanh chóng hòa nhập và đóng góp tích cực cho đội ngũ. ${projectLine}\n\n` +
       `Em rất mong có cơ hội được tham gia buổi phỏng vấn để trao đổi cụ thể hơn về định hướng phát triển và sự phù hợp của bản thân với quý công ty.\n\n` +
       `Trân trọng,\n${name}`;
@@ -139,7 +199,7 @@
   function generateLocalAssistantReply(query) {
     const q = String(query || '').toLowerCase();
     const profile = getStudentProfile();
-    const jobs = typeof getAllPortalJobs === 'function' ? getAllPortalJobs() : [];
+    const jobs = typeof getAllPortalJobs === 'function' ? getAllPortalJobs().filter(isJobOpen) : [];
 
     if (q.includes('việc') || q.includes('gợi ý') || q.includes('phù hợp') || q.includes('thực tập') || q.includes('tìm')) {
       const ranked = jobs
@@ -177,7 +237,7 @@
       }
     }
 
-    return `Xin chào! Tôi là **Trợ lý AI HUTECH Intern** ✨\nTôi có thể giúp bạn:\n• **Gợi ý việc làm** khớp với kỹ năng trong hồ sơ\n• **Đánh giá & chấm điểm CV** chuẩn ATS\n• **Viết thư ứng tuyển** tự động cho từng doanh nghiệp\n• **Luyện phỏng vấn** vị trí thực tập IT\n\nBạn muốn tôi hỗ trợ nội dung nào trước?`;
+    return `Xin chào! Tôi là **Trợ lý AI ANDIEM Intern** ✨\nTôi có thể giúp bạn:\n• **Gợi ý việc làm** khớp với kỹ năng trong hồ sơ\n• **Đánh giá & chấm điểm CV** chuẩn ATS\n• **Viết thư ứng tuyển** tự động cho từng doanh nghiệp\n• **Luyện phỏng vấn** vị trí thực tập IT\n\nBạn muốn tôi hỗ trợ nội dung nào trước?`;
   }
 
   function resolvePortalUrl(url) {
@@ -204,7 +264,7 @@
     launcher.id = 'hutechAiLauncher';
     launcher.className = 'ai-fab';
     launcher.type = 'button';
-    launcher.title = 'Trợ lý AI HUTECH Intern';
+    launcher.title = 'Trợ lý AI ANDIEM Intern';
     launcher.setAttribute('aria-label', 'Mở Trợ lý AI');
     launcher.innerHTML = `<i class="fas fa-wand-magic-sparkles"></i><span>Trợ lý AI</span>`;
 
@@ -290,7 +350,7 @@
         const profile = getStudentProfile();
         const jobs = (typeof getAllPortalJobs === 'function' ? getAllPortalJobs() : []).slice(0, 6)
           .map(j => `${j.TieuDe} - ${j.TenDoanhNghiep} (${j.TenTinhThanh}, kỹ năng: ${(j.KyNang || []).join(', ')})`).join('; ');
-        const contextPrompt = `Bạn là Trợ lý AI Hướng nghiệp HUTECH IT Intern. Trả lời ngắn gọn, thân thiện bằng tiếng Việt.\nHồ sơ sinh viên: ${JSON.stringify(profile)}\nMột số tin tuyển dụng hiện có: ${jobs}\nCâu hỏi của người dùng: ${clean}`;
+        const contextPrompt = `Bạn là Trợ lý AI Hướng nghiệp ANDIEM Intern. Trả lời ngắn gọn, thân thiện bằng tiếng Việt.\nHồ sơ sinh viên: ${JSON.stringify(profile)}\nMột số tin tuyển dụng hiện có: ${jobs}\nCâu hỏi của người dùng: ${clean}`;
         reply = await callGeminiIfConfigured(contextPrompt);
       } catch (err) {
         console.warn('Gemini fallback to local AI:', err);
@@ -358,6 +418,7 @@
         <strong class="ai-fit-score">${fit.score}%</strong>
       </div>
       <p class="ai-fit-verdict">${escapeHTML(fit.verdict)}</p>
+      ${fit.reasons.length ? `<p class="ai-fit-reasons">${fit.reasons.map(escapeHTML).join(' · ')}</p>` : ''}
       <div class="ai-skill-breakdown">
         ${fit.matched.length ? `<div class="ai-skill-row"><span>Đã khớp:</span> ${fit.matched.map(s => `<em class="ai-tag-ok">${escapeHTML(s)}</em>`).join('')}</div>` : ''}
         ${fit.missing.length ? `<div class="ai-skill-row"><span>Nên bổ sung:</span> ${fit.missing.map(s => `<em class="ai-tag-miss">${escapeHTML(s)}</em>`).join('')}</div>` : ''}
@@ -476,7 +537,7 @@
     });
   }
 
-  window.HutechAI = { computeJobFit, buildLocalCoverLetter, analyzeCV };
+  window.HutechAI = { computeJobFit, buildLocalCoverLetter, analyzeCV, isJobOpen };
 
   document.addEventListener('DOMContentLoaded', () => {
     injectFloatingWidget();

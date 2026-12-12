@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Xác minh giấy thực tập | ANDIEM Intern</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#1f2937;font:16px/1.6 Arial,sans-serif}
+    main{width:min(760px,calc(100% - 32px));margin:44px auto}.brand{color:#047857;font-weight:800;letter-spacing:.08em}
+    h1{font-size:clamp(23px,5vw,32px);line-height:1.25;margin:10px 0 24px}
+    section{background:#fff;border:1px solid #dbe3eb;border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(15,23,42,.08)}
+    .state{padding:12px 14px;border-radius:12px;background:#ecfdf3;color:#067647;font-weight:800;text-align:center;letter-spacing:.03em}
+    .state.revoked{background:#fef3f2;color:#b42318}dl{margin:20px 0 0}dl div{display:grid;grid-template-columns:minmax(150px, .7fr) 1.3fr;gap:12px;padding:12px 0;border-bottom:1px solid #eef2f6}
+    dt{color:#64748b}dd{margin:0;font-weight:650;overflow-wrap:anywhere}.status{margin:12px 0;color:#b42318}.status[hidden],#verificationResult[hidden]{display:none}
+    .verify-file{margin-top:24px;padding-top:18px;border-top:1px solid #e2e8f0}.verify-file label{display:block;font-weight:650;margin-bottom:8px}
+    input[type=file]{display:block;width:100%;margin:8px 0 12px}.verify-file button{border:0;border-radius:10px;padding:11px 16px;background:#059669;color:white;font-weight:700;cursor:pointer}
+    button:focus-visible,input:focus-visible{outline:3px solid #10b981;outline-offset:2px}.note{margin-top:18px;color:#64748b;font-size:13px}
+    @media(max-width:520px){main{margin:20px auto}section{padding:17px}dl div{grid-template-columns:1fr;gap:2px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">ANDIEM INTERN</div>
+    <h1>Tra cứu giấy xác nhận thực tập</h1>
+    <section>
+      <p id="verificationStatus" class="status" role="status" aria-live="polite">Đang xác minh mã...</p>
+      <div id="verificationResult" hidden></div>
+      <form id="verifyPdfForm" class="verify-file">
+        <label for="verifyPdfFile">Đối chiếu tệp PDF (tùy chọn)</label>
+        <input id="verifyPdfFile" type="file" accept="application/pdf,.pdf">
+        <button type="submit">Kiểm tra tệp PDF</button>
+      </form>
+      <p class="note">Trang này chỉ hiển thị thông tin cần thiết để đối chiếu. Xác nhận điện tử do hệ thống tạo không thay thế chữ ký số hoặc chữ ký pháp lý của đơn vị.</p>
+    </section>
+  </main>
+  <script src="../css/js/certificates.js?v=1"></script>
+</body>
+</html>

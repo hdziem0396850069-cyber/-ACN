@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: andiem-intern
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: HUTECH_DATA_DIR
+        value: /var/data
+      - key: PUBLIC_BASE_URL
+        fromService:
+          type: web
+          name: andiem-intern
+          envVarKey: RENDER_EXTERNAL_URL
+    disk:
+      name: andiem-intern-data
+      mountPath: /var/data
+      sizeGB: 1

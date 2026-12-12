@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HUTECH IT Intern - Tìm việc làm nhanh</title>
+  <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -13,7 +13,7 @@
     <div class="container header-inner">
       <div class="brand-wrap">
         <div class="brand-logo"></div>
-        <div class="brand-sub">HUTECH IT Intern</div>
+        <div class="brand-sub">ANDIEM Intern</div>
       </div>
 
       <nav class="nav-main" aria-label="Menu chính">
@@ -259,7 +259,7 @@
       <div>
         <div class="logo">
           <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
-          <span class="logo-text">HUTECH <strong>Intern</strong></span>
+          <span class="logo-text">ANDIEM <strong>Intern</strong></span>
         </div>
         <p>Hệ thống hỗ trợ tìm kiếm và ứng tuyển thực tập dành cho sinh viên Khoa CNTT - HUTECH</p>
       </div>
@@ -287,7 +287,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container">© 2026 HUTECH Intern - Đồ án chuyên ngành CNTT</div>
+      <div class="container">© 2026 ANDIEM Intern - Đồ án chuyên ngành CNTT</div>
     </div>
   </footer>
 

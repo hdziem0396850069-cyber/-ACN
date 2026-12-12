@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giấy xác nhận thực tập | ANDIEM Intern</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
+  <link rel="stylesheet" href="../css/style.css?v=2">
+  <link rel="stylesheet" href="../css/depth-theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon"><i class="fas fa-graduation-cap"></i></span><span class="logo-text">ANDIEM <strong>Intern</strong></span></a>
+      <div class="header-right"><span class="user-name">Sinh viên</span></div>
+    </div>
+  </header>
+  <main class="container certificate-page">
+    <div class="page-header">
+      <div class="certificate-title">
+        <span class="certificate-title-icon" aria-hidden="true"><i class="fas fa-certificate"></i></span>
+        <h1>Giấy xác nhận thực tập</h1>
+      </div>
+    </div>
+    <section class="internship-progress-section" aria-labelledby="internshipProgressTitle">
+      <div class="section-heading">
+        <h2 id="internshipProgressTitle">Tiến độ cấp giấy</h2>
+      </div>
+      <div id="studentInternshipProgress" class="internship-progress-list" aria-live="polite">
+        <p class="certificate-empty">Đang tải tiến độ thực tập...</p>
+      </div>
+    </section>
+    <section class="dashboard-panel">
+      <div class="section-heading">
+        <h2>Giấy của tôi</h2>
+      </div>
+      <p id="studentCertificateStatus" class="certificate-status" role="status" aria-live="polite" hidden></p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Số giấy</th><th>Doanh nghiệp</th><th>Thời gian</th><th>Trạng thái</th><th>Ngày cấp</th><th>Tệp</th></tr></thead>
+          <tbody id="studentCertificateList"><tr><td colspan="6">Đang tải giấy của bạn...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <style>
+    .certificate-page{padding:34px 16px 48px;max-width:1180px}
+    .certificate-page .page-header{margin-bottom:22px;padding:24px 28px;border:1px solid #dcebe5;border-radius:20px;background:linear-gradient(120deg,#f0fdf7 0%,#f2f8ff 100%);box-shadow:0 10px 28px rgba(16,54,43,.06)}
+    .certificate-title{display:flex;align-items:center;gap:15px}
+    .certificate-title-icon{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:16px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:22px;box-shadow:0 8px 18px rgba(5,150,105,.2)}
+    .certificate-title h1{margin:0;color:#102a43;font-size:clamp(25px,3vw,34px);line-height:1.2}
+    .certificate-page .dashboard-panel,.internship-progress-section{background:#fff;border:1px solid #e6ebf0;border-radius:20px;padding:24px;box-shadow:0 12px 30px rgba(16,24,40,.055);margin-bottom:20px}
+    .section-heading{display:flex;align-items:center;margin-bottom:18px}
+    .section-heading h2{margin:0;font-size:20px;color:#172b4d}
+    .internship-progress-list{display:grid;gap:14px}
+    .internship-progress-card{border:1px solid #e4e7ec;border-radius:16px;padding:20px;background:linear-gradient(145deg,#fff,#fbfdff)}
+    .internship-empty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .empty-flow-step{position:relative;display:grid;justify-items:center;gap:10px;padding:20px 14px;border:1px solid #e6ebf0;border-radius:16px;background:#fbfdfc;text-align:center}
+    .empty-flow-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e8f7ef;color:#07885c;font-size:19px}
+    .empty-flow-label{color:#718096;font-size:11px;font-weight:800;letter-spacing:.1em}
+    .empty-flow-step strong{color:#263b53;font-size:14px}
+    .internship-progress-card h3{margin:0;font-size:17px;color:#172b4d}
+    .progress-card-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .progress-card-meta{margin:6px 0 14px;color:#667085;font-size:14px}
+    .progress-next-step{padding:11px 13px;border-radius:10px;background:#eff8ff;color:#175cd3;font-size:14px}
+    .progress-next-step.complete{background:#ecfdf3;color:#067647}
+    .progress-next-step.revoked{background:#fef3f2;color:#b42318}
+    .evaluation-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .evaluation-progress-item{padding:11px 12px;border:1px solid #eaecf0;border-radius:10px;background:#fff}
+    .evaluation-progress-item strong,.evaluation-progress-item span{display:block}
+    .evaluation-progress-item span{margin-top:4px;color:#667085;font-size:13px}
+    .progress-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f2f4f7;color:#475467;font-size:12px;font-weight:700;white-space:nowrap}
+    .progress-badge.done{background:#dcfae6;color:#067647}
+    .progress-badge.waiting{background:#fff6ed;color:#b54708}
+    .certificate-page .table-wrap{overflow-x:auto}
+    .certificate-page .data-table{width:100%;min-width:720px;border-collapse:collapse}
+    .certificate-page .data-table th,.certificate-page .data-table td{padding:14px 16px;text-align:left;border-bottom:1px solid #eaecf0;white-space:nowrap}
+    .certificate-page .data-table th{background:#f8fafc;color:#475467;font-size:13px}
+    .certificate-page .data-table td{color:#344054;font-size:14px}
+    .certificate-page .data-table tbody tr:last-child td{border-bottom:0}
+    .certificate-page .certificate-table-empty{text-align:center!important;color:#667085!important;padding:28px 16px!important}
+    .certificate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#ecfdf3;color:#067647}
+    .certificate-status.error{background:#fef3f2;color:#b42318}
+    @media(max-width:700px){.certificate-page{padding:22px 12px 36px}.certificate-page .page-header{padding:19px}.certificate-title-icon{width:44px;height:44px}.certificate-page .dashboard-panel,.internship-progress-section{padding:16px}.internship-empty{grid-template-columns:1fr}.progress-card-heading{align-items:flex-start;flex-direction:column}.evaluation-progress{grid-template-columns:1fr}}
+  </style>
+  <script src="../css/js/data.js"></script>
+  <script src="../css/js/common.js?v=5"></script>
+  <script src="../css/js/portal.js?v=2"></script>
+  <script src="../css/js/certificates.js?v=1"></script>
+</body>
+</html>

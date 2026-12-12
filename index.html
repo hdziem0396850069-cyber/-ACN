@@ -3,26 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HUTECH IT Intern - Tìm việc làm nhanh</title>
+  <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/home.css?v=5">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="header">
     <div class="container header-inner">
       <div class="brand-wrap">
         <div class="brand-logo"></div>
-        <div class="brand-sub">HUTECH IT Intern</div>
+        <div class="brand-sub">ANDIEM Intern</div>
       </div>
 
-      <nav class="nav-main auth-logged-in student-only-nav hidden" aria-label="Menu chính">
-        <a href="pages/viec-lam.html" class="nav-item active">Việc làm <span>↓</span></a>
-        <a href="pages/cv.html" class="nav-item">Tạo CV</a>
-        <a href="pages/cong-ty.html" class="nav-item">Công ty</a>
-        <a href="pages/ho-tro.html" class="nav-item">Cẩm nang nghề nghiệp</a>
-      </nav>
 
       <div class="header-right">
         <div class="auth-logged-out">
@@ -45,7 +40,7 @@
 
             <div class="dropdown">
               <a href="pages/ho-so.html"><i class="fas fa-user"></i> Tài khoản sinh viên</a>
-              <a href="pages/doanh-nghiep.html"><i class="fas fa-building"></i> Nhà tuyển dụng</a>
+              <a href="pages/doanh-nghiep.html"><i class="fas fa-building"></i> Doanh nghiệp</a>
               <a href="pages/hutech-it-pro.html"><i class="fas fa-chalkboard-user"></i> Cổng giảng viên</a>
               <a href="pages/admin.html"><i class="fas fa-shield-alt"></i> Admin</a>
               <hr>
@@ -274,7 +269,7 @@
       <div>
         <div class="logo">
           <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
-          <span class="logo-text">HUTECH <strong>Intern</strong></span>
+          <span class="logo-text">ANDIEM <strong>Intern</strong></span>
         </div>
       </div>
       <div>
@@ -321,15 +316,39 @@
 
       <div class="role-switch">
         <button class="role-option active" data-role="student">Sinh viên</button>
-        <button class="role-option" data-role="employer">Nhà tuyển dụng</button>
+        <button class="role-option" data-role="employer">Doanh nghiệp</button>
         <button class="role-option" data-role="lecturer">Giảng viên</button>
         <button class="role-option" data-role="admin">Admin</button>
       </div>
+
+      <section class="quick-login-panel hidden" id="quickLoginPanel" aria-label="Đăng nhập nhanh bằng tài khoản demo">
+        <div class="quick-login-heading">
+          <strong>Đăng nhập nhanh</strong>
+          <span>Tài khoản demo</span>
+        </div>
+        <div class="quick-login-options">
+          <button type="button" class="quick-login-option" data-quick-login="employer">
+            <i class="fas fa-building" aria-hidden="true"></i><span>Doanh nghiệp</span>
+          </button>
+          <button type="button" class="quick-login-option" data-quick-login="lecturer">
+            <i class="fas fa-chalkboard-user" aria-hidden="true"></i><span>Giảng viên</span>
+          </button>
+          <button type="button" class="quick-login-option" data-quick-login="admin">
+            <i class="fas fa-shield-alt" aria-hidden="true"></i><span>Admin</span>
+          </button>
+        </div>
+        <p class="quick-login-note">Sinh viên đăng nhập bằng tài khoản đã đăng ký.</p>
+      </section>
 
       <form id="authForm">
         <div class="form-group hidden" id="nameGroup">
           <label for="fullName" id="nameLabel">Họ và tên</label>
           <input id="fullName" name="name" class="form-control" placeholder="Nhập tên của bạn" />
+        </div>
+
+        <div class="form-group hidden" id="studentNumberGroup">
+          <label for="studentNumber">Mã số sinh viên</label>
+          <input id="studentNumber" name="studentNumber" class="form-control" minlength="7" maxlength="32" autocomplete="off" placeholder="Nhập MSSV" />
         </div>
 
         <div class="form-group">
@@ -342,45 +361,39 @@
           <input id="userPassword" name="password" type="password" class="form-control" placeholder="••••••••" required />
         </div>
 
+        <label class="remember-login" id="rememberLoginGroup">
+          <input id="rememberLogin" name="remember" type="checkbox" />
+          <span>Duy trì đăng nhập</span>
+        </label>
+
         <div class="auth-message hidden" id="authMessage" role="status" aria-live="polite">
           <i class="fas fa-circle-info" aria-hidden="true"></i>
           <span id="authMessageText"></span>
         </div>
         <button type="submit" class="btn btn-primary auth-submit" id="authSubmitBtn">Đăng nhập</button>
+        <div class="google-login-group hidden" id="googleLoginGroup">
+          <div class="google-login-divider"><span>hoặc</span></div>
+          <div id="googleLoginButton" class="google-login-button"></div>
+        </div>
         <button type="button" class="auth-mode-switch" id="authModeSwitch"></button>
-        <button type="button" class="auth-mode-switch hidden" id="forgotPassword">Quên mật khẩu?</button>
-        <button type="button" class="auth-mode-switch hidden" id="resetDemoAccount">Tạo lại mật khẩu tài khoản demo</button>
       </form>
     </div>
   </div>
 
-  <div class="auth-modal hidden" id="demoAccountsModal">
-    <section class="auth-box demo-accounts-box" role="dialog" aria-modal="true" aria-labelledby="demoAccountsTitle">
-      <button class="auth-close" aria-label="Đóng" id="closeDemoAccounts"><i class="fas fa-times"></i></button>
-      <div class="auth-header">
-        <h3 id="demoAccountsTitle">Tài khoản demo đã được cấp</h3>
-        <p id="demoAccountsMessage">Ghi lại mật khẩu ngay. Mật khẩu chỉ hiển thị lần đầu và chỉ dùng trong trình duyệt này.</p>
-      </div>
-      <div id="demoCredentialList" class="demo-credential-list"></div>
-      <p class="demo-credentials-warning">Đây là tài khoản mẫu lưu cục bộ để thử nghiệm, không dùng cho môi trường thật.</p>
-      <button type="button" class="btn btn-primary auth-submit" id="closeDemoAccountsButton">Đã ghi lại</button>
-    </section>
-  </div>
-
   <script src="css/js/data.js"></script>
-  <script src="css/js/common.js?v=2"></script>
+  <script src="css/js/common.js?v=5"></script>
   <script src="css/js/ai-assistant.js"></script>
   <script src="css/js/home.js?v=2"></script>
   <script>
     const AUTH_KEY = 'HUTECH IT_user';
     const ROLE_TEXT = {
       student: 'Sinh viên',
-      employer: 'Nhà tuyển dụng',
+      employer: 'Doanh nghiệp',
       lecturer: 'Giảng viên',
       admin: 'Admin'
     };
     const FIXED_ACCOUNTS = {
-      employer: { name: 'Nhà tuyển dụng', email: 'nhatuyendung@gmail.com', password: '123' },
+      employer: { name: 'Doanh nghiệp', email: 'nhatuyendung@gmail.com', password: '123' },
       lecturer: { name: 'Giảng viên', email: 'giangvien@gmail.com', password: '123' },
       admin: { name: 'Admin', email: 'admin@gmail.com', password: '123' }
     };
@@ -393,35 +406,21 @@
     const authMessageText = document.getElementById('authMessageText');
     const nameGroup = document.getElementById('nameGroup');
     const nameLabel = document.getElementById('nameLabel');
+    const studentNumberGroup = document.getElementById('studentNumberGroup');
     const authModeSwitch = document.getElementById('authModeSwitch');
     const roleSwitch = document.querySelector('.role-switch');
     const roleButtons = document.querySelectorAll('.role-option');
     const userMenu = document.getElementById('userMenu');
+    const quickLoginPanel = document.getElementById('quickLoginPanel');
+    const quickLoginButtons = quickLoginPanel.querySelectorAll('[data-quick-login]');
+    const googleLoginGroup = document.getElementById('googleLoginGroup');
+    const googleLoginButton = document.getElementById('googleLoginButton');
     let accountPortalRedirect = null;
-    const demoAccountsModal = document.getElementById('demoAccountsModal');
-    const resetDemoAccountButton = document.getElementById('resetDemoAccount');
-    const forgotPasswordButton = document.getElementById('forgotPassword');
-    const LOGIN_FAILURE_KEY = 'hutech.loginFailures';
-
-    function getLoginFailureCount(email, role) {
-      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
-      return Number(failures[`${role}:${String(email).trim().toLowerCase()}`] || 0);
-    }
-
-    function incrementLoginFailure(email, role) {
-      const key = `${role}:${String(email).trim().toLowerCase()}`;
-      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
-      failures[key] = Number(failures[key] || 0) + 1;
-      writePortalValue(LOGIN_FAILURE_KEY, failures);
-      return failures[key];
-    }
-
-    function resetLoginFailure(email, role) {
-      const key = `${role}:${String(email).trim().toLowerCase()}`;
-      const failures = readPortalValue(LOGIN_FAILURE_KEY, {});
-      delete failures[key];
-      writePortalValue(LOGIN_FAILURE_KEY, failures);
-    }
+    let demoAccountsAvailable = false;
+    let weakPasswordsAllowed = false;
+    let googleClientId = '';
+    let googleButtonInitialized = false;
+    let demoAccountsInitialization = Promise.resolve(false);
 
     function getAuthUser() {
       try {
@@ -433,11 +432,22 @@
 
     function saveAuthUser(user) {
       localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+      const savedAccounts = readPortalValue(PORTAL_KEYS.users, []);
+      const accounts = Array.isArray(savedAccounts) ? savedAccounts : [];
+      const cachedAccount = { ...user, passwordHash: 'server-authenticated', disabled: false };
+      const existingIndex = accounts.findIndex(account => account.email === user.email);
+      if (existingIndex < 0) accounts.push(cachedAccount);
+      else accounts[existingIndex] = { ...accounts[existingIndex], ...cachedAccount };
+      writePortalValue(PORTAL_KEYS.users, accounts);
     }
 
     function logoutUser() {
-      localStorage.removeItem(AUTH_KEY);
-      renderAuthUI();
+      fetch('/api/auth/logout', { method: 'POST' })
+        .catch(error => console.error('Không thể kết thúc phiên trên máy chủ.', error))
+        .finally(() => {
+          localStorage.removeItem(AUTH_KEY);
+          renderAuthUI();
+        });
     }
 
     function showAuthMessage(message, type = 'error') {
@@ -449,26 +459,74 @@
         : type === 'success' ? 'fas fa-circle-check' : 'fas fa-circle-info';
     }
 
+    async function handleGoogleCredential(response) {
+      try {
+        const loginResponse = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            credential: response.credential,
+            remember: document.getElementById('rememberLogin').checked
+          })
+        });
+        const result = await loginResponse.json().catch(() => ({}));
+        if (!loginResponse.ok) throw new Error(result.error || 'Không thể đăng nhập bằng Google.');
+        if (!result.user) throw new Error('Máy chủ không trả về thông tin tài khoản.');
+        saveAuthUser(result.user);
+        renderAuthUI();
+        closeAuthModal();
+      } catch (error) {
+        showAuthMessage(error instanceof TypeError
+          ? 'Không kết nối được máy chủ. Hãy chạy website qua backend Node.js.'
+          : error.message);
+      }
+    }
+
+    function initializeGoogleButton() {
+      if (!googleClientId || googleButtonInitialized || !window.google?.accounts?.id) return;
+      googleButtonInitialized = true;
+      window.google.accounts.id.initialize({ client_id: googleClientId, callback: handleGoogleCredential });
+      window.google.accounts.id.renderButton(googleLoginButton, {
+        type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+        shape: 'rectangular', width: 420, logo_alignment: 'left', locale: 'vi'
+      });
+      googleLoginGroup.classList.toggle(
+        'hidden', authForm.dataset.mode === 'register' || authForm.dataset.role !== 'student' || Boolean(authForm.dataset.accountPortal)
+      );
+    }
+
+    document.querySelector('script[src="https://accounts.google.com/gsi/client"]')
+      ?.addEventListener('load', initializeGoogleButton);
+
     function openAuthModal(mode = 'login', role = 'student', options = {}) {
       authModal.classList.remove('hidden');
       const isRegister = mode === 'register';
       authTitle.textContent = isRegister ? 'Đăng ký tài khoản' : 'Đăng nhập';
       authSubmitBtn.textContent = isRegister ? 'Đăng ký' : 'Đăng nhập';
       nameGroup.classList.toggle('hidden', !isRegister);
+      document.getElementById('rememberLoginGroup').classList.toggle('hidden', isRegister);
+      studentNumberGroup.classList.toggle('hidden', !isRegister || role !== 'student');
       roleSwitch.classList.toggle('hidden', Boolean(options.portalRole));
+      quickLoginPanel.classList.toggle('hidden', isRegister || Boolean(options.portalRole) || !demoAccountsAvailable);
+      googleLoginGroup.classList.toggle('hidden', isRegister || role !== 'student' || Boolean(options.portalRole) || !googleClientId);
       roleButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.role === role));
       authForm.dataset.mode = mode;
       authForm.dataset.role = role;
       authForm.dataset.accountPortal = options.portalRole || '';
       accountPortalRedirect = options.redirectTo || null;
       const nameInput = document.getElementById('fullName');
-      if (nameInput) nameInput.required = isRegister;
+      const studentNumberInput = document.getElementById('studentNumber');
+      const passwordInput = document.getElementById('userPassword');
+      if (nameInput) nameInput.required = isRegister && role === 'student';
+      if (studentNumberInput) {
+        studentNumberInput.required = isRegister && role === 'student';
+        if (!isRegister) studentNumberInput.value = '';
+      }
+      if (passwordInput) passwordInput.minLength = isRegister ? (weakPasswordsAllowed ? 3 : 8) : 0;
       nameLabel.textContent = role === 'employer' ? 'Tên công ty' : 'Họ và tên';
       if (nameInput) nameInput.placeholder = role === 'employer' ? 'Nhập tên công ty' : 'Nhập tên của bạn';
       if (nameInput && !isRegister) nameInput.value = '';
       authModeSwitch.classList.toggle('hidden', role === 'employer' || role === 'admin' || role === 'lecturer');
-      resetDemoAccountButton.classList.toggle('hidden', !hasDemoAccount(role));
-      forgotPasswordButton.classList.toggle('hidden', isRegister);
       authModeSwitch.textContent = isRegister
         ? 'Đã có tài khoản? Đăng nhập'
         : role === 'lecturer' ? 'Tài khoản giảng viên do quản trị viên cấp'
@@ -488,7 +546,7 @@
       const displayName = document.getElementById('userDisplayName');
       const avatar = document.getElementById('userAvatar');
       const roleLabel = ROLE_TEXT[user.role] || 'Sinh viên';
-      displayName.textContent = user.name || roleLabel;
+      displayName.textContent = ['employer', 'lecturer'].includes(user.role) ? roleLabel : user.name || roleLabel;
       avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || roleLabel)}&background=00b14f&color=fff`;
     }
 
@@ -507,11 +565,31 @@
       document.querySelectorAll('.student-only-nav').forEach(el => {
         el.classList.toggle('hidden', user?.role !== 'student');
       });
+      window.dispatchEvent(new Event('hutech:auth-change'));
     }
 
     document.querySelectorAll('[data-auth]').forEach((btn) => {
       btn.addEventListener('click', () => {
         openAuthModal(btn.dataset.auth, document.querySelector('.role-option.active')?.dataset.role || 'student');
+      });
+    });
+
+    quickLoginButtons.forEach(button => {
+      button.addEventListener('click', async () => {
+        const role = button.dataset.quickLogin;
+        const account = FIXED_ACCOUNTS[role];
+        if (!account) return;
+
+        openAuthModal('login', role);
+        document.getElementById('userEmail').value = account.email;
+        document.getElementById('userPassword').value = account.password;
+        button.disabled = true;
+        try {
+          if (!await demoAccountsInitialization) return;
+          authForm.requestSubmit();
+        } finally {
+          button.disabled = false;
+        }
       });
     });
 
@@ -572,169 +650,6 @@
       if (event.target === authModal) closeAuthModal();
     });
 
-    async function hashPassword(password) {
-      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-      return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    function createDemoPassword() {
-      return [...crypto.getRandomValues(new Uint8Array(16))]
-        .map(byte => byte.toString(16).padStart(2, '0'))
-        .join('');
-    }
-
-    function displayDemoCredentials(accounts, reset = false) {
-      document.getElementById('demoAccountsTitle').textContent = reset
-        ? 'Mật khẩu demo đã được tạo lại'
-        : 'Tài khoản demo đã được cấp';
-      document.getElementById('demoAccountsMessage').textContent = reset
-        ? 'Hãy lưu mật khẩu mới ngay. Mật khẩu cũ đã bị vô hiệu hóa.'
-        : 'Ghi lại mật khẩu ngay. Mật khẩu chỉ hiển thị lần đầu và chỉ dùng trong trình duyệt này.';
-      const credentialList = document.getElementById('demoCredentialList');
-      credentialList.replaceChildren();
-      accounts.forEach(account => {
-        const card = document.createElement('section');
-        card.className = 'demo-credential-card';
-        const title = document.createElement('h4');
-        title.textContent = ROLE_TEXT[account.role];
-        const email = document.createElement('p');
-        email.innerHTML = 'Email: <code></code>';
-        email.querySelector('code').textContent = account.email;
-        const password = document.createElement('p');
-        password.innerHTML = 'Mật khẩu: <code></code>';
-        password.querySelector('code').textContent = account.password;
-        card.append(title, email, password);
-        credentialList.append(card);
-      });
-      demoAccountsModal.classList.remove('hidden');
-    }
-
-    function hasDemoAccount(role) {
-      const accounts = readPortalValue(PORTAL_KEYS.users, []);
-      return Array.isArray(accounts) && accounts.some(account =>
-        account.role === role && typeof account.email === 'string'
-        && account.email.endsWith('@hutech-demo.local') && !FIXED_ACCOUNTS[role]);
-    }
-
-    async function resetDemoAccountPassword() {
-      const role = authForm.dataset.role;
-      const accounts = readPortalValue(PORTAL_KEYS.users, []);
-      if (!Array.isArray(accounts)) {
-        showAuthMessage('Không thể đọc dữ liệu tài khoản demo. Vui lòng tải lại trang hoặc kiểm tra dữ liệu lưu.', 'error');
-        return;
-      }
-      const account = accounts.find(item =>
-        item.role === role && typeof item.email === 'string'
-        && item.email.endsWith('@hutech-demo.local'));
-      if (!account) {
-        showAuthMessage('Không tìm thấy tài khoản demo để đặt lại mật khẩu.', 'error');
-        return;
-      }
-      const password = createDemoPassword();
-      account.passwordHash = await hashPassword(password);
-      writePortalValue(PORTAL_KEYS.users, accounts);
-      displayDemoCredentials([{ ...account, password }], true);
-    }
-
-    resetDemoAccountButton.addEventListener('click', () => {
-      resetDemoAccountPassword().catch(error => {
-        console.error('Không thể đặt lại mật khẩu tài khoản demo.', error);
-        showAuthMessage('Không thể đặt lại mật khẩu tài khoản demo. Vui lòng thử lại.', 'error');
-      });
-    });
-
-    forgotPasswordButton.addEventListener('click', () => {
-      const role = authForm.dataset.role || 'student';
-      const email = document.getElementById('userEmail').value.trim().toLowerCase();
-      if (!email) {
-        showAuthMessage('Hãy nhập email trước khi đặt lại mật khẩu.', 'info');
-        return;
-      }
-      if (getLoginFailureCount(email, role) < 3) {
-        showAuthMessage('Chức năng quên mật khẩu sẽ xuất hiện sau 3 lần nhập sai mật khẩu.', 'info');
-        return;
-      }
-      const accounts = readPortalValue(PORTAL_KEYS.users, []);
-      const account = accounts.find(item => item.email === email && item.role === role);
-      if (!account) {
-        showAuthMessage('Không tìm thấy tài khoản phù hợp với email và vai trò đã chọn.', 'error');
-        return;
-      }
-      const fixedAccount = FIXED_ACCOUNTS[role];
-      let newPassword;
-      if (fixedAccount) {
-        newPassword = '123';
-      } else {
-        newPassword = window.prompt('Nhập mật khẩu mới cho tài khoản:');
-      }
-      if (!newPassword) return;
-      hashPassword(newPassword).then(passwordHash => {
-        const updatedAccounts = accounts.map(item =>
-          item.email === email && item.role === role ? { ...item, passwordHash } : item
-        );
-        writePortalValue(PORTAL_KEYS.users, updatedAccounts);
-        resetLoginFailure(email, role);
-        forgotPasswordButton.classList.add('hidden');
-        document.getElementById('userPassword').value = '';
-        showAuthMessage(`Mật khẩu đã được đặt lại${fixedAccount ? ' thành 123' : ' thành công'}.`, 'success');
-      });
-    });
-
-    async function initializeDemoAccounts() {
-      let accounts = readPortalValue(PORTAL_KEYS.users, []);
-      if (!Array.isArray(accounts)) {
-        throw new Error('Dữ liệu tài khoản không hợp lệ.');
-      }
-      const fixedRoles = new Set(Object.keys(FIXED_ACCOUNTS));
-      const fixedEmails = new Set(Object.values(FIXED_ACCOUNTS).map(config => config.email));
-      const previousFixedAccounts = Object.fromEntries(
-        Object.keys(FIXED_ACCOUNTS).map(role => [
-          role,
-          accounts.find(account => account.role === role)
-        ])
-      );
-      accounts = accounts.filter(account =>
-        account?.role !== 'vip'
-        && !(fixedRoles.has(account?.role))
-        && !fixedEmails.has(account?.email));
-      const currentUser = getAuthUser();
-      if (currentUser?.role === 'vip') {
-        localStorage.removeItem(AUTH_KEY);
-      }
-
-      const credentials = [];
-      for (const [role, config] of Object.entries(FIXED_ACCOUNTS)) {
-        const passwordHash = await hashPassword(config.password);
-        const previous = previousFixedAccounts[role];
-        const alreadyCorrect = previous
-          && previous.email === config.email
-          && previous.passwordHash === passwordHash;
-        const account = {
-          name: config.name,
-          email: config.email,
-          role,
-          passwordHash
-        };
-        accounts.push(account);
-        if (!alreadyCorrect) credentials.push({ ...account, password: config.password });
-      }
-
-      writePortalValue(PORTAL_KEYS.users, accounts);
-      if (credentials.length) {
-        displayDemoCredentials(credentials);
-      }
-    }
-
-    function closeDemoCredentials() {
-      demoAccountsModal.classList.add('hidden');
-    }
-
-    document.getElementById('closeDemoAccounts').addEventListener('click', closeDemoCredentials);
-    document.getElementById('closeDemoAccountsButton').addEventListener('click', closeDemoCredentials);
-    demoAccountsModal.addEventListener('click', event => {
-      if (event.target === demoAccountsModal) closeDemoCredentials();
-    });
-
     authForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const formData = new FormData(authForm);
@@ -744,52 +659,43 @@
       const payload = {
         name: formData.get('name') || ROLE_TEXT[role],
         email: String(formData.get('email')).trim().toLowerCase(),
-        role
+        role,
+        password: String(formData.get('password')),
+        remember: mode === 'login' && formData.get('remember') === 'on',
+        studentNumber: String(formData.get('studentNumber') || '').trim()
       };
-      const passwordHash = await hashPassword(formData.get('password'));
-      const accounts = readPortalValue(PORTAL_KEYS.users, []);
+      if (mode === 'register' && role !== 'student') {
+        showAuthMessage('Chỉ sinh viên có thể tự đăng ký. Tài khoản khác do quản trị viên cấp.');
+        return;
+      }
 
-      if (mode === 'register') {
-        if (role === 'admin' || role === 'employer' || role === 'lecturer') {
-          showAuthMessage('Tài khoản giảng viên, nhà tuyển dụng và quản trị được cấp riêng. Vui lòng đăng nhập.');
-          return;
+      authSubmitBtn.disabled = true;
+      try {
+        const response = await fetch(mode === 'register' ? '/api/auth/register' : '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.toLowerCase().includes('application/json')) {
+          throw new Error('Không tìm thấy API backend tại địa chỉ hiện tại. Chạy `npm run dev` và mở http://localhost:3000.');
         }
-        if (accounts.some(account => account.email === payload.email)) {
-          showAuthMessage('Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.');
-          return;
-        }
-        writePortalValue(PORTAL_KEYS.users, [...accounts, { ...payload, passwordHash }]);
-        saveAuthUser(payload);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Không thể xác thực tài khoản.');
+        if (!result.user) throw new Error('Máy chủ không trả về thông tin tài khoản.');
+        saveAuthUser(result.user);
         renderAuthUI();
         closeAuthModal();
         if (accountPortal && accountPortalRedirect) {
           window.location.href = accountPortalRedirect;
         }
-      } else {
-        const account = accounts.find(item => item.email === payload.email && item.passwordHash === passwordHash && item.role === role);
-        if (!account) {
-          const failureCount = incrementLoginFailure(payload.email, role);
-          if (failureCount >= 3) {
-            forgotPasswordButton.classList.remove('hidden');
-            showAuthMessage(`Bạn đã nhập sai ${failureCount} lần. Đã mở liên kết “Quên mật khẩu?”.`, 'error');
-          } else {
-            forgotPasswordButton.classList.add('hidden');
-            showAuthMessage(`Email, mật khẩu hoặc vai trò không chính xác. Còn ${3 - failureCount} lần thử trước khi mở “Quên mật khẩu?”.`, 'error');
-          }
-          return;
-        }
-        if (account.disabled) {
-          showAuthMessage('Tài khoản này đã bị quản trị viên khóa. Vui lòng liên hệ bộ phận hỗ trợ.', 'error');
-          return;
-        }
-        resetLoginFailure(payload.email, role);
-        forgotPasswordButton.classList.add('hidden');
-        saveAuthUser({ name: account.name, email: account.email, role: account.role });
-        renderAuthUI();
-        closeAuthModal();
-        if (accountPortal && accountPortalRedirect) {
-          window.location.href = accountPortalRedirect;
-        }
+      } catch (error) {
+        console.error('Không thể xác thực tài khoản với máy chủ.', error);
+        showAuthMessage(error instanceof TypeError
+          ? 'Không kết nối được máy chủ. Hãy chạy website qua backend Node.js.'
+          : error.message);
+      } finally {
+        authSubmitBtn.disabled = false;
       }
     });
 
@@ -812,16 +718,7 @@
       });
     }
 
-    authForm.addEventListener('input', () => {
-      authMessage.classList.add('hidden');
-      const role = authForm.dataset.role || 'student';
-      const email = document.getElementById('userEmail').value.trim().toLowerCase();
-      forgotPasswordButton.classList.toggle('hidden',
-        authForm.dataset.mode !== 'login'
-        || !email
-        || getLoginFailureCount(email, role) < 3
-      );
-    });
+    authForm.addEventListener('input', () => authMessage.classList.add('hidden'));
 
     categoryTrigger?.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -858,35 +755,71 @@
     }
     renderAuthUI();
 
-    initializeDemoAccounts().catch(error => {
-      console.error('Không thể khởi tạo tài khoản demo.', error);
-      openAuthModal('login', 'student');
-      showAuthMessage('Không thể khởi tạo tài khoản demo. Vui lòng kiểm tra dữ liệu lưu trong trình duyệt.', 'error');
-    });
-
     const portalParams = new URLSearchParams(window.location.search);
     const portalRole = portalParams.get('portal');
-    if (portalRole === 'employer' || portalRole === 'lecturer' || portalRole === 'admin') {
-      const allowedNextPages = {
-        employer: new Set(['doanh-nghiep.html', 'dang-tin.html']),
-        lecturer: new Set(['hutech-it-pro.html']),
-        admin: new Set(['admin.html'])
-      }[portalRole];
-      const requestedPage = portalParams.get('next');
-      const nextPage = allowedNextPages.has(requestedPage)
-        ? requestedPage
-        : portalRole === 'lecturer' ? 'hutech-it-pro.html'
-          : portalRole === 'admin' ? 'admin.html' : 'doanh-nghiep.html';
-      const currentUser = getAuthUser();
-      if (currentUser?.role === portalRole) {
-        window.location.replace(`pages/${nextPage}`);
-      } else {
-        openAuthModal('login', portalRole, {
-          portalRole,
-          redirectTo: `pages/${nextPage}`
-        });
+    demoAccountsInitialization = (async () => {
+      try {
+        const [configResponse, sessionResponse] = await Promise.all([
+          fetch('/api/config'),
+          fetch('/api/auth/me')
+        ]);
+        if (!configResponse.ok) throw new Error('Không tải được cấu hình máy chủ.');
+        const config = await configResponse.json();
+        demoAccountsAvailable = config.demoAccountsEnabled === true;
+        weakPasswordsAllowed = config.weakPasswordsAllowed === true;
+        googleClientId = config.googleClientId || '';
+        initializeGoogleButton();
+        googleLoginGroup.classList.toggle(
+          'hidden', !googleClientId || authForm.dataset.mode === 'register' || authForm.dataset.role !== 'student' || Boolean(authForm.dataset.accountPortal)
+        );
+        document.getElementById('userPassword').minLength = weakPasswordsAllowed ? 3 : 8;
+        if (sessionResponse.ok) {
+          const session = await sessionResponse.json();
+          saveAuthUser(session.user);
+        } else {
+          localStorage.removeItem(AUTH_KEY);
+        }
+        quickLoginPanel.classList.toggle(
+          'hidden',
+          !demoAccountsAvailable || authForm.dataset.mode === 'register' || Boolean(authForm.dataset.accountPortal)
+        );
+        renderAuthUI();
+
+        if (portalRole === 'employer' || portalRole === 'lecturer' || portalRole === 'admin') {
+          const allowedNextPages = {
+            employer: new Set(['doanh-nghiep.html', 'dang-tin.html']),
+            lecturer: new Set(['hutech-it-pro.html']),
+            admin: new Set(['admin.html'])
+          }[portalRole];
+          const requestedPage = portalParams.get('next');
+          const nextPage = allowedNextPages.has(requestedPage)
+            ? requestedPage
+            : portalRole === 'lecturer' ? 'hutech-it-pro.html'
+              : portalRole === 'admin' ? 'admin.html' : 'doanh-nghiep.html';
+          const currentUser = getAuthUser();
+          if (currentUser?.role === portalRole) {
+            window.location.replace(`pages/${nextPage}`);
+          } else {
+            openAuthModal('login', portalRole, {
+              portalRole,
+              redirectTo: `pages/${nextPage}`
+            });
+          }
+        }
+        return demoAccountsAvailable;
+      } catch (error) {
+        console.error('Không thể kết nối máy chủ xác thực.', error);
+        demoAccountsAvailable = false;
+        quickLoginPanel.classList.add('hidden');
+        localStorage.removeItem(AUTH_KEY);
+        renderAuthUI();
+        if (portalRole) {
+          openAuthModal('login', portalRole);
+          showAuthMessage('Không kết nối được máy chủ. Hãy chạy website qua backend Node.js.');
+        }
+        return false;
       }
-    }
+    })();
   </script>
 </body>
 </html>

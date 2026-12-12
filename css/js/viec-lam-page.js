@@ -1,5 +1,5 @@
 /**
- * HUTECH IT Intern - Trang Việc làm thực tập
+ * ANDIEM Intern - Trang Việc làm thực tập
  * Chức năng: Tìm kiếm, lọc, sắp xếp, phân trang, chuyển đổi xem
  */
 

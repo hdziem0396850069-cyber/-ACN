@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | HUTECH Intern</title>
+  <title>Admin Dashboard | ANDIEM Intern</title>
   <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=2">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -14,7 +14,7 @@
     <div class="container header-inner">
       <a href="../index.html" class="logo">
         <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
-        <span class="logo-text">HUTECH <strong>Intern</strong></span>
+        <span class="logo-text">ANDIEM <strong>Intern</strong></span>
       </a>
       <nav class="nav-main">
         <a href="viec-lam.html" class="nav-item">Việc làm</a>
@@ -33,7 +33,7 @@
   </div>
 
   <div class="container" style="padding:24px 16px;">
-    <div class="stats-grid admin-grid">
+    <div class="stats-grid admin-grid role-nav-anchor" id="adminDashboard">
       <div class="stat-card">
         <i class="fas fa-user-graduate"></i>
         <div><strong data-admin-stat="students">0</strong><span>Sinh viên</span></div>
@@ -52,7 +52,7 @@
       </div>
     </div>
 
-    <div class="dashboard-panel">
+    <div class="dashboard-panel role-nav-anchor" id="adminModeration">
       <div class="admin-toolbar"><h3>Kiểm duyệt tin tuyển dụng</h3><span id="adminPendingCount" class="badge-status cho-duyet"></span></div>
       <table class="data-table">
         <thead>
@@ -67,13 +67,13 @@
       </table>
     </div>
 
-    <div class="dashboard-panel">
+    <div class="dashboard-panel role-nav-anchor" id="adminAccounts">
       <div class="admin-toolbar"><h3>Quản lý tài khoản</h3><input id="adminUserSearch" class="form-control" type="search" placeholder="Tìm theo tên hoặc email"></div>
-      <div class="admin-toolbar admin-user-actions"><span id="adminUserCount"></span><button class="btn btn-outline" id="adminExportUsers"><i class="fas fa-download"></i> Xuất CSV</button></div>
+      <div class="admin-toolbar admin-user-actions"><span id="adminUserCount"></span><button class="btn btn-outline" id="adminExportUsers"><i class="fas fa-file-pdf"></i> Xuất PDF</button></div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Người dùng</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminUserTable"></tbody></table></div>
     </div>
 
-    <div class="dashboard-panel">
+    <div class="dashboard-panel role-nav-anchor" id="adminApplications">
       <div class="admin-toolbar"><h3>Giám sát đơn ứng tuyển</h3>
         <select id="adminApplicationStatus" class="form-control" aria-label="Lọc đơn ứng tuyển">
           <option value="ALL">Tất cả trạng thái</option>
@@ -82,6 +82,41 @@
       </div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th></tr></thead><tbody id="adminApplicationTable"></tbody></table></div>
     </div>
+
+    <section class="dashboard-panel role-nav-anchor certificate-admin" id="certificateAdminPanel">
+      <div class="admin-toolbar">
+        <h3>Giấy xác nhận hoàn thành thực tập</h3>
+        <div class="certificate-toolbar-actions">
+          <span class="badge-status dang-tuyen">Cấp và quản lý</span>
+          <button type="button" class="btn btn-outline" id="refreshCertificateList"><i class="fas fa-rotate"></i> Làm mới</button>
+        </div>
+      </div>
+      <form id="internshipCreateForm" class="certificate-form">
+        <label>Sinh viên<select id="internshipStudent" name="studentId" class="form-control" required></select></label>
+        <div class="certificate-form-field">
+          <label for="internshipEmployer">Tài khoản doanh nghiệp đánh giá</label>
+          <select id="internshipEmployer" name="employerId" class="form-control" aria-describedby="internshipEmployerHint" required></select>
+          <small id="internshipEmployerHint" class="certificate-field-hint">Chọn tài khoản có quyền gửi đánh giá. Tên công ty ghi trên hồ sơ nhập riêng bên dưới.</small>
+        </div>
+        <div class="certificate-form-field">
+          <label for="internshipLecturer">Tài khoản giảng viên đánh giá</label>
+          <select id="internshipLecturer" name="lecturerId" class="form-control" aria-describedby="internshipLecturerHint" required></select>
+          <small id="internshipLecturerHint" class="certificate-field-hint">Chọn tài khoản giảng viên được phân công đánh giá.</small>
+        </div>
+        <label>Tên doanh nghiệp<input name="companyName" class="form-control" maxlength="160" placeholder="Ví dụ: MBBank" required></label>
+        <label>Ngày bắt đầu<input name="startsOn" type="date" class="form-control" required></label>
+        <label>Ngày kết thúc<input name="endsOn" type="date" class="form-control" required></label>
+        <label>Trạng thái thực tập<select name="status" class="form-control" required><option value="DANG_THUC_TAP">Đang thực tập</option><option value="HOAN_THANH">Hoàn thành</option></select></label>
+        <button type="submit" class="btn btn-primary">Tạo kỳ thực tập</button>
+      </form>
+      <p id="certificateAdminStatus" class="certificate-status" role="status" aria-live="polite" hidden></p>
+      <div class="table-wrap">
+        <table class="data-table certificate-table">
+          <thead><tr><th>Sinh viên</th><th>Doanh nghiệp / thời gian</th><th>Trạng thái</th><th>Đánh giá</th><th>Giấy mới nhất</th><th>Thao tác</th></tr></thead>
+          <tbody id="certificateInternshipTable"><tr><td colspan="6">Đang tải dữ liệu...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <style>
@@ -102,11 +137,23 @@
     .data-table th { color: #475467; background: #f8fafc; }
     .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.admin-toolbar h3{margin:0}
     .admin-toolbar .form-control{max-width:320px}.table-wrap{overflow-x:auto}.data-table .btn{padding:6px 10px;font-size:12px}
-    @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}}
+    .certificate-admin{margin-top:24px}.certificate-hint{margin:0 0 16px;color:#64748b;font-size:14px}
+    .certificate-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .certificate-form-field{display:grid;gap:6px}
+    .certificate-form label,.evaluation-card label{display:grid;gap:6px;color:#344054;font-size:13px;font-weight:600}
+    .certificate-field-hint{color:#667085;font-size:12px;font-weight:400;line-height:1.4}
+    .certificate-form button{align-self:end}.certificate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#ecfdf3;color:#067647}
+    .certificate-status.error{background:#fef3f2;color:#b42318}.certificate-table small{display:block;color:#667085;margin-top:3px}
+    .certificate-actions{display:flex;gap:6px;min-width:180px}.certificate-actions .btn{white-space:nowrap}
+    .certificate-blocked{display:block;color:#b54708;margin-top:5px;font-size:12px;line-height:1.4}
+    .certificate-toolbar-actions{display:flex;align-items:center;gap:10px}
+    @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}.certificate-toolbar-actions{align-items:flex-start;flex-direction:column}}
+    @media(max-width:650px){.certificate-form{grid-template-columns:1fr}.certificate-actions{flex-wrap:wrap}}
   </style>
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/common.js?v=5"></script>
   <script src="../css/js/ai-assistant.js"></script>
-  <script src="../css/js/portal.js?v=2"></script>
+  <script src="../css/js/portal.js?v=3"></script>
+  <script src="../css/js/certificates.js?v=1"></script>
 </body>
 </html>

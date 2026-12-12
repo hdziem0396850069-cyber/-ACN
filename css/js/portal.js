@@ -31,6 +31,7 @@
     $('.portal-modal')?.remove();
     const overlay = document.createElement('div');
     overlay.className = 'portal-modal';
+    const isApplicationForm = fields.some(field => field.name === 'cvFile');
     const fieldMarkup = fields.map(field => {
       const value = escapeHtml(field.value || '');
       const required = field.required === false ? '' : 'required';
@@ -44,16 +45,24 @@
       } else {
         control = `<input class="form-control" name="${escapeHtml(field.name)}" type="${field.type || 'text'}" value="${value}" ${required}>`;
       }
-      return `<label class="portal-field"><span>${escapeHtml(field.label)}</span>${control}</label>`;
+      return `<label class="portal-field"><span>${escapeHtml(field.label)}</span>${control}${field.hint ? `<small class="portal-field-hint">${escapeHtml(field.hint)}</small>` : ''}</label>`;
     }).join('');
+    const headingMarkup = isApplicationForm
+      ? `<header class="portal-dialog-heading">
+          <span class="portal-dialog-icon" aria-hidden="true"><i class="fas fa-paper-plane"></i></span>
+          <div><span class="portal-dialog-kicker">HUTECH IT INTERN</span>
+            <h2 id="portal-dialog-title">${escapeHtml(title)}</h2>
+          </div>
+        </header>`
+      : `<h2 id="portal-dialog-title">${escapeHtml(title)}</h2>`;
     overlay.innerHTML = `
-      <form class="portal-dialog">
+      <form class="portal-dialog${isApplicationForm ? ' portal-dialog--application' : ''}" role="dialog" aria-modal="true" aria-labelledby="portal-dialog-title" tabindex="-1">
         <button class="portal-close" type="button" aria-label="Đóng">&times;</button>
-        <h2>${escapeHtml(title)}</h2>
+        ${headingMarkup}
         <div class="portal-fields">${fieldMarkup}</div>
         <div class="portal-dialog-actions">
           <button class="btn btn-outline" type="button" data-cancel>Hủy</button>
-          <button class="btn btn-primary" type="submit">Lưu</button>
+          <button class="btn btn-primary" type="submit">${isApplicationForm ? '<i class="fas fa-paper-plane" aria-hidden="true"></i> Gửi ứng tuyển' : 'Lưu'}</button>
         </div>
       </form>`;
     document.body.append(overlay);
@@ -63,24 +72,46 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
     $('.portal-dialog', overlay).addEventListener('submit', async event => {
       event.preventDefault();
-      const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-      const fileInput = event.currentTarget.querySelector('input[type="file"]');
-      if (fileInput?.files?.[0]) {
-        const file = fileInput.files[0];
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(new Error('Không thể đọc tệp CV.'));
-          reader.readAsDataURL(file);
-        });
-        values.cvFileName = file.name;
-        values.cvFileType = file.name.split('.').pop().toUpperCase();
-        values.cvFileData = dataUrl;
+      const form = event.currentTarget;
+      if (form.dataset.submitting === 'true') return;
+      const submitButton = $('button[type="submit"]', form);
+      const idleLabel = submitButton.innerHTML;
+      form.dataset.submitting = 'true';
+      form.setAttribute('aria-busy', 'true');
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang gửi...';
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        const fileInput = form.querySelector('input[type="file"]');
+        if (fileInput?.files?.[0]) {
+          const file = fileInput.files[0];
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Không thể đọc tệp CV.'));
+            reader.readAsDataURL(file);
+          });
+          values.cvFileName = file.name;
+          values.cvFileType = file.name.split('.').pop().toUpperCase();
+          values.cvFileData = dataUrl;
+        }
+        await onSubmit(values);
+        close();
+      } catch (error) {
+        const storageFull = error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED';
+        toast(
+          storageFull
+            ? 'Không đủ dung lượng lưu CV trên trình duyệt. Hãy thử tệp nhỏ hơn hoặc dọn bớt dữ liệu đã lưu.'
+            : error?.message || 'Không thể gửi đơn ứng tuyển. Vui lòng thử lại.',
+          'error'
+        );
+        delete form.dataset.submitting;
+        form.removeAttribute('aria-busy');
+        submitButton.disabled = false;
+        submitButton.innerHTML = idleLabel;
       }
-      onSubmit(values);
-      close();
     });
-    $('input, textarea, select', overlay)?.focus();
+    ($('input:not([type="file"]), textarea, select', overlay) || $('.portal-dialog', overlay))?.focus();
   }
 
   function addNotification(title, message, type = 'DON_MOI') {
@@ -92,23 +123,176 @@
     write(PORTAL_KEYS.notifications, items);
   }
 
-  function showInfo(title, details) {
+  function showInfo(title, details, variant = '') {
     $('.portal-modal')?.remove();
     const overlay = document.createElement('div');
     overlay.className = 'portal-modal';
-    overlay.innerHTML = `<section class="portal-dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+    const isApplicationDetail = variant === 'application-detail';
+    const isStudentProfile = variant === 'student-profile';
+    const detailsMarkup = details.map(detail => {
+      if (isStudentProfile) {
+        if (detail.type === 'applications') {
+          const applicationCards = detail.applications.map(application => {
+            const fields = [
+              ['CV', application.CV],
+              ['Kỹ năng', Array.isArray(application.KyNang) ? application.KyNang.join(', ') : ''],
+              ['Kinh nghiệm', application.KinhNghiem],
+              ['Chứng chỉ', Array.isArray(application.ChungChi) ? application.ChungChi.join(', ') : ''],
+              ['Lời nhắn', application.LoiNhan],
+              ['Điểm AI', application.Diem == null ? '' : `${application.Diem}/100`]
+            ].filter(([, value]) => value);
+            return `<article class="student-application-card">
+              <div class="student-application-header">
+                <div><h4>${escapeHtml(application.TieuDe || 'Đơn ứng tuyển')}</h4>
+                  <p>${escapeHtml(application.TenDoanhNghiep || 'Chưa cập nhật')} · ${application.NgayNop ? formatDate(application.NgayNop) : 'Chưa rõ ngày nộp'}</p>
+                </div>
+                <span class="student-profile-status">${escapeHtml(TRANG_THAI_DON[application.TrangThai]?.label || application.TrangThai || 'Chưa cập nhật')}</span>
+              </div>
+              ${fields.length ? `<dl>${fields.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
+            </article>`;
+          }).join('');
+          return `<section class="student-profile-applications">
+            <h3>Đơn ứng tuyển (${detail.applications.length})</h3>
+            ${applicationCards || '<p class="student-profile-empty">Chưa có đơn ứng tuyển liên kết với email sinh viên này.</p>'}
+          </section>`;
+        }
+
+        const wide = detail.wide ? ' student-profile-item--wide' : '';
+        let value = escapeHtml(detail.value);
+        if (detail.type === 'progress') {
+          const progress = Math.max(0, Math.min(100, Number(detail.progress) || 0));
+          value = `<div class="student-profile-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+            <div><span style="width:${progress}%"></span></div><strong>${progress}%</strong>
+          </div>`;
+        } else if (detail.type === 'status') {
+          value = `<span class="student-profile-status ${escapeHtml(detail.statusClass || '')}">${escapeHtml(detail.value)}</span>`;
+        }
+        return `<article class="student-profile-item${wide}">
+          <span class="student-profile-label">${escapeHtml(detail.label)}</span>
+          <div class="student-profile-value">${value}</div>
+        </article>`;
+      }
+
+      if (!isApplicationDetail) {
+        return `<p><strong>${escapeHtml(detail.label)}:</strong> ${detail.downloadUrl
+          ? `<a href="${escapeHtml(detail.downloadUrl)}" download="${escapeHtml(detail.downloadName || detail.value)}" class="link-more">${escapeHtml(detail.value)} · Tải xuống</a>`
+          : escapeHtml(detail.value)}</p>`;
+      }
+
+      const wide = ['CV', 'Lời nhắn', 'Kỹ năng', 'Kỹ năng phù hợp', 'Kỹ năng còn thiếu', 'Kinh nghiệm', 'Chứng chỉ', 'Đánh giá của AI']
+        .includes(detail.label) ? ' application-detail-item--wide' : '';
+      const value = detail.status
+        ? renderStatusBadge(detail.status)
+        : detail.downloadUrl
+          ? `<a href="${escapeHtml(detail.downloadUrl)}" download="${escapeHtml(detail.downloadName || detail.value)}" class="application-detail-download">
+              <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+              <span><strong>${escapeHtml(detail.value)}</strong><small>Nhấn để tải CV</small></span>
+              <i class="fas fa-download" aria-hidden="true"></i>
+            </a>`
+          : escapeHtml(detail.value);
+      return `<article class="application-detail-item${wide}">
+        <span class="application-detail-label">${escapeHtml(detail.label)}</span>
+        <div class="application-detail-value">${value}</div>
+      </article>`;
+    }).join('');
+    const heading = isApplicationDetail
+      ? `<header class="application-detail-header">
+          <span class="application-detail-icon" aria-hidden="true"><i class="fas fa-file-circle-check"></i></span>
+          <div><span class="application-detail-kicker">HUTECH IT INTERN</span>
+            <h2 id="portal-info-title">${escapeHtml(title)}</h2>
+          </div>
+        </header>`
+      : isStudentProfile
+        ? `<header class="student-profile-header">
+            <span class="student-profile-icon" aria-hidden="true"><i class="fas fa-user-graduate"></i></span>
+            <div><span class="student-profile-kicker">HỒ SƠ SINH VIÊN</span>
+              <h2 id="portal-info-title">${escapeHtml(title)}</h2>
+              <p>Thông tin học tập và thực tập</p>
+            </div>
+          </header>`
+      : `<h2 id="portal-info-title">${escapeHtml(title)}</h2>`;
+    overlay.innerHTML = `<section class="portal-dialog${isApplicationDetail ? ' application-detail-dialog' : ''}${isStudentProfile ? ' student-profile-dialog' : ''}" role="dialog" aria-modal="true" aria-labelledby="portal-info-title">
       <button class="portal-close" type="button" aria-label="Đóng">&times;</button>
-      <h2>${escapeHtml(title)}</h2>
-      <div class="portal-fields">${details.map(detail => `<p><strong>${escapeHtml(detail.label)}:</strong> ${detail.downloadUrl
-        ? `<a href="${escapeHtml(detail.downloadUrl)}" download="${escapeHtml(detail.downloadName || detail.value)}" class="link-more">${escapeHtml(detail.value)} · Tải xuống</a>`
-        : escapeHtml(detail.value)}</p>`).join('')}</div>
-      <div class="portal-dialog-actions"><button class="btn btn-primary" type="button" data-close>Đóng</button></div>
+      ${heading}
+      <div class="portal-fields${isApplicationDetail ? ' application-detail-fields' : ''}${isStudentProfile ? ' student-profile-fields' : ''}">${detailsMarkup}</div>
+      <div class="portal-dialog-actions"><button class="btn btn-primary" type="button" data-close>${isApplicationDetail || isStudentProfile ? '<i class="fas fa-check" aria-hidden="true"></i> ' : ''}Đóng</button></div>
     </section>`;
     document.body.append(overlay);
     const close = () => overlay.remove();
     $('.portal-close', overlay).addEventListener('click', close);
     $('[data-close]', overlay).addEventListener('click', close);
     overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+  }
+
+  function confirmApplicationWithdrawal(applicationId) {
+    const application = read(PORTAL_KEYS.applications, [])
+      .find(item => String(item.MaDon) === String(applicationId));
+    if (!application || application.TrangThai !== 'DA_NOP') {
+      toast('Không tìm thấy đơn đang chờ xử lý để rút.', 'error');
+      renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
+      return;
+    }
+
+    $('.application-withdraw-modal')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'portal-modal application-withdraw-modal';
+    overlay.innerHTML = `<section class="portal-dialog application-withdraw-dialog" role="alertdialog" aria-modal="true" aria-labelledby="withdraw-dialog-title" aria-describedby="withdraw-dialog-description" tabindex="-1">
+      <button class="portal-close" type="button" aria-label="Đóng">&times;</button>
+      <span class="application-withdraw-icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span>
+      <h2 id="withdraw-dialog-title">Xác nhận rút đơn</h2>
+      <p id="withdraw-dialog-description">Bạn có chắc muốn rút hồ sơ ứng tuyển này không?</p>
+      <div class="application-withdraw-summary">
+        <strong>${escapeHtml(application.TieuDe)}</strong>
+        <span>${escapeHtml(application.TenDoanhNghiep)}</span>
+      </div>
+      <div class="portal-dialog-actions">
+        <button class="btn btn-outline" type="button" data-cancel>Giữ đơn</button>
+        <button class="btn btn-danger" type="button" data-confirm-withdraw><i class="fas fa-xmark" aria-hidden="true"></i> Rút đơn</button>
+      </div>
+    </section>`;
+    document.body.append(overlay);
+
+    const close = () => overlay.remove();
+    const cancelButton = $('[data-cancel]', overlay);
+    const confirmButton = $('[data-confirm-withdraw]', overlay);
+    $('.portal-close', overlay).addEventListener('click', close);
+    cancelButton.addEventListener('click', close);
+    overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+    });
+    confirmButton.addEventListener('click', () => {
+      const applications = read(PORTAL_KEYS.applications, []);
+      const current = applications.find(item => String(item.MaDon) === String(applicationId));
+      if (!current || current.TrangThai !== 'DA_NOP') {
+        close();
+        toast('Đơn này đã được cập nhật hoặc không còn tồn tại.', 'error');
+        renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
+        return;
+      }
+
+      confirmButton.disabled = true;
+      confirmButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang cập nhật...';
+      const updated = applications.map(item => String(item.MaDon) === String(applicationId)
+        ? { ...item, TrangThai: 'DA_RUT' }
+        : item);
+      try {
+        write(PORTAL_KEYS.applications, updated);
+      } catch {
+        confirmButton.disabled = false;
+        confirmButton.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i> Rút đơn';
+        toast('Không thể lưu thay đổi. Vui lòng thử lại.', 'error');
+        return;
+      }
+
+      const activeStatus = $('.tabs [data-status].active')?.dataset.status || 'ALL';
+      const nextStatus = activeStatus === 'DA_NOP' ? 'DA_RUT' : activeStatus;
+      $$('.tabs [data-status]').forEach(tab => tab.classList.toggle('active', tab.dataset.status === nextStatus));
+      close();
+      renderApplications(nextStatus);
+      toast('Đã rút đơn ứng tuyển.');
+    });
+    cancelButton.focus();
   }
 
   function aiReviewApplication(application, job) {
@@ -123,11 +307,13 @@
     const gpaScore = gpa >= 3.2 ? 15 : gpa >= 2.5 ? 10 : gpa > 0 ? 5 : 0;
     const experience = application.KinhNghiem ? 15 : 5;
     const certificateScore = (application.ChungChi || []).length ? 10 : 0;
-    const score = Math.max(0, Math.min(100, Math.round(matchRatio * 60 + gpaScore + experience + certificateScore)));
+    const skillScore = Math.round(matchRatio * 60);
+    const score = Math.max(0, Math.min(100, skillScore + gpaScore + experience + certificateScore));
     const level = score >= 80 ? 'Rất phù hợp' : score >= 60 ? 'Cần xem xét' : 'Chưa phù hợp';
     const recommendation = score >= 80 ? 'PHONG_VAN' : score >= 60 ? 'DA_XEM' : 'KHONG_DAT';
     return {
       score, level, matched, missing, recommendation,
+      breakdown: { skills: skillScore, gpa: gpaScore, experience, certificates: certificateScore },
       summary: score >= 80
         ? 'Ứng viên có phần lớn kỹ năng yêu cầu và nền tảng học tập tốt.'
         : score >= 60
@@ -144,23 +330,56 @@
     overlay.className = 'portal-modal';
     overlay.innerHTML = `<section class="portal-dialog ai-review-dialog" role="dialog" aria-modal="true" aria-label="Xét duyệt CV bằng AI">
       <button class="portal-close" type="button" aria-label="Đóng">&times;</button>
-      <h2><i class="fas fa-wand-magic-sparkles" style="color:#6366f1"></i> Xét duyệt CV bằng AI</h2>
-      <p class="ai-disclaimer">Kết quả hỗ trợ sàng lọc dựa trên kỹ năng, GPA, kinh nghiệm và chứng chỉ. Người tuyển dụng là người quyết định cuối cùng.</p>
-      <div class="ai-candidate-list">${ranked.map(({ application, ai }) => `
+      <header class="ai-review-header">
+        <span class="ai-review-icon" aria-hidden="true"><i class="fas fa-wand-magic-sparkles"></i></span>
+        <div><span class="ai-review-kicker">ANDIEM INTERN · AI HỖ TRỢ TUYỂN DỤNG</span>
+          <h2>Xét duyệt CV bằng AI</h2>
+          <p>${escapeHtml(job.TieuDe)} · ${escapeHtml(job.TenDoanhNghiep || 'Doanh nghiệp')}</p>
+        </div>
+      </header>
+      <div class="ai-review-body">
+        <p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Điểm tham khảo theo kỹ năng (60), GPA (15), kinh nghiệm (15) và chứng chỉ (10). AI không tự động quyết định kết quả tuyển dụng.</p>
+        <div class="ai-candidate-list">${ranked.length ? ranked.map(({ application, ai }) => `
         <article class="ai-candidate" data-candidate-id="${application.MaDon}">
           <div class="ai-candidate-head">
-            <div><strong>${escapeHtml(application.TenUngVien || 'Ứng viên')}</strong><span>${escapeHtml(application.CV || 'CV trong hồ sơ')}</span></div>
-            <div class="ai-score ai-score-${ai.score >= 80 ? 'high' : ai.score >= 60 ? 'medium' : 'low'}">${ai.score}<small>/100</small></div>
+            <div class="ai-candidate-identity">
+              <span class="ai-candidate-kicker">ỨNG VIÊN</span>
+              <strong>${escapeHtml(application.TenUngVien || 'Ứng viên')}</strong>
+              <span>${escapeHtml(application.EmailUngVien || application.CV || 'Thông tin liên hệ chưa cập nhật')}</span>
+            </div>
+            <div class="ai-score-panel">
+              <div class="ai-score ai-score-${ai.score >= 80 ? 'high' : ai.score >= 60 ? 'medium' : 'low'}">${ai.score}<small>/100</small></div>
+              <span>${escapeHtml(ai.level)}</span>
+            </div>
           </div>
-          <p class="ai-summary">${escapeHtml(ai.summary)} <strong>${escapeHtml(ai.level)}</strong></p>
-          <div class="ai-skills"><span class="matched">Khớp: ${ai.matched.length ? ai.matched.map(escapeHtml).join(', ') : 'Không có'}</span><span class="missing">Thiếu: ${ai.missing.length ? ai.missing.map(escapeHtml).join(', ') : 'Không có'}</span></div>
+          <div class="ai-candidate-meta">
+            <span><i class="fas fa-briefcase" aria-hidden="true"></i> ${escapeHtml(application.TieuDe || job.TieuDe)}</span>
+            <span><i class="fas fa-calendar-day" aria-hidden="true"></i> Nộp ${formatDate(application.NgayNop)}</span>
+            <span><i class="fas fa-circle-info" aria-hidden="true"></i> Trạng thái hiện tại: ${renderStatusBadge(application.TrangThai)}</span>
+          </div>
+          <p class="ai-summary">${escapeHtml(ai.summary)}</p>
+          <div class="ai-score-breakdown" aria-label="Chi tiết điểm đánh giá">
+            <div><span>Kỹ năng</span><strong>${ai.breakdown.skills}<small>/60</small></strong></div>
+            <div><span>GPA</span><strong>${ai.breakdown.gpa}<small>/15</small></strong></div>
+            <div><span>Kinh nghiệm</span><strong>${ai.breakdown.experience}<small>/15</small></strong></div>
+            <div><span>Chứng chỉ</span><strong>${ai.breakdown.certificates}<small>/10</small></strong></div>
+          </div>
+          <div class="ai-skill-analysis">
+            <div><strong><i class="fas fa-check-circle" aria-hidden="true"></i> Kỹ năng phù hợp</strong>
+              <p>${ai.matched.length ? ai.matched.map(skill => `<span>${escapeHtml(skill)}</span>`).join('') : '<em>Chưa có kỹ năng trùng khớp</em>'}</p>
+            </div>
+            <div><strong><i class="fas fa-circle-minus" aria-hidden="true"></i> Kỹ năng cần bổ sung</strong>
+              <p>${ai.missing.length ? ai.missing.map(skill => `<span>${escapeHtml(skill)}</span>`).join('') : '<em>Đáp ứng các kỹ năng yêu cầu</em>'}</p>
+            </div>
+          </div>
           <div class="ai-actions">
             <button class="btn btn-outline" data-ai-detail="${application.MaDon}">Chi tiết CV</button>
             ${application.TrangThai !== 'KHONG_DAT' ? `<button class="btn btn-primary" data-ai-status="${application.MaDon}" data-status="PHONG_VAN">Xét phỏng vấn</button>` : ''}
             ${application.TrangThai !== 'KHONG_DAT' ? `<button class="btn btn-outline ai-reject" data-ai-status="${application.MaDon}" data-status="KHONG_DAT">Loại</button>` : ''}
           </div>
-        </article>`).join('')}</div>
-      <div class="portal-dialog-actions"><button class="btn btn-primary" type="button" data-close>Đóng</button></div>
+        </article>`).join('') : '<div class="ai-empty-state"><i class="fas fa-user-group" aria-hidden="true"></i><strong>Chưa có ứng viên</strong><span>Đơn ứng tuyển mới sẽ xuất hiện ở đây.</span></div>'}</div>
+      </div>
+      <div class="portal-dialog-actions ai-review-footer"><button class="btn btn-primary" type="button" data-close>Đóng</button></div>
     </section>`;
     document.body.append(overlay);
     const close = () => overlay.remove();
@@ -184,15 +403,33 @@
       }
       if (detailButton) {
         const item = ranked.find(entry => String(entry.application.MaDon) === detailButton.dataset.aiDetail)?.application;
-        if (item) showInfo('Chi tiết CV ứng viên', [
-          { label: 'Ứng viên', value: item.TenUngVien || 'Nguyễn Văn A' },
-          { label: 'CV', value: item.CV || 'CV trong hồ sơ', downloadUrl: item.CVFileData || '', downloadName: item.CV || 'CV-ung-vien' },
+        if (item) {
+          const ai = aiReviewApplication(item, job);
+          const cvDataUrl = /^data:application\/(?:pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,/i.test(item.CVFileData || '')
+            ? item.CVFileData
+            : '';
+          showInfo(`Hồ sơ ứng tuyển · ${item.TenUngVien || 'Ứng viên'}`, [
+          { label: 'Vị trí ứng tuyển', value: item.TieuDe || job.TieuDe },
+          { label: 'Doanh nghiệp', value: item.TenDoanhNghiep || job.TenDoanhNghiep || 'Chưa cập nhật' },
+          { label: 'Email', value: item.EmailUngVien || 'Chưa cập nhật' },
+          { label: 'Ngày nộp', value: item.NgayNop ? formatDate(item.NgayNop) : 'Chưa cập nhật' },
+          { label: 'Trạng thái đơn', value: TRANG_THAI_DON[item.TrangThai]?.label || item.TrangThai || 'Chưa cập nhật', status: item.TrangThai },
+          { label: 'CV', value: item.CV || 'CV trong hồ sơ', downloadUrl: cvDataUrl, downloadName: item.CV || 'CV-ung-vien' },
+          { label: 'Điểm AI', value: `${ai.score}/100 · ${ai.level}` },
+          { label: 'Điểm kỹ năng', value: `${ai.breakdown.skills}/60` },
+          { label: 'Điểm GPA', value: `${ai.breakdown.gpa}/15` },
+          { label: 'Điểm kinh nghiệm', value: `${ai.breakdown.experience}/15` },
+          { label: 'Điểm chứng chỉ', value: `${ai.breakdown.certificates}/10` },
           { label: 'Kỹ năng', value: (item.KyNang || []).join(', ') || 'Chưa cập nhật' },
+          { label: 'Kỹ năng phù hợp', value: ai.matched.join(', ') || 'Chưa có kỹ năng trùng khớp' },
+          { label: 'Kỹ năng còn thiếu', value: ai.missing.join(', ') || 'Đáp ứng các kỹ năng yêu cầu' },
           { label: 'GPA', value: item.GPA ? `${item.GPA} / 4.0` : 'Chưa cập nhật' },
           { label: 'Kinh nghiệm', value: item.KinhNghiem || 'Chưa cập nhật' },
           { label: 'Chứng chỉ', value: (item.ChungChi || []).join(', ') || 'Chưa có' },
-          { label: 'Lời nhắn', value: item.LoiNhan || 'Không có' }
-        ]);
+          { label: 'Lời nhắn', value: item.LoiNhan || 'Không có' },
+          { label: 'Đánh giá của AI', value: ai.summary }
+          ], 'application-detail');
+        }
       }
     });
   }
@@ -210,25 +447,100 @@
     };
   }
 
+  function getCurrentStudentApplications() {
+    let user;
+    try { user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch { user = null; }
+    if (user?.role !== 'student') return { user: null, applications: [] };
+
+    const normalize = value => String(value || '').trim().toLowerCase();
+    const email = normalize(user.email);
+    const name = normalize(user.name);
+    const applications = read(PORTAL_KEYS.applications, [])
+      .filter(application => {
+        const applicantEmail = normalize(application.EmailUngVien);
+        if (applicantEmail) return Boolean(email && applicantEmail === email);
+        return Boolean(name && normalize(application.TenUngVien) === name);
+      })
+      .sort((a, b) => (Number(b.MaDon) || Date.parse(b.NgayNop) || 0) - (Number(a.MaDon) || Date.parse(a.NgayNop) || 0));
+    return { user, applications };
+  }
+
+  function updateApplicationSummary(applications) {
+    const counts = {
+      ALL: applications.length,
+      DA_NOP: applications.filter(item => item.TrangThai === 'DA_NOP').length,
+      DA_XEM: applications.filter(item => item.TrangThai === 'DA_XEM').length,
+      PHONG_VAN: applications.filter(item => item.TrangThai === 'PHONG_VAN').length,
+      DAT: applications.filter(item => item.TrangThai === 'DAT').length,
+      KHONG_DAT: applications.filter(item => item.TrangThai === 'KHONG_DAT').length,
+      DA_RUT: applications.filter(item => item.TrangThai === 'DA_RUT').length
+    };
+    const stats = {
+      total: counts.ALL,
+      pending: counts.DA_NOP + counts.DA_XEM,
+      interview: counts.PHONG_VAN,
+      result: counts.DAT + counts.KHONG_DAT
+    };
+    $$('[data-app-stat]').forEach(item => {
+      item.textContent = String(stats[item.dataset.appStat] || 0);
+    });
+    $$('.tabs [data-status-count]').forEach(item => {
+      item.textContent = String(counts[item.dataset.statusCount] || 0);
+    });
+  }
+
   function renderApplications(status = 'ALL') {
     const container = $('#don-list');
     if (!container) return;
-    let applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
+    const { user, applications: userApplications } = getCurrentStudentApplications();
+    let applications = userApplications;
+    updateApplicationSummary(applications);
+    if (!user) {
+      container.innerHTML = `<div class="application-empty">
+        <span class="application-empty-icon"><i class="fas fa-user-lock"></i></span>
+        <h3>Đăng nhập để theo dõi đơn ứng tuyển</h3>
+        <p>Đăng nhập bằng tài khoản sinh viên để xem trạng thái và thông tin các đơn của bạn.</p>
+        <a class="btn btn-primary" href="../index.html"><i class="fas fa-right-to-bracket"></i> Về trang đăng nhập</a>
+      </div>`;
+      return;
+    }
+
     if (status !== 'ALL') applications = applications.filter(item => item.TrangThai === status);
     container.innerHTML = applications.length ? applications.map(item => {
       const aiScore = item.Diem ?? aiReviewApplication(item, jobs().find(job => job.MaTin === item.MaTin)).score;
       return `<article class="don-card">
-        <div class="don-left"><h3>${escapeHtml(item.TieuDe)}</h3>
-          <p class="company"><i class="fas fa-building"></i> ${escapeHtml(item.TenDoanhNghiep)}</p>
-          <p class="time"><i class="far fa-clock"></i> Nộp ngày ${formatDate(item.NgayNop)}</p>
+        <div class="don-card-main">
+          <div class="don-card-heading">
+            <div><h3>${escapeHtml(item.TieuDe)}</h3>
+              <p class="company"><i class="fas fa-building"></i> ${escapeHtml(item.TenDoanhNghiep)}</p>
+            </div>
+            ${renderStatusBadge(item.TrangThai)}
+          </div>
+          <div class="don-card-meta">
+            <span><i class="far fa-calendar"></i> Nộp ngày ${formatDate(item.NgayNop)}</span>
+            <span><i class="fas fa-hashtag"></i> Mã đơn ${escapeHtml(item.MaDon)}</span>
+          </div>
         </div>
-        <div class="don-right">${renderStatusBadge(item.TrangThai)}
-          ${aiScore != null ? `<span class="diem">Điểm AI: ${escapeHtml(aiScore)}/100</span>` : ''}
-          <button class="btn btn-outline" data-app-detail="${item.MaDon}">Chi tiết</button>
-          ${item.TrangThai === 'DA_NOP' ? `<button class="btn btn-outline" data-app-withdraw="${item.MaDon}">Rút đơn</button>` : ''}
+        <div class="don-card-actions">
+          ${aiScore != null ? `<span class="diem"><i class="fas fa-wand-magic-sparkles"></i> AI: ${escapeHtml(aiScore)}/100</span>` : ''}
+          <div class="don-card-buttons">
+            <button class="btn btn-outline" data-app-detail="${escapeHtml(item.MaDon)}"><i class="fas fa-eye"></i> Chi tiết</button>
+            ${item.TrangThai === 'DA_NOP' ? `<button class="btn btn-outline" data-app-withdraw="${escapeHtml(item.MaDon)}"><i class="fas fa-xmark"></i> Rút đơn</button>` : ''}
+          </div>
         </div>
       </article>`;
-    }).join('') : '<div class="empty-state"><i class="fas fa-inbox"></i><h3>Chưa có đơn nào</h3><a class="btn btn-primary" href="viec-lam.html">Tìm việc ngay</a></div>';
+    }).join('') : status === 'ALL'
+      ? `<div class="application-empty">
+          <span class="application-empty-icon"><i class="fas fa-inbox"></i></span>
+          <h3>Bạn chưa có đơn ứng tuyển nào</h3>
+          <p>Các đơn bạn gửi sẽ xuất hiện tại đây để tiện theo dõi.</p>
+          <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc phù hợp</a>
+        </div>`
+      : `<div class="application-empty application-empty--compact">
+          <span class="application-empty-icon"><i class="fas fa-filter-circle-xmark"></i></span>
+          <h3>Không có đơn ở trạng thái này</h3>
+          <p>Thử chọn một trạng thái khác để xem các đơn ứng tuyển của bạn.</p>
+        </div>`;
   }
 
   function initApplications() {
@@ -241,6 +553,10 @@
     $('#don-list').addEventListener('click', event => {
       const detail = event.target.closest('[data-app-detail]');
       const withdraw = event.target.closest('[data-app-withdraw]');
+      if (withdraw) {
+        confirmApplicationWithdrawal(withdraw.dataset.appWithdraw);
+        return;
+      }
       const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       if (detail) {
         const item = applications.find(app => String(app.MaDon) === detail.dataset.appDetail);
@@ -248,16 +564,10 @@
           { label: 'Vị trí', value: item.TieuDe },
           { label: 'Doanh nghiệp', value: item.TenDoanhNghiep },
           { label: 'Ngày nộp', value: formatDate(item.NgayNop) },
-          { label: 'Trạng thái', value: TRANG_THAI_DON[item.TrangThai]?.label || item.TrangThai },
+          { label: 'Trạng thái', value: TRANG_THAI_DON[item.TrangThai]?.label || item.TrangThai, status: item.TrangThai },
           { label: 'CV', value: item.CV || 'CV trong hồ sơ', downloadUrl: item.CVFileData || '', downloadName: item.CV || 'CV-ung-vien' },
           { label: 'Lời nhắn', value: item.LoiNhan || 'Không có' }
-        ]);
-      }
-      if (withdraw && confirm('Bạn muốn rút đơn ứng tuyển này?')) {
-        const updated = applications.map(app => String(app.MaDon) === withdraw.dataset.appWithdraw ? { ...app, TrangThai: 'DA_RUT' } : app);
-        write(PORTAL_KEYS.applications, updated);
-        renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
-        toast('Đã rút đơn ứng tuyển.');
+        ], 'application-detail');
       }
     });
   }
@@ -283,11 +593,15 @@
     };
     updateButtonLabel();
     button.addEventListener('click', () => {
+      if (candidate?.role !== 'student' || !candidate.email) {
+        toast('Vui lòng đăng nhập bằng tài khoản sinh viên để ứng tuyển và theo dõi hồ sơ.', 'error');
+        return;
+      }
       const job = jobs().find(item => item.MaTin === Number(button.dataset.jobId));
       if (!job) return;
       const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       openForm('Ứng tuyển: ' + job.TieuDe, [
-        { name: 'cvFile', label: 'Chọn CV từ máy tính (PDF, DOC, DOCX)', type: 'file', accept: '.pdf,.doc,.docx' },
+        { name: 'cvFile', label: 'Chọn CV từ máy tính (PDF, DOC, DOCX)', type: 'file', accept: '.pdf,.doc,.docx', hint: 'Tệp CV sẽ được gửi kèm đơn ứng tuyển.' },
         { name: 'letter', label: 'Lời nhắn cho nhà tuyển dụng', type: 'textarea', required: false }
       ], values => {
         const attachedCVName = values.cvFileName;
@@ -391,7 +705,7 @@
               : '<span class="badge-status dang-tuyen">Đang tuyển</span>';
         return `<tr><td><strong>${escapeHtml(job.TieuDe)}</strong></td>
           <td>${state}</td><td>${relatedCount}</td><td>${formatDate(job.HanNop)}</td><td>${job.LuotXem || 0}</td>
-          <td><button class="link-more" data-manage-job="${job.MaTin}"><i class="fas fa-wand-magic-sparkles"></i> Xét duyệt AI</button>
+          <td><button type="button" class="link-more" data-manage-job="${job.MaTin}"><i class="fas fa-wand-magic-sparkles"></i> Xét duyệt AI</button>
             ${job.TrangThai !== 'CHO_DUYET' && job.TrangThai !== 'TU_CHOI' ? `<button class="btn btn-outline" data-toggle-job="${job.MaTin}">${job.TrangThai === 'TAM_DUNG' ? 'Mở lại' : 'Tạm dừng'}</button>` : ''}</td></tr>`;
       }).join('') || '<tr><td colspan="6">Chưa có tin tuyển dụng.</td></tr>';
       const activeJobs = currentJobs.filter(job => job.TrangThai === 'DANG_TUYEN');
@@ -436,7 +750,6 @@
       if (aiButton) {
         const job = currentJobs.find(item => item.MaTin === Number(aiButton.dataset.manageJob));
         const related = applications.filter(app => app.MaTin === Number(aiButton.dataset.manageJob));
-        if (!related.length) { toast('Tin này chưa có ứng viên.', 'info'); return; }
         showAICandidateReview(job, related);
       }
       if (toggleButton) {
@@ -463,7 +776,11 @@
         link.click();
       }
       if (message) {
-        const params = new URLSearchParams({ contact: item.TenUngVien || '', email: item.EmailUngVien || '' });
+        const params = new URLSearchParams({
+          contact: item.TenUngVien || '',
+          email: item.EmailUngVien || '',
+          applicationId: String(item.MaDon)
+        });
         window.location.href = `chat.html?${params}`;
       }
       if (review) {
@@ -485,11 +802,35 @@
       }
     });
     $('#employerExportApplicants')?.addEventListener('click', () => {
-      const header = ['Ứng viên', 'Vị trí', 'Doanh nghiệp', 'CV', 'Trạng thái', 'Lịch phỏng vấn'];
-      const rows = applications.map(app => [app.TenUngVien || '', app.TieuDe, app.TenDoanhNghiep, app.CV || '', TRANG_THAI_DON[app.TrangThai]?.label || app.TrangThai, app.LichPhongVan || '']);
-      const csv = [header, ...rows].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement('a'); link.href = url; link.download = 'ung-vien.csv'; link.click(); URL.revokeObjectURL(url);
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        toast('Trình duyệt đã chặn cửa sổ xuất PDF. Hãy cho phép cửa sổ bật lên rồi thử lại.');
+        return;
+      }
+      const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      const rows = applications.map(app => `<tr>
+        <td>${escape(app.TenUngVien || 'Ứng viên')}</td>
+        <td>${escape(app.TieuDe || '')}</td>
+        <td>${escape(app.TenDoanhNghiep || '')}</td>
+        <td>${escape(app.CV || 'CV trong hồ sơ')}</td>
+        <td>${escape(TRANG_THAI_DON[app.TrangThai]?.label || app.TrangThai || '')}</td>
+        <td>${escape(app.LichPhongVan || '')}</td>
+      </tr>`).join('');
+      printWindow.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8">
+        <title>Danh sách ứng viên</title><style>
+          body{font:13px Arial,sans-serif;color:#172b4d;padding:24px}h1{font-size:21px;margin:0 0 8px}
+          p{color:#52627a;margin:0 0 18px}table{border-collapse:collapse;width:100%}
+          th,td{border:1px solid #d7dee8;padding:8px;text-align:left;overflow-wrap:anywhere}
+          th{background:#edf3f8}tr{break-inside:avoid}@page{size:A4 landscape;margin:12mm}
+        </style></head><body><h1>Danh sách ứng viên</h1>
+        <p>Tổng số: ${applications.length} ứng viên · Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</p>
+        <table><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>CV</th><th>Trạng thái</th><th>Lịch phỏng vấn</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6">Chưa có ứng viên.</td></tr>'}</tbody></table>
+        <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),200));</script>
+        </body></html>`);
+      printWindow.document.close();
     });
   }
 
@@ -544,7 +885,7 @@
         const fixedAdmin = account.role === 'admin' && account.email === 'admin@gmail.com';
         return `<tr>
           <td><strong>${escapeHtml(account.name || 'Người dùng')}</strong></td><td>${escapeHtml(account.email)}</td>
-          <td>${escapeHtml({ student: 'Sinh viên', employer: 'Nhà tuyển dụng', lecturer: 'Giảng viên', admin: 'Admin' }[account.role] || account.role)}</td>
+          <td>${escapeHtml({ student: 'Sinh viên', employer: 'Doanh nghiệp', lecturer: 'Giảng viên', admin: 'Admin' }[account.role] || account.role)}</td>
           <td>${account.disabled ? '<span class="badge-status khong-dat">Đã khóa</span>' : '<span class="badge-status dat">Đang hoạt động</span>'}</td>
           <td>${isSelf || fixedAdmin ? '<span>Không thể khóa</span>' : `<button class="btn btn-outline" data-admin-toggle-user="${escapeHtml(account.email)}">${account.disabled ? 'Mở khóa' : 'Khóa tài khoản'}</button>`}</td>
         </tr>`;
@@ -588,11 +929,34 @@
       renderUsers();
     });
     $('#adminExportUsers')?.addEventListener('click', () => {
-      const header = ['Họ tên', 'Email', 'Vai trò', 'Trạng thái'];
-      const rows = users.map(account => [account.name || '', account.email, account.role, account.disabled ? 'Đã khóa' : 'Đang hoạt động']);
-      const csv = [header, ...rows].map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement('a'); link.href = url; link.download = 'tai-khoan-nguoi-dung.csv'; link.click(); URL.revokeObjectURL(url);
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        toast('Trình duyệt đã chặn cửa sổ xuất PDF. Hãy cho phép cửa sổ bật lên rồi thử lại.');
+        return;
+      }
+      const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      const roleNames = { student: 'Sinh viên', employer: 'Doanh nghiệp', lecturer: 'Giảng viên', admin: 'Admin' };
+      const rows = users.map(account => `<tr>
+        <td>${escape(account.name || '')}</td>
+        <td>${escape(account.email || '')}</td>
+        <td>${escape(roleNames[account.role] || account.role || '')}</td>
+        <td>${account.disabled ? 'Đã khóa' : 'Đang hoạt động'}</td>
+      </tr>`).join('');
+      printWindow.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8">
+        <title>Danh sách tài khoản người dùng</title><style>
+          body{font:14px Arial,sans-serif;color:#172b4d;padding:28px}h1{font-size:22px;margin:0 0 8px}
+          p{color:#52627a;margin:0 0 18px}table{border-collapse:collapse;width:100%}
+          th,td{border:1px solid #d7dee8;padding:9px 10px;text-align:left;overflow-wrap:anywhere}
+          th{background:#edf3f8}tr{break-inside:avoid}@page{size:A4 portrait;margin:14mm}
+        </style></head><body><h1>Danh sách tài khoản người dùng</h1>
+        <p>Tổng số: ${users.length} tài khoản · Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</p>
+        <table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="4">Chưa có tài khoản.</td></tr>'}</tbody></table>
+        <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),200));</script>
+        </body></html>`);
+      printWindow.document.close();
     });
   }
 
@@ -619,6 +983,36 @@
     const grid = $('.profile-grid');
     if (!grid) return;
     const cards = $$('.profile-card', grid);
+    let profileKey = PORTAL_KEYS.profile;
+    try {
+      const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null');
+      if (typeof user?.email === 'string' && user.email.trim()) {
+        profileKey = `${PORTAL_KEYS.profile}.${encodeURIComponent(user.email.trim().toLowerCase())}`;
+      }
+    } catch { /* Use the shared profile key when no valid session is available. */ }
+    const isProfileRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+    let state = read(profileKey, null);
+    let legacyProfileLoaded = false;
+    if (!isProfileRecord(state) && profileKey !== PORTAL_KEYS.profile) {
+      const legacyState = read(PORTAL_KEYS.profile, null);
+      if (isProfileRecord(legacyState)) {
+        state = legacyState;
+        legacyProfileLoaded = true;
+      }
+    }
+    if (!isProfileRecord(state)) state = {};
+    const saveProfileState = () => {
+      write(profileKey, state);
+      if (legacyProfileLoaded) {
+        try {
+          localStorage.removeItem(PORTAL_KEYS.profile);
+          legacyProfileLoaded = false;
+        } catch (error) {
+          console.error('Không thể xóa bản hồ sơ cũ sau khi chuyển dữ liệu.', error);
+        }
+      }
+    };
+
     const renderItems = (list, items) => {
       if (list.classList.contains('skill-tags')) {
         list.innerHTML = items.map(line => `<span class="skill-tag">${escapeHtml(line)}</span>`).join('');
@@ -651,10 +1045,9 @@
             if (name) $('.profile-avatar-row h2', card).textContent = name;
             if (values.email) $('.profile-avatar-row .email', card).innerHTML = `<i class="fas fa-envelope"></i> ${escapeHtml(values.email)}`;
             rows.forEach((row, index) => { $('strong', row).textContent = values[`field${index}`]; });
-            const state = read(PORTAL_KEYS.profile, {});
             state[heading] = values;
-            write(PORTAL_KEYS.profile, state);
-            toast('Đã lưu hồ sơ.');
+            saveProfileState();
+            toast('Đã lưu hồ sơ trên thiết bị này.');
           });
           return;
         }
@@ -665,15 +1058,13 @@
         }], values => {
           const lines = values.items.split('\n').map(line => line.trim()).filter(Boolean);
           if (list) renderItems(list, lines);
-          const state = read(PORTAL_KEYS.profile, {});
           state[heading || 'other'] = lines;
-          write(PORTAL_KEYS.profile, state);
-          toast('Đã cập nhật hồ sơ.');
+          saveProfileState();
+          toast('Đã cập nhật hồ sơ trên thiết bị này.');
         });
       });
     });
-    const state = read(PORTAL_KEYS.profile, null);
-    if (state) {
+    if (Object.keys(state).length) {
       cards.forEach(card => {
         const heading = $('.card-header h3', card)?.textContent.replace(/^[^\p{L}]*/u, '').trim();
         const saved = state[heading];
@@ -961,32 +1352,66 @@
     const role = ['student', 'employer', 'admin', 'lecturer'].includes(user?.role) ? user.role : 'guest';
     const storedUsers = read(PORTAL_KEYS.users, []);
     const users = Array.isArray(storedUsers) ? storedUsers : [];
+    const normalizeEmail = value => String(value || '').trim().toLowerCase();
+    const mergeContacts = entries => {
+      const byIdentity = new Map();
+      entries.forEach(contact => {
+        const email = normalizeEmail(contact.email);
+        const applicationIds = contact.applicationIds || (contact.applicationId ? [String(contact.applicationId)] : []);
+        const identity = email || (applicationIds.length ? `application:${applicationIds[0]}` : '');
+        if (!identity) return;
+        const existing = byIdentity.get(identity);
+        if (existing) {
+          existing.applicationIds = [...new Set([...existing.applicationIds, ...applicationIds])];
+          existing.applicationTitles = [...new Set([...existing.applicationTitles, ...(contact.applicationTitles || [])])];
+          return;
+        }
+        byIdentity.set(identity, {
+          ...contact,
+          email,
+          applicationIds: [...new Set(applicationIds)],
+          applicationTitles: [...new Set(contact.applicationTitles || [])]
+        });
+      });
+      return [...byIdentity.values()];
+    };
     let contacts = [];
     if (role === 'employer') {
       const applicants = read(PORTAL_KEYS.applications, DON_UNG_TUYEN)
-        .filter(application => application.EmailUngVien && application.EmailUngVien !== user?.email)
-        .map(application => ({ role: 'student', name: application.TenUngVien || application.EmailUngVien, email: application.EmailUngVien }));
-      contacts = [...new Map([
-        ...users.filter(account => account.role === 'student' && account.email !== user?.email),
+        .filter(application => application.MaDon != null && (application.TenUngVien || application.EmailUngVien))
+        .map(application => ({
+          role: 'student',
+          name: application.TenUngVien || application.EmailUngVien,
+          email: application.EmailUngVien,
+          applicationIds: [String(application.MaDon)],
+          applicationTitles: application.TieuDe ? [application.TieuDe] : []
+        }));
+      contacts = mergeContacts([
+        ...users.filter(account => account.role === 'student' && normalizeEmail(account.email) !== normalizeEmail(user?.email)),
         ...applicants
-      ].map(account => [account.email, account])).values()];
+      ]);
     } else if (role === 'student') {
-      contacts = users.filter(account => account.role === 'employer');
+      contacts = mergeContacts(users.filter(account => account.role === 'employer'));
     } else if (role === 'admin') {
-      contacts = users.filter(account => ['student', 'employer', 'lecturer'].includes(account.role));
+      contacts = mergeContacts(users.filter(account => ['student', 'employer', 'lecturer'].includes(account.role)));
     } else if (role === 'lecturer') {
-      contacts = users.filter(account => ['student', 'employer'].includes(account.role));
+      contacts = mergeContacts(users.filter(account => ['student', 'employer'].includes(account.role)));
     }
 
-    const userName = typeof user?.name === 'string' && user.name.trim() ? user.name.trim() : (role === 'employer' ? 'Nhà tuyển dụng' : role === 'admin' ? 'Quản trị viên' : 'Sinh viên');
-    const roleLabel = { student: 'Sinh viên', employer: 'Nhà tuyển dụng', admin: 'Quản trị viên', lecturer: 'Giảng viên', guest: 'Khách' }[role];
+    const userName = typeof user?.name === 'string' && user.name.trim() ? user.name.trim() : (role === 'employer' ? 'Doanh nghiệp' : role === 'admin' ? 'Quản trị viên' : 'Sinh viên');
+    const roleLabel = { student: 'Sinh viên', employer: 'Doanh nghiệp', admin: 'Quản trị viên', lecturer: 'Giảng viên', guest: 'Khách' }[role];
     let activeContact = null;
+    let contactError = '';
     const encode = value => encodeURIComponent(String(value || '').trim().toLowerCase());
+    const contactIdentity = contact => normalizeEmail(contact?.email)
+      || `application:${contact?.applicationIds?.[0] || contact?.applicationId || contact?.name || 'unknown'}`;
     const conversationKey = contact => {
-      const emails = [String(user?.email || userName).toLowerCase(), String(contact?.email || contact?.role || 'support').toLowerCase()].sort();
+      const emails = [normalizeEmail(user?.email || userName), contactIdentity(contact)].sort();
       return `${PORTAL_KEYS.messages}.conversation.${encode(emails[0])}.${encode(emails[1])}`;
     };
-    const contactName = contact => contact?.name || contact?.fullName || contact?.email || (role === 'employer' ? 'Sinh viên' : role === 'lecturer' ? 'Sinh viên / doanh nghiệp' : 'Nhà tuyển dụng');
+    const contactName = contact => contact?.role === 'employer'
+      ? 'Doanh nghiệp'
+      : contact?.name || contact?.fullName || contact?.email || (role === 'employer' ? 'Sinh viên' : role === 'lecturer' ? 'Sinh viên / doanh nghiệp' : 'Doanh nghiệp');
     const messagesForContact = contact => read(conversationKey(contact), []);
     const persistMessage = (contact, message) => {
       const conversation = messagesForContact(contact);
@@ -1001,18 +1426,18 @@
     $('#chat-role-label').textContent = role === 'employer'
       ? 'Hội thoại với sinh viên'
       : role === 'student'
-        ? 'Hội thoại với nhà tuyển dụng'
+        ? 'Hội thoại với doanh nghiệp'
         : `Hội thoại dành cho ${roleLabel.toLowerCase()}`;
     if (description) {
       description.textContent = role === 'employer'
         ? 'Trả lời tin nhắn từ khách hàng và sinh viên quan tâm đến tin tuyển dụng của bạn.'
         : role === 'student'
-          ? 'Nhắn tin trao đổi với nhà tuyển dụng về cơ hội thực tập và hồ sơ ứng tuyển.'
+          ? 'Nhắn tin trao đổi với doanh nghiệp về cơ hội thực tập và hồ sơ ứng tuyển.'
           : role === 'admin'
-            ? 'Theo dõi và hỗ trợ các cuộc trao đổi giữa sinh viên với nhà tuyển dụng.'
+            ? 'Theo dõi và hỗ trợ các cuộc trao đổi giữa sinh viên với doanh nghiệp.'
             : role === 'lecturer'
               ? 'Theo dõi tiến trình thực tập và trao đổi với sinh viên, doanh nghiệp.'
-            : 'Trao đổi với bộ phận hỗ trợ HUTECH Intern.';
+            : 'Trao đổi với bộ phận hỗ trợ ANDIEM Intern.';
     }
 
     const render = () => {
@@ -1021,9 +1446,9 @@
       if (!activeContact) {
         const empty = document.createElement('p');
         empty.className = 'chat-empty';
-        empty.textContent = role === 'employer'
+        empty.textContent = contactError || (role === 'employer'
           ? 'Chưa có khách hàng hoặc sinh viên nào nhắn tin. Khi có hội thoại, bạn có thể chọn người liên hệ tại đây.'
-          : 'Chưa có cuộc trò chuyện nào. Hãy chọn người liên hệ để bắt đầu.';
+          : 'Chưa có cuộc trò chuyện nào. Hãy chọn người liên hệ để bắt đầu.');
         transcript.append(empty);
       } else if (!messages.length) {
         const empty = document.createElement('p');
@@ -1039,7 +1464,11 @@
           bubble.className = `chat-message ${ownMessage ? 'user' : 'support'}`;
           const author = document.createElement('span');
           author.className = 'chat-message-author';
-          author.textContent = ownMessage ? userName : (message.senderName || contactName(activeContact));
+          author.textContent = ownMessage
+            ? role === 'employer' ? roleLabel : userName
+            : message.senderRole === 'employer' || activeContact.role === 'employer'
+              ? 'Doanh nghiệp'
+              : message.senderName || contactName(activeContact);
           const content = document.createElement('span');
           content.textContent = message.text || '';
           const time = document.createElement('time');
@@ -1060,6 +1489,14 @@
     const openConversation = contact => {
       activeContact = contact;
       nameElement.textContent = contactName(contact);
+      const context = role === 'employer' && contact.applicationTitles?.length
+        ? contact.applicationTitles.length === 1
+          ? `Ứng viên · ${contact.applicationTitles[0]}`
+          : `Ứng viên · ${contact.applicationTitles.length} đơn ứng tuyển`
+        : role === 'employer' && contact.role === 'student'
+          ? 'Hội thoại với sinh viên'
+          : `Hội thoại với ${contact.role === 'student' ? 'sinh viên' : contact.role === 'employer' ? 'doanh nghiệp' : roleLabel.toLowerCase()}`;
+      $('#chat-role-label').textContent = context;
       statusElement.innerHTML = '<i class="fas fa-circle"></i> Hội thoại riêng';
       render();
     };
@@ -1072,7 +1509,7 @@
         inbox.innerHTML = contacts.map((contact, index) => `
           <button type="button" class="chat-inbox-item ${index === 0 ? 'active' : ''}" data-chat-contact="${index}">
             <i class="fas ${contact.role === 'student' ? 'fa-user-graduate' : contact.role === 'employer' ? 'fa-building' : 'fa-user'}"></i>
-            <span><strong>${escapeHtml(contactName(contact))}</strong><small>${escapeHtml(contact.email || '')}</small></span>
+            <span><strong>${escapeHtml(contactName(contact))}</strong><small>${escapeHtml(contact.email || contact.applicationTitles[0] || 'Ứng viên')}</small></span>
           </button>`).join('');
         $('.chat-box').insertBefore(inbox, transcript);
         inbox.addEventListener('click', event => {
@@ -1082,10 +1519,34 @@
           button.classList.add('active');
           openConversation(contacts[Number(button.dataset.chatContact)]);
         });
-        const requestedEmail = getQueryParam('email');
-        const initialIndex = Math.max(0, contacts.findIndex(contact => contact.email === requestedEmail));
-        inbox.querySelectorAll('.chat-inbox-item').forEach((item, index) => item.classList.toggle('active', index === initialIndex));
-        openConversation(contacts[initialIndex]);
+        const requestedEmail = normalizeEmail(getQueryParam('email'));
+        const requestedApplicationId = String(getQueryParam('applicationId') || '');
+        const requestedName = String(getQueryParam('contact') || '').trim().toLocaleLowerCase('vi-VN');
+        let initialIndex = requestedApplicationId
+          ? contacts.findIndex(contact => contact.applicationIds.includes(requestedApplicationId))
+          : -1;
+        if (initialIndex < 0 && requestedEmail) {
+          initialIndex = contacts.findIndex(contact => normalizeEmail(contact.email) === requestedEmail);
+        }
+        if (initialIndex < 0 && requestedName) {
+          const matchingContacts = contacts
+            .map((contact, index) => ({ contact, index }))
+            .filter(({ contact }) => contactName(contact).trim().toLocaleLowerCase('vi-VN') === requestedName);
+          if (matchingContacts.length === 1) initialIndex = matchingContacts[0].index;
+        }
+        const hasRequestedContact = Boolean(requestedApplicationId || requestedEmail || requestedName);
+        if (initialIndex < 0 && hasRequestedContact) {
+          contactError = 'Không tìm thấy đúng ứng viên được yêu cầu. Hãy quay lại danh sách ứng viên và mở lại cuộc trò chuyện.';
+          nameElement.textContent = 'Không tìm thấy ứng viên';
+          $('#chat-role-label').textContent = 'Không có hội thoại';
+          statusElement.innerHTML = '<i class="fas fa-circle"></i> Chưa có hội thoại';
+          inbox.querySelectorAll('.chat-inbox-item').forEach(item => item.classList.remove('active'));
+          render();
+        } else {
+          if (initialIndex < 0) initialIndex = 0;
+          inbox.querySelectorAll('.chat-inbox-item').forEach((item, index) => item.classList.toggle('active', index === initialIndex));
+          openConversation(contacts[initialIndex]);
+        }
       } else {
         nameElement.textContent = role === 'employer' ? 'Chưa có sinh viên nhắn tin' : 'Chưa có người liên hệ';
         statusElement.innerHTML = '<i class="fas fa-circle"></i> Chưa có hội thoại';
@@ -1118,7 +1579,7 @@
       input.value = '';
       if (role === 'student' || role === 'employer') {
         addNotification(
-          role === 'student' ? 'Tin nhắn mới gửi nhà tuyển dụng' : 'Tin nhắn mới từ sinh viên',
+          role === 'student' ? 'Tin nhắn mới gửi doanh nghiệp' : 'Tin nhắn mới từ sinh viên',
           text,
           'TIN_NHAN'
         );
@@ -1126,7 +1587,7 @@
       render();
       if (activeContact.role === 'support') {
         const autoReply = role === 'guest'
-            ? 'Cảm ơn bạn đã liên hệ HUTECH Intern. Vui lòng đăng nhập để bắt đầu hội thoại với đúng vai trò tài khoản.'
+            ? 'Cảm ơn bạn đã liên hệ ANDIEM Intern. Vui lòng đăng nhập để bắt đầu hội thoại với đúng vai trò tài khoản.'
             : 'Tin nhắn của bạn đã được ghi nhận. Bộ phận hỗ trợ sẽ phản hồi sớm.';
         conversation.push({ senderEmail: activeContact.email, senderName: activeContact.name, senderRole: 'support', text: autoReply, at: Date.now() });
         write(conversationKey(activeContact), conversation);
@@ -1147,7 +1608,10 @@
     let user;
     try { user = JSON.parse(localStorage.getItem('HUTECH IT_user')); } catch { user = null; }
     if (!user) return;
-    $$('.user-name').forEach(name => { if (user.name) name.textContent = user.name; });
+    const displayName = ['employer', 'lecturer'].includes(user.role)
+      ? user.role === 'employer' ? 'Doanh nghiệp' : 'Giảng viên'
+      : user.name;
+    $$('.user-name').forEach(name => { if (displayName) name.textContent = displayName; });
     $$('.avatar').forEach(avatar => {
       if (user.name) avatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=00b14f&color=fff`;
     });
@@ -1182,7 +1646,7 @@
     if (!location.pathname.endsWith('/hutech-it-pro.html')) return;
     let user;
     try { user = JSON.parse(localStorage.getItem('HUTECH IT_user')); } catch { user = null; }
-    $('#lecturerAccountName').textContent = user.name || 'Giảng viên';
+    $('#lecturerAccountName').textContent = 'Giảng viên';
     $('#lecturerAccountEmail').textContent = user.email;
     $('#lecturerLogout').addEventListener('click', () => {
       localStorage.removeItem('HUTECH IT_user');
@@ -1193,19 +1657,28 @@
     const noticeKey = 'hutech.lecturerNotices';
     const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
     const registeredStudents = read(PORTAL_KEYS.users, []).filter(account => account.role === 'student');
-    const students = [
-      { MaSV: '2011062101', Ten: 'Nguyễn Văn A', Nganh: 'Kỹ thuật phần mềm', GPA: 3.45, TienDo: 72, TrangThai: 'DangThucTap' },
-      { MaSV: '2011062102', Ten: 'Trần Thị B', Nganh: 'Hệ thống thông tin', GPA: 3.18, TienDo: 58, TrangThai: 'DangUngTuyen' },
-      { MaSV: '2011062103', Ten: 'Lê Minh C', Nganh: 'An toàn thông tin', GPA: 3.62, TienDo: 88, TrangThai: 'Dat' },
-      ...registeredStudents.map((account, index) => ({
-        MaSV: `SV${String(index + 4).padStart(6, '0')}`,
-        Ten: account.name || 'Sinh viên',
-        Nganh: 'Công nghệ thông tin',
-        GPA: 0,
-        TienDo: 35,
-        TrangThai: 'DangUngTuyen'
-      }))
-    ];
+    const students = registeredStudents
+      .filter(account => typeof account.email === 'string' && account.email.trim())
+      .map(account => {
+        const Email = account.email.trim().toLowerCase();
+        const Profile = read(`${PORTAL_KEYS.profile}.${encodeURIComponent(Email)}`, {});
+        const personal = Profile?.['Thông tin cá nhân'] || {};
+        const gpaValue = account.GPA ?? account.gpa ?? personal.field3;
+        const gpaMatch = String(gpaValue ?? '').match(/^\s*(\d+(?:[.,]\d+)?)/);
+        const gpa = gpaMatch ? Number(gpaMatch[1].replace(',', '.')) : null;
+        const progressRaw = account.TienDo ?? account.internshipProgress;
+        const progressValue = progressRaw == null || progressRaw === '' ? null : Number(progressRaw);
+        return {
+          MaSV: account.studentNumber || account.student_number || '',
+          Ten: personal.fullName || account.name || 'Sinh viên',
+          Email,
+          Nganh: account.Nganh || account.major || personal.field2 || 'Chưa cập nhật',
+          GPA: Number.isFinite(gpa) ? gpa : null,
+          TienDo: progressValue != null && Number.isFinite(progressValue) ? progressValue : null,
+          TrangThai: account.TrangThai || account.internshipStatus || '',
+          Profile: Profile && typeof Profile === 'object' && !Array.isArray(Profile) ? Profile : {}
+        };
+      });
     let reports = read(reportKey, [
       { id: 1, student: 'Nguyễn Văn A', title: 'Báo cáo thực tập tuần 1', due: '2026-10-12', status: 'CHO_DUYET', score: null },
       { id: 2, student: 'Trần Thị B', title: 'Báo cáo tiến độ 1 tháng', due: '2026-10-15', status: 'CHO_DUYET', score: null },
@@ -1229,24 +1702,52 @@
       if (element) element.textContent = value;
     });
 
-    const renderTabs = () => {
-      $$('.lecturer-tab').forEach(tab => tab.addEventListener('click', () => {
-        $$('.lecturer-tab').forEach(item => item.classList.toggle('active', item === tab));
-        $('#lecturerOverview').hidden = tab.dataset.lecturerView !== 'overview';
-        $('#lecturerStudents').hidden = tab.dataset.lecturerView !== 'students';
-        $('#lecturerInternships').hidden = tab.dataset.lecturerView !== 'internships';
-        $('#lecturerReports').hidden = tab.dataset.lecturerView !== 'reports';
-      }));
+    const lecturerViews = {
+      lecturerOverview: 'overview',
+      lecturerStudents: 'students',
+      lecturerInternships: 'internships',
+      lecturerReports: 'reports'
     };
-    renderTabs();
+    const activateLecturerView = (viewId, updateLocation = false) => {
+      const view = lecturerViews[viewId] ? document.getElementById(viewId) : null;
+      if (!view) return;
+      $$('.lecturer-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.lecturerView === lecturerViews[viewId]);
+      });
+      Object.keys(lecturerViews).forEach(id => {
+        document.getElementById(id).hidden = id !== viewId;
+      });
+      if (updateLocation) {
+        history.replaceState(null, '', `${location.pathname}${location.search}#${viewId}`);
+        if (typeof updateRoleNavigationActive === 'function') updateRoleNavigationActive();
+      }
+    };
+    const activateLecturerViewFromHash = () => {
+      const requestedView = location.hash.slice(1);
+      const viewId = lecturerViews[requestedView] ? requestedView : 'lecturerOverview';
+      activateLecturerView(viewId);
+      if (requestedView && viewId === requestedView) {
+        requestAnimationFrame(() => document.getElementById(viewId).scrollIntoView({ block: 'start' }));
+      }
+    };
+    $$('.lecturer-tab').forEach(tab => tab.addEventListener('click', () => {
+      const viewId = Object.keys(lecturerViews).find(id => lecturerViews[id] === tab.dataset.lecturerView);
+      if (viewId) activateLecturerView(viewId, true);
+    }));
+    window.addEventListener('hashchange', activateLecturerViewFromHash);
+    activateLecturerViewFromHash();
 
     const progressChart = $('#lecturerProgressChart');
     if (progressChart) {
-      progressChart.innerHTML = [
-        { label: 'Đạt thực tập', value: Math.min(100, Math.round(students.filter(student => student.TrangThai === 'Dat').length / students.length * 100)), count: '' },
-        { label: 'Đang thực tập', value: Math.min(100, Math.round(students.filter(student => student.TrangThai === 'DangThucTap').length / students.length * 100)), count: '' },
-        { label: 'Đang ứng tuyển', value: Math.min(100, Math.round(students.filter(student => student.TrangThai === 'DangUngTuyen').length / students.length * 100)), count: '' }
-      ].map(item => `<div class="progress-row"><span>${item.label}</span><div class="progress-track"><span style="width:${item.value}%"></span></div><strong>${item.value}%</strong></div>`).join('');
+      const studentsWithStatus = students.filter(student => ['Dat', 'DangThucTap', 'DangUngTuyen'].includes(student.TrangThai));
+      progressChart.innerHTML = studentsWithStatus.length ? [
+        { label: 'Đạt thực tập', status: 'Dat' },
+        { label: 'Đang thực tập', status: 'DangThucTap' },
+        { label: 'Đang ứng tuyển', status: 'DangUngTuyen' }
+      ].map(item => {
+        const value = Math.round(studentsWithStatus.filter(student => student.TrangThai === item.status).length / studentsWithStatus.length * 100);
+        return `<div class="progress-row"><span>${item.label}</span><div class="progress-track"><span style="width:${value}%"></span></div><strong>${value}%</strong></div>`;
+      }).join('') : '<p style="margin:0;color:#64748b;">Chưa có dữ liệu tiến độ thực tập.</p>';
     }
 
     const chatSelect = $('#lecturerStudentChatSelect');
@@ -1255,17 +1756,26 @@
     const chatInput = $('#lecturerStudentChatInput');
 
     if (chatSelect) {
-      chatSelect.innerHTML = students.map(student =>
-        `<option value="${escapeHtml(student.MaSV)}">${escapeHtml(student.Ten)} - ${escapeHtml(student.MaSV)}</option>`
-      ).join('');
+      chatSelect.innerHTML = students.length ? students.map(student =>
+        `<option value="${escapeHtml(student.Email)}">${escapeHtml(student.Ten)} - ${escapeHtml(student.MaSV || student.Email)}</option>`
+      ).join('') : '<option value="">Chưa có sinh viên</option>';
+      chatSelect.disabled = !students.length;
+    }
+    if (!students.length) {
+      if (chatInput) chatInput.disabled = true;
+      const sendButton = chatForm?.querySelector('button[type="submit"]');
+      if (sendButton) sendButton.disabled = true;
     }
 
     const lecturerChatKey = studentId => `hutech.lecturerChat.${studentId}`;
     const renderLecturerChat = () => {
       if (!chatSelect || !chatMessages) return;
-      const student = students.find(item => item.MaSV === chatSelect.value) || students[0];
-      if (!student) return;
-      const messages = read(lecturerChatKey(student.MaSV), []);
+      const student = students.find(item => item.Email === chatSelect.value);
+      if (!student) {
+        chatMessages.innerHTML = '<p style="margin:auto;color:#64748b;text-align:center;font-size:13px;">Chưa có tài khoản sinh viên được liên kết.</p>';
+        return;
+      }
+      const messages = read(lecturerChatKey(student.MaSV || student.Email), []);
       chatMessages.innerHTML = messages.length ? messages.map(message => `
         <article class="lecturer-chat-message ${message.from === 'lecturer' ? 'user' : 'student'}">
           ${escapeHtml(message.text)}
@@ -1278,9 +1788,9 @@
     chatForm?.addEventListener('submit', event => {
       event.preventDefault();
       const text = chatInput?.value.trim();
-      const student = students.find(item => item.MaSV === chatSelect?.value) || students[0];
+      const student = students.find(item => item.Email === chatSelect?.value);
       if (!text || !student) return;
-      const key = lecturerChatKey(student.MaSV);
+      const key = lecturerChatKey(student.MaSV || student.Email);
       const messages = read(key, []);
       messages.push({
         from: 'lecturer',
@@ -1297,13 +1807,13 @@
       const table = $('#lecturerStudentTable');
       if (!table) return;
       const keyword = search.trim().toLowerCase();
-      const filtered = students.filter(student => [student.MaSV, student.Ten, student.Nganh].join(' ').toLowerCase().includes(keyword));
+      const filtered = students.filter(student => [student.MaSV, student.Ten, student.Nganh, student.Email].join(' ').toLowerCase().includes(keyword));
       table.innerHTML = filtered.length ? filtered.map(student => `<tr>
-        <td><strong>${escapeHtml(student.Ten)}</strong></td><td>${escapeHtml(student.MaSV)}</td><td>${escapeHtml(student.Nganh)}</td>
-        <td>${student.GPA ? `${student.GPA.toFixed(2)} / 4.00` : 'Chưa cập nhật'}</td>
-        <td>${student.TienDo}%</td>
-        <td><button class="btn btn-outline" data-student-detail="${escapeHtml(student.MaSV)}">Chi tiết</button></td>
-      </tr>`).join('') : '<tr><td colspan="6">Không tìm thấy sinh viên phù hợp.</td></tr>';
+        <td><strong>${escapeHtml(student.Ten)}</strong><small>${escapeHtml(student.Email)}</small></td><td>${escapeHtml(student.MaSV || 'Chưa cập nhật')}</td><td>${escapeHtml(student.Nganh)}</td>
+        <td>${student.GPA != null ? `${student.GPA.toFixed(2)} / 4.00` : 'Chưa cập nhật'}</td>
+        <td>${student.TienDo != null ? `${student.TienDo}%` : 'Chưa cập nhật'}</td>
+        <td><button class="btn btn-outline" data-student-detail="${escapeHtml(student.Email)}">Chi tiết</button></td>
+      </tr>`).join('') : `<tr><td colspan="6">${students.length ? 'Không tìm thấy sinh viên phù hợp.' : 'Chưa có tài khoản sinh viên để theo dõi.'}</td></tr>`;
     };
     renderStudents();
     $('#lecturerStudentSearch')?.addEventListener('input', event => renderStudents(event.target.value));
@@ -1337,15 +1847,47 @@
     $('#lecturerStudentTable')?.addEventListener('click', event => {
       const button = event.target.closest('[data-student-detail]');
       if (!button) return;
-      const student = students.find(item => item.MaSV === button.dataset.studentDetail);
+      const student = students.find(item => item.Email === button.dataset.studentDetail);
       if (!student) return;
-      showInfo(`Hồ sơ sinh viên ${student.Ten}`, [
-        { label: 'MSSV', value: student.MaSV },
+      const studentEmail = String(student.Email || '').trim().toLowerCase();
+      const studentApplications = applications
+        .filter(application => String(application.EmailUngVien || '').trim().toLowerCase() === studentEmail)
+        .sort((left, right) => String(right.NgayNop || '').localeCompare(String(left.NgayNop || '')));
+      const internshipStatuses = {
+        Dat: { label: 'Đã đạt thực tập', className: 'is-complete' },
+        DangThucTap: { label: 'Đang thực tập', className: 'is-active' },
+        DangUngTuyen: { label: 'Đang ứng tuyển', className: 'is-pending' }
+      };
+      const internshipStatus = internshipStatuses[student.TrangThai] || { label: 'Chưa cập nhật', className: '' };
+      const profile = student.Profile;
+      const personal = profile['Thông tin cá nhân'] || {};
+      const profileDetails = [
+        { label: 'MSSV', value: student.MaSV || 'Chưa cập nhật' },
+        { label: 'Email tài khoản', value: student.Email },
         { label: 'Ngành', value: student.Nganh },
-        { label: 'GPA', value: student.GPA ? `${student.GPA.toFixed(2)} / 4.00` : 'Chưa cập nhật' },
-        { label: 'Tiến độ thực tập', value: `${student.TienDo}%` },
-        { label: 'Trạng thái', value: student.TrangThai === 'Dat' ? 'Đã đạt' : student.TrangThai === 'DangThucTap' ? 'Đang thực tập' : 'Đang ứng tuyển' }
-      ]);
+        { label: 'GPA', value: student.GPA != null ? `${student.GPA.toFixed(2)} / 4.00` : 'Chưa cập nhật' },
+        ...(student.TienDo != null
+          ? [{ label: 'Tiến độ thực tập', type: 'progress', progress: student.TienDo, value: `${student.TienDo}%`, wide: true }]
+          : [{ label: 'Tiến độ thực tập', value: 'Chưa cập nhật', wide: true }]),
+        { label: 'Trạng thái', type: 'status', statusClass: internshipStatus.className, value: internshipStatus.label },
+        { label: 'Đơn ứng tuyển', value: `${studentApplications.length} đơn` }
+      ];
+      const addProfileDetail = (label, value, wide = false) => {
+        if (typeof value !== 'string' || !value.trim()) return;
+        profileDetails.push({ label, value, wide });
+      };
+      addProfileDetail('Lớp', personal.field0);
+      addProfileDetail('Khóa', personal.field1);
+      addProfileDetail('Vị trí mong muốn', profile['Nguyện vọng thực tập']?.field0);
+      addProfileDetail('Lĩnh vực mong muốn', profile['Nguyện vọng thực tập']?.field1);
+      addProfileDetail('Địa điểm mong muốn', profile['Nguyện vọng thực tập']?.field2);
+      addProfileDetail('Thời gian thực tập mong muốn', profile['Nguyện vọng thực tập']?.field3);
+      ['Kỹ năng', 'Kinh nghiệm', 'Dự án', 'Chứng chỉ'].forEach(label => {
+        const items = profile[label];
+        if (Array.isArray(items) && items.length) addProfileDetail(label, items.join(', '), true);
+      });
+      profileDetails.push({ type: 'applications', applications: studentApplications });
+      showInfo(student.Ten, profileDetails, 'student-profile');
     });
 
     table?.addEventListener('click', event => {
@@ -1444,14 +1986,151 @@
 
     document.documentElement.insertAdjacentHTML('beforeend', `<style>
       .portal-modal{position:fixed;inset:0;z-index:1000;background:#0f172a88;display:grid;place-items:center;padding:16px}
-      .portal-dialog{position:relative;background:#fff;width:min(560px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:10px;box-shadow:0 20px 60px #0003}
+      .portal-dialog{position:relative;background:#fff;width:min(560px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:16px;box-shadow:0 24px 72px #0f172a33}
       .portal-dialog h2{font-size:20px;margin:0 32px 18px 0}.portal-fields{display:grid;gap:14px}.portal-field{display:grid;gap:6px;font-size:14px;font-weight:600}
       .portal-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.portal-close{position:absolute;right:14px;top:10px;border:0;background:none;font-size:28px;cursor:pointer;color:#64748b}
+      .application-detail-dialog{width:min(660px,100%);max-height:90vh;padding:0;border:1px solid #e2e8f0;border-radius:22px;overflow:auto}
+      .application-detail-header{display:flex;align-items:center;gap:15px;padding:24px 66px 22px 24px;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-bottom:1px solid #d1fae5}
+      .application-detail-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:15px;background:#d1fae5;color:#047857;font-size:19px}
+      .application-detail-kicker{display:block;color:#047857;font-size:10px;font-weight:800;letter-spacing:.12em}
+      .application-detail-header h2{margin:3px 0 0;font-size:21px;line-height:1.35;color:#0f172a}
+      .application-detail-dialog .portal-close{top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:#fff;font-size:23px;line-height:1;box-shadow:0 2px 8px #0f172a12}
+      .application-detail-dialog .portal-close:hover{background:#dcfce7;color:#047857}
+      .application-detail-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 24px}
+      .application-detail-item{display:grid;align-content:start;gap:8px;min-width:0;padding:14px 15px;border:1px solid #e8edf2;border-radius:14px;background:#f8fafc}
+      .application-detail-item--wide{grid-column:1/-1}
+      .application-detail-label{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+      .application-detail-value{min-width:0;color:#1e293b;font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+      .application-detail-value .badge-status{display:inline-flex}
+      .application-detail-download{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid #d1fae5;border-radius:12px;background:#fff;color:#047857;text-decoration:none;transition:background .2s,border-color .2s}
+      .application-detail-download:hover{border-color:#6ee7b7;background:#f0fdf4}
+      .application-detail-download>i:first-child{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#dcfce7;font-size:17px}
+      .application-detail-download>i:last-child{margin-left:auto}
+      .application-detail-download span{display:grid;gap:2px;min-width:0}
+      .application-detail-download strong{overflow-wrap:anywhere}
+      .application-detail-download small{color:#64748b;font-size:11px;font-weight:500}
+      .application-detail-dialog .portal-dialog-actions{margin:0;padding:16px 24px 22px;border-top:1px solid #f1f5f9}
+      .application-detail-dialog .portal-dialog-actions .btn{min-width:112px;min-height:44px;border-radius:12px}
+      .student-profile-dialog{width:min(720px,100%);padding:0;border:1px solid #e2e8f0;border-radius:22px;overflow:auto}
+      .student-profile-header{display:flex;align-items:center;gap:15px;padding:24px 66px 22px 24px;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-bottom:1px solid #d1fae5}
+      .student-profile-icon{display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;border-radius:16px;background:#d1fae5;color:#047857;font-size:20px}
+      .student-profile-kicker{display:block;color:#047857;font-size:10px;font-weight:800;letter-spacing:.12em}
+      .student-profile-header h2{margin:3px 0 2px;color:#0f172a;font-size:22px;line-height:1.35}
+      .student-profile-header p{margin:0;color:#64748b;font-size:13px}
+      .student-profile-dialog .portal-close{top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:#fff;font-size:23px;line-height:1;box-shadow:0 2px 8px #0f172a12}
+      .student-profile-dialog .portal-close:hover{background:#dcfce7;color:#047857}
+      .student-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 24px}
+      .student-profile-item{display:grid;align-content:start;gap:8px;min-width:0;padding:14px 15px;border:1px solid #e8edf2;border-radius:14px;background:#f8fafc}
+      .student-profile-item--wide{grid-column:1/-1}
+      .student-profile-label{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+      .student-profile-value{min-width:0;color:#1e293b;font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+      .student-profile-progress{display:flex;align-items:center;gap:12px}
+      .student-profile-progress>div{height:9px;flex:1;overflow:hidden;border-radius:999px;background:#e2e8f0}
+      .student-profile-progress>div span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#00a86b,#34d399)}
+      .student-profile-progress strong{min-width:38px;color:#047857;text-align:right}
+      .student-profile-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 10px;border-radius:999px;background:#eef2f6;color:#475569;font-size:12px;font-weight:700}
+      .student-profile-status.is-complete{background:#dcfce7;color:#166534}
+      .student-profile-status.is-active{background:#dbeafe;color:#1d4ed8}
+      .student-profile-status.is-pending{background:#fef3c7;color:#92400e}
+      .student-profile-applications{display:grid;grid-column:1/-1;gap:12px}
+      .student-profile-applications h3{margin:0;color:#1e293b;font-size:15px}
+      .student-profile-empty{margin:0;padding:14px;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;font-size:13px}
+      .student-application-card{display:grid;gap:12px;padding:15px;border:1px solid #dbe3eb;border-radius:14px;background:#fff}
+      .student-application-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+      .student-application-header h4{margin:0 0 4px;color:#1e293b;font-size:14px}
+      .student-application-header p{margin:0;color:#64748b;font-size:12px}
+      .student-application-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+      .student-application-card dl div{min-width:0}
+      .student-application-card dt{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+      .student-application-card dd{margin:3px 0 0;color:#334155;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+      .student-profile-dialog .portal-fields>p{margin:0}
+      .student-profile-dialog .portal-dialog-actions{margin:0;padding:16px 24px 22px;border-top:1px solid #f1f5f9}
+      .student-profile-dialog .portal-dialog-actions .btn{min-width:112px;min-height:44px;border-radius:12px}
+      .application-withdraw-dialog{width:min(460px,100%);padding:26px;border:1px solid #e2e8f0;border-radius:20px}
+      .application-withdraw-dialog .portal-close{top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#f1f5f9;font-size:22px;line-height:1}
+      .application-withdraw-icon{display:grid;width:48px;height:48px;margin-bottom:16px;place-items:center;border-radius:15px;background:#fff7ed;color:#ea580c;font-size:19px}
+      .application-withdraw-dialog h2{margin:0 40px 8px 0;color:#0f172a;font-size:21px}
+      .application-withdraw-dialog p{margin:0 0 16px;color:#64748b;font-size:14px;line-height:1.55}
+      .application-withdraw-summary{display:grid;gap:4px;padding:13px 15px;border:1px solid #e8edf2;border-radius:12px;background:#f8fafc}
+      .application-withdraw-summary strong{color:#1e293b;font-size:14px}
+      .application-withdraw-summary span{color:#64748b;font-size:12px}
+      .application-withdraw-dialog .portal-dialog-actions{margin-top:20px}
+      .application-withdraw-dialog .portal-dialog-actions .btn{min-height:44px;border-radius:11px}
+      .application-withdraw-dialog .btn-danger{background:#dc2626;color:#fff}
+      .application-withdraw-dialog .btn-danger:hover{background:#b91c1c}
+      .application-withdraw-dialog .btn:disabled{opacity:.7;cursor:wait;transform:none}
+      .portal-dialog--application{width:min(600px,100%);padding:0;border:1px solid #e2e8f0;border-radius:20px;overflow:auto}
+      .portal-dialog-heading{display:flex;align-items:center;gap:14px;padding:23px 64px 20px 24px;background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border-bottom:1px solid #d1fae5}
+      .portal-dialog--application .portal-dialog-heading h2{margin:2px 0 0;font-size:21px;line-height:1.35;color:#0f172a}
+      .portal-dialog-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:#d1fae5;color:#047857;font-size:18px}
+      .portal-dialog-kicker{display:block;color:#047857;font-size:10px;font-weight:800;letter-spacing:.12em}
+      .portal-dialog--application .portal-close{top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:#fff;color:#64748b;font-size:23px;line-height:1;box-shadow:0 2px 8px #0f172a12}
+      .portal-dialog--application .portal-close:hover{background:#dcfce7;color:#047857}
+      .portal-dialog--application .portal-fields{gap:17px;padding:22px 24px 0}
+      .portal-dialog--application .portal-field{gap:8px;color:#334155}
+      .portal-dialog--application .form-control{box-sizing:border-box;border-color:#dbe3eb;border-radius:12px}
+      .portal-dialog--application input[type="file"]{min-height:48px;padding:7px 9px;background:#f8fafc}
+      .portal-dialog--application input[type="file"]::file-selector-button{margin-right:12px;padding:8px 12px;border:0;border-radius:8px;background:#e2e8f0;color:#334155;font:inherit;font-weight:700;cursor:pointer}
+      .portal-dialog--application input[type="file"]::file-selector-button:hover{background:#d1fae5;color:#047857}
+      .portal-dialog--application textarea.form-control{min-height:112px;resize:vertical}
+      .portal-field-hint{color:#64748b;font-size:12px;font-weight:400}
+      .portal-dialog--application .portal-dialog-actions{margin-top:22px;padding:16px 24px 22px;border-top:1px solid #f1f5f9}
+      .portal-dialog--application .portal-dialog-actions .btn{min-width:104px;min-height:44px;border-radius:12px}
+      .portal-dialog--application .portal-dialog-actions .btn:disabled{opacity:.7;cursor:wait;transform:none}
+      @media(max-width:540px){.application-detail-dialog{border-radius:17px}.application-detail-header{gap:12px;padding:20px 56px 18px 18px}.application-detail-header h2{font-size:18px}.application-detail-icon{flex-basis:42px;width:42px;height:42px;font-size:17px}.application-detail-fields{grid-template-columns:minmax(0,1fr);padding:16px 18px}.application-detail-item--wide{grid-column:auto}.application-detail-dialog .portal-dialog-actions{padding:14px 18px 18px}.student-profile-dialog{border-radius:17px}.student-profile-header{gap:12px;padding:20px 56px 18px 18px}.student-profile-header h2{font-size:19px}.student-profile-icon{flex-basis:42px;width:42px;height:42px;font-size:17px}.student-profile-fields{grid-template-columns:minmax(0,1fr);padding:16px 18px}.student-profile-item--wide{grid-column:auto}.student-application-card dl{grid-template-columns:minmax(0,1fr)}.student-profile-dialog .portal-dialog-actions{padding:14px 18px 18px}.application-withdraw-dialog{padding:22px 18px;border-radius:17px}.application-withdraw-dialog .portal-dialog-actions{flex-wrap:wrap}.application-withdraw-dialog .portal-dialog-actions .btn{flex:1}}
+      @media(max-width:520px){.portal-modal{padding:12px}.portal-dialog--application{border-radius:16px}.portal-dialog-heading{padding:20px 56px 18px 18px}.portal-dialog--application .portal-dialog-heading h2{font-size:18px}.portal-dialog--application .portal-fields{padding:18px 18px 0}.portal-dialog--application .portal-dialog-actions{padding:14px 18px 18px}}
       .portal-toast{position:fixed;z-index:1100;right:20px;bottom:20px;background:#166534;color:#fff;padding:12px 18px;border-radius:8px;box-shadow:0 8px 24px #0002}.portal-toast.error{background:#b91c1c}.portal-toast.info{background:#1e3a5f}
       .tb-item{width:100%;text-align:left;cursor:pointer;color:inherit}.tb-content{display:grid;gap:3px;flex:1}.tb-content strong{font-size:15px}.tb-content span{font-size:14px;color:#64748b}.tb-content small{font-size:12px;color:#94a3b8}
       .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#64748b}.empty-state h3{margin:10px 0}.don-right .btn{padding:6px 12px;font-size:13px}
-      .ai-review-dialog{width:min(760px,100%)}.ai-disclaimer{margin:-8px 0 16px;padding:10px 12px;border-radius:8px;background:#eef2ff;color:#475569;font-size:13px}
-      .ai-candidate-list{display:grid;gap:12px}.ai-candidate{border:1px solid #e2e8f0;border-radius:12px;padding:14px}.ai-candidate-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.ai-candidate-head>div:first-child{display:grid;gap:3px}.ai-candidate-head span{font-size:12px;color:#64748b}.ai-score{display:flex;align-items:baseline;justify-content:center;min-width:82px;padding:8px;border-radius:10px;font-size:24px;font-weight:800}.ai-score small{font-size:11px;margin-left:2px}.ai-score-high{background:#dcfce7;color:#166534}.ai-score-medium{background:#fef3c7;color:#92400e}.ai-score-low{background:#fee2e2;color:#991b1b}.ai-summary{margin:10px 0;font-size:13px;color:#475569}.ai-skills{display:grid;gap:5px;font-size:12px}.ai-skills .matched{color:#166534}.ai-skills .missing{color:#991b1b}.ai-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.ai-actions .btn{padding:7px 12px;font-size:13px}.ai-reject{color:#b91c1c}
+      .ai-review-dialog{width:min(860px,100%);max-height:90vh;padding:0;border:1px solid #e2e8f0;border-radius:22px;overflow:auto}
+      .ai-review-header{display:flex;align-items:center;gap:15px;padding:24px 66px 22px 24px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-bottom:1px solid #e0e7ff}
+      .ai-review-icon{display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;border-radius:16px;background:#e0e7ff;color:#5146ce;font-size:20px}
+      .ai-review-kicker{display:block;color:#5146ce;font-size:10px;font-weight:800;letter-spacing:.12em}
+      .ai-review-header h2{margin:3px 0 2px;color:#0f172a;font-size:21px}
+      .ai-review-header p{margin:0;color:#64748b;font-size:13px}
+      .ai-review-dialog>.portal-close{top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:#fff;font-size:23px;line-height:1;box-shadow:0 2px 8px #0f172a12}
+      .ai-review-dialog>.portal-close:hover{background:#e0e7ff;color:#5146ce}
+      .ai-review-body{padding:18px 22px 2px}
+      .ai-disclaimer{display:flex;align-items:flex-start;gap:9px;margin:0 0 16px;padding:12px 14px;border:1px solid #e0e7ff;border-radius:12px;background:#f8faff;color:#475569;font-size:12px;line-height:1.55}
+      .ai-disclaimer i{margin-top:2px;color:#6366f1}
+      .ai-candidate-list{display:grid;gap:14px}
+      .ai-candidate{display:grid;gap:14px;padding:18px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.04)}
+      .ai-candidate-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+      .ai-candidate-identity{display:grid;gap:4px;min-width:0}
+      .ai-candidate-kicker{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.1em}
+      .ai-candidate-identity strong{color:#172b4d;font-size:16px}
+      .ai-candidate-identity span:last-child{overflow-wrap:anywhere;color:#64748b;font-size:12px}
+      .ai-score-panel{display:flex;align-items:center;gap:10px;flex-shrink:0}
+      .ai-score{display:flex;align-items:baseline;justify-content:center;min-width:76px;padding:9px;border-radius:12px;font-size:23px;font-weight:800}
+      .ai-score small{margin-left:2px;font-size:10px}
+      .ai-score-high{background:#dcfce7;color:#166534}.ai-score-medium{background:#fef3c7;color:#92400e}.ai-score-low{background:#fee2e2;color:#991b1b}
+      .ai-score-panel>span{color:#475569;font-size:12px;font-weight:700}
+      .ai-candidate-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+      .ai-candidate-meta>span{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:#f8fafc;color:#475569;font-size:11px}
+      .ai-candidate-meta>span i{color:#64748b}
+      .ai-candidate-meta .badge-status{padding:5px 9px}
+      .ai-summary{margin:0;color:#344054;font-size:13px;line-height:1.55}
+      .ai-score-breakdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .ai-score-breakdown>div{display:grid;gap:4px;padding:10px 12px;border:1px solid #edf1f5;border-radius:11px;background:#f8fafc}
+      .ai-score-breakdown span{color:#64748b;font-size:10px;font-weight:700}
+      .ai-score-breakdown strong{color:#172b4d;font-size:15px}
+      .ai-score-breakdown small{margin-left:2px;color:#98a2b3;font-size:10px}
+      .ai-skill-analysis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .ai-skill-analysis>div{min-width:0;padding:12px;border-radius:12px;background:#f8fafc}
+      .ai-skill-analysis strong{display:flex;align-items:center;gap:6px;color:#344054;font-size:11px}
+      .ai-skill-analysis>div:first-child strong i{color:#039855}.ai-skill-analysis>div:last-child strong i{color:#d97706}
+      .ai-skill-analysis p{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
+      .ai-skill-analysis p span{padding:4px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:10px;font-weight:700}
+      .ai-skill-analysis>div:last-child p span{background:#fff7ed;color:#c2410c}
+      .ai-skill-analysis em{color:#64748b;font-size:11px;font-style:normal}
+      .ai-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #f1f5f9}
+      .ai-actions .btn{min-height:38px;padding:7px 12px;border-radius:10px;font-size:12px}
+      .ai-reject{color:#b91c1c}
+      .ai-empty-state{display:grid;justify-items:center;gap:8px;padding:32px 16px;border:1px dashed #cbd5e1;border-radius:14px;color:#64748b}
+      .ai-empty-state i{color:#818cf8;font-size:24px}.ai-empty-state strong{color:#344054}
+      .ai-review-footer{margin:0;padding:16px 22px 20px;border-top:1px solid #f1f5f9}
+      .ai-review-footer .btn{min-width:112px;min-height:42px;border-radius:11px}
+      @media(max-width:600px){.ai-review-dialog{border-radius:17px}.ai-review-header{gap:12px;padding:20px 56px 18px 18px}.ai-review-icon{flex-basis:42px;width:42px;height:42px;font-size:17px}.ai-review-header h2{font-size:18px}.ai-review-body{padding:14px 14px 2px}.ai-candidate{padding:14px}.ai-score-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-skill-analysis{grid-template-columns:1fr}.ai-actions .btn{flex:1}.ai-review-footer{padding:14px 14px 18px}}
     </style>`);
     initHeader();
     initLecturerAccount();

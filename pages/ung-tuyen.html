@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đơn ứng tuyển | HUTECH Intern</title>
+  <title>Đơn ứng tuyển | ANDIEM Intern</title>
   <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=2">
   <link rel="stylesheet" href="../css/depth-theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -14,7 +14,7 @@
     <div class="container header-inner">
       <a href="../index.html" class="logo">
         <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
-        <span class="logo-text">HUTECH <strong>Intern</strong></span>
+        <span class="logo-text">ANDIEM <strong>Intern</strong></span>
       </a>
       <nav class="nav-main">
         <a href="viec-lam.html" class="nav-item">Việc làm</a>
@@ -35,42 +35,107 @@
   <div class="page-header">
     <div class="container">
       <h1>Đơn ứng tuyển của tôi</h1>
-      <p>Theo dõi trạng thái các đơn đã nộp (bảng DonUngTuyen)</p>
     </div>
   </div>
 
-  <div class="container" style="padding:24px 16px;">
-    <div class="tabs" style="margin-bottom:20px;">
-      <button class="tab active" data-status="ALL">Tất cả</button>
-      <button class="tab" data-status="DA_NOP">Đã nộp</button>
-      <button class="tab" data-status="DA_XEM">Đã xem</button>
-      <button class="tab" data-status="PHONG_VAN">Phỏng vấn</button>
-      <button class="tab" data-status="DAT">Đạt</button>
-      <button class="tab" data-status="KHONG_DAT">Không đạt</button>
-      <button class="tab" data-status="DA_RUT">Đã rút</button>
-    </div>
-    <div class="don-list" id="don-list"></div>
-  </div>
+  <main class="container applications-page">
+    <section class="application-stats" aria-label="Tổng quan đơn ứng tuyển">
+      <article class="application-stat">
+        <span class="application-stat-icon"><i class="fas fa-file-lines"></i></span>
+        <div><span>Tổng đơn</span><strong data-app-stat="total">0</strong></div>
+      </article>
+      <article class="application-stat">
+        <span class="application-stat-icon application-stat-icon--amber"><i class="fas fa-hourglass-half"></i></span>
+        <div><span>Đang xử lý</span><strong data-app-stat="pending">0</strong></div>
+      </article>
+      <article class="application-stat">
+        <span class="application-stat-icon application-stat-icon--blue"><i class="fas fa-calendar-check"></i></span>
+        <div><span>Phỏng vấn</span><strong data-app-stat="interview">0</strong></div>
+      </article>
+      <article class="application-stat">
+        <span class="application-stat-icon application-stat-icon--violet"><i class="fas fa-circle-check"></i></span>
+        <div><span>Đã có kết quả</span><strong data-app-stat="result">0</strong></div>
+      </article>
+    </section>
 
-  <footer class="footer">
-  </footer>
+    <section class="application-list-section" aria-label="Danh sách đơn ứng tuyển">
+      <div class="application-list-heading">
+        <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc</a>
+      </div>
+
+      <div class="tabs application-tabs" role="tablist" aria-label="Lọc đơn theo trạng thái">
+        <button class="tab active" type="button" data-status="ALL">Tất cả <span data-status-count="ALL">0</span></button>
+        <button class="tab" type="button" data-status="DA_NOP">Đã nộp <span data-status-count="DA_NOP">0</span></button>
+        <button class="tab" type="button" data-status="DA_XEM">Đã xem <span data-status-count="DA_XEM">0</span></button>
+        <button class="tab" type="button" data-status="PHONG_VAN">Phỏng vấn <span data-status-count="PHONG_VAN">0</span></button>
+        <button class="tab" type="button" data-status="DAT">Đạt <span data-status-count="DAT">0</span></button>
+        <button class="tab" type="button" data-status="KHONG_DAT">Không đạt <span data-status-count="KHONG_DAT">0</span></button>
+        <button class="tab" type="button" data-status="DA_RUT">Đã rút <span data-status-count="DA_RUT">0</span></button>
+      </div>
+      <div class="don-list" id="don-list" aria-live="polite"></div>
+    </section>
+  </main>
 
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=2"></script>
+  <script src="../css/js/common.js?v=5"></script>
   <script src="../css/js/ai-assistant.js"></script>
-  <script src="../css/js/portal.js?v=2"></script>
+  <script src="../css/js/portal.js?v=5"></script>
   <style>
-    .don-list { display: flex; flex-direction: column; gap: 12px; }
-    .don-card {
-      background: white; border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
-      transition: .2s;
+    .applications-page { padding: 28px 16px 56px; }
+    .application-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
+    .application-stat { display: flex; align-items: center; gap: 13px; min-height: 92px; padding: 18px; border: 1px solid #e8edf2; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(15, 23, 42, .04); }
+    .application-stat-icon { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px; background: #dcfce7; color: #047857; font-size: 18px; }
+    .application-stat-icon--amber { background: #fef3c7; color: #b45309; }
+    .application-stat-icon--blue { background: #dbeafe; color: #1d4ed8; }
+    .application-stat-icon--violet { background: #ede9fe; color: #6d28d9; }
+    .application-stat div { display: grid; gap: 3px; }
+    .application-stat div span { color: #64748b; font-size: 13px; }
+    .application-stat strong { color: #0f172a; font-size: 24px; line-height: 1.1; }
+    .application-list-section { padding: 24px; border: 1px solid #e8edf2; border-radius: 20px; background: #fff; box-shadow: 0 8px 26px rgba(15, 23, 42, .04); }
+    .application-list-heading { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-bottom: 20px; }
+    .application-list-heading .btn { flex: 0 0 auto; }
+    .application-tabs { display: flex; max-width: 100%; gap: 5px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: thin; }
+    .application-tabs .tab { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; white-space: nowrap; }
+    .application-tabs [data-status-count] { display: inline-grid; min-width: 20px; height: 20px; padding: 0 5px; place-items: center; border-radius: 10px; background: #e2e8f0; color: #475569; font-size: 11px; font-weight: 700; }
+    .application-tabs .tab.active [data-status-count] { background: #d1fae5; color: #047857; }
+    .don-list { display: grid; gap: 12px; }
+    .don-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 18px 20px; border: 1px solid #e8edf2; border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .don-card:hover { transform: translateY(-1px); border-color: #a7f3d0; box-shadow: 0 10px 24px rgba(15, 23, 42, .07); }
+    .don-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .don-card-heading h3 { margin: 0 0 6px; color: #0f172a; font-size: 16px; }
+    .don-card-heading .company { margin: 0; color: #64748b; font-size: 13px; }
+    .don-card-heading .company i { margin-right: 5px; color: #059669; }
+    .don-card-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 15px; color: #64748b; font-size: 12px; }
+    .don-card-meta i { margin-right: 5px; color: #94a3b8; }
+    .don-card-actions { display: grid; justify-items: end; gap: 12px; }
+    .don-card-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .don-card-buttons .btn { padding: 8px 12px; font-size: 13px; }
+    .diem { color: #475569; font-size: 12px; font-weight: 600; }
+    .diem i { color: #7c3aed; }
+    .application-empty { display: grid; justify-items: center; gap: 10px; padding: 48px 20px; border: 1px dashed #cbd5e1; border-radius: 16px; text-align: center; }
+    .application-empty-icon { display: grid; width: 54px; height: 54px; place-items: center; border-radius: 17px; background: #ecfdf5; color: #059669; font-size: 21px; }
+    .application-empty h3 { margin: 4px 0 0; color: #0f172a; font-size: 18px; }
+    .application-empty p { max-width: 460px; margin: 0 0 6px; color: #64748b; font-size: 14px; }
+    .application-empty--compact { padding: 32px 16px; }
+    @media (max-width: 900px) { .application-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .applications-page { padding-top: 20px; }
+      .application-list-section { padding: 17px 14px; border-radius: 16px; }
+      .application-list-heading { align-items: flex-start; }
+      .application-list-heading .btn { padding: 9px 11px; font-size: 12px; }
+      .don-card { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+      .don-card-actions { justify-items: stretch; }
+      .don-card-buttons { justify-content: flex-start; }
+      .don-card-heading { flex-direction: column; }
     }
-    .don-card:hover { box-shadow: var(--shadow); border-color: var(--primary); }
-    .don-left h3 { font-size: 16px; color: var(--secondary); margin-bottom: 4px; }
-    .don-left .company, .don-left .time { font-size: 13px; color: var(--text-muted); }
-    .don-right { display: flex; align-items: center; gap: 12px; }
-    .diem { font-size: 13px; font-weight: 600; color: var(--warning); }
+    @media (max-width: 420px) {
+      .application-stats { gap: 9px; }
+      .application-stat { min-height: 80px; gap: 9px; padding: 12px 10px; }
+      .application-stat-icon { flex-basis: 38px; width: 38px; height: 38px; border-radius: 12px; font-size: 15px; }
+      .application-stat div span { font-size: 11px; }
+      .application-stat strong { font-size: 21px; }
+      .application-list-heading { flex-direction: column; }
+    }
   </style>
 </body>
 </html>

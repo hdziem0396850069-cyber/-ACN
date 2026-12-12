@@ -180,3 +180,173 @@ function renderStatusBadge(trangThai) {
 function getQueryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
+
+const ROLE_NAVIGATION = {
+  student: {
+    label: 'Chức năng sinh viên',
+    links: [
+      ['Việc làm', 'fa-solid fa-magnifying-glass', 'viec-lam.html'],
+      ['Tạo CV', 'fa-solid fa-file-circle-plus', 'cv.html'],
+      ['Hồ sơ', 'fa-solid fa-user', 'ho-so.html'],
+      ['Đơn ứng tuyển', 'fa-solid fa-file-signature', 'ung-tuyen.html'],
+      ['Giấy xác nhận thực tập', 'fa-solid fa-certificate', 'giay-xac-nhan.html'],
+      ['Tin đã lưu', 'fa-solid fa-heart', 'yeu-thich.html']
+    ]
+  },
+  lecturer: {
+    label: 'Chức năng giảng viên',
+    links: [
+      ['Tổng quan', 'fa-solid fa-chart-line', 'hutech-it-pro.html#lecturerOverview'],
+      ['Sinh viên', 'fa-solid fa-users', 'hutech-it-pro.html#lecturerStudents'],
+      ['Quản lý thực tập', 'fa-solid fa-briefcase', 'hutech-it-pro.html#lecturerInternships'],
+      ['Báo cáo & đánh giá', 'fa-solid fa-file-signature', 'hutech-it-pro.html#lecturerReports'],
+      ['Đánh giá thực tập', 'fa-solid fa-star', 'danh-gia-thuc-tap.html']
+    ]
+  },
+  employer: {
+    label: 'Chức năng doanh nghiệp',
+    links: [
+      ['Dashboard', 'fa-solid fa-chart-pie', 'doanh-nghiep.html'],
+      ['Đăng tin', 'fa-solid fa-plus', 'dang-tin.html'],
+      ['Quản lý ứng viên', 'fa-solid fa-user-check', 'doanh-nghiep.html#employerCandidates'],
+      ['Đánh giá thực tập', 'fa-solid fa-star', 'danh-gia-thuc-tap.html'],
+      ['Tin nhắn', 'fa-solid fa-comments', 'chat.html']
+    ]
+  },
+  admin: {
+    label: 'Chức năng quản trị',
+    links: [
+      ['Tổng quan', 'fa-solid fa-chart-line', 'admin.html#adminDashboard'],
+      ['Kiểm duyệt tin', 'fa-solid fa-clipboard-check', 'admin.html#adminModeration'],
+      ['Quản lý tài khoản', 'fa-solid fa-users-gear', 'admin.html#adminAccounts'],
+      ['Đơn ứng tuyển', 'fa-solid fa-file-lines', 'admin.html#adminApplications'],
+      ['Giấy xác nhận thực tập', 'fa-solid fa-certificate', 'admin.html#certificateAdminPanel']
+    ]
+  }
+};
+
+function updateRoleMenuActive() {
+  document.querySelectorAll('.role-menu-link').forEach(link => {
+    const target = new URL(link.href, location.href);
+    const isActive = target.pathname === location.pathname
+      && (target.hash ? target.hash === location.hash : !location.hash);
+    link.classList.toggle('active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function closeRoleMenu() {
+  const button = document.querySelector('.role-menu-toggle');
+  const menu = document.querySelector('.role-menu-panel');
+  if (!button || !menu) return;
+  menu.hidden = true;
+  button.setAttribute('aria-expanded', 'false');
+}
+
+function initBackButton() {
+  const headerInner = document.querySelector('.header-inner');
+  const logo = headerInner?.querySelector('.logo');
+  const pageName = location.pathname.split('/').pop().toLowerCase();
+  if (!headerInner || !logo || !pageName || pageName === 'index.html' || headerInner.querySelector('.page-back-button')) return;
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'page-back-button';
+  button.setAttribute('aria-label', 'Quay lại trang trước');
+  button.title = 'Quay lại trang trước';
+  button.innerHTML = '<i class="fas fa-arrow-left" aria-hidden="true"></i>';
+  document.body.classList.add('has-page-back-button');
+  button.addEventListener('click', () => {
+    let sameOriginReferrer = false;
+    try { sameOriginReferrer = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin; } catch { sameOriginReferrer = false; }
+    if (history.length > 1 && sameOriginReferrer) {
+      history.back();
+      return;
+    }
+
+    let role = 'guest';
+    try { role = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null')?.role || role; } catch { role = 'guest'; }
+    const destinations = {
+      student: '../index.html',
+      employer: 'doanh-nghiep.html#employerCandidates',
+      lecturer: 'hutech-it-pro.html#lecturerStudents',
+      admin: 'admin.html'
+    };
+    const destination = destinations[role] || '../index.html';
+    const dashboardPage = destination.split('#')[0];
+    location.href = pageName === dashboardPage ? '../index.html' : destination;
+  });
+  logo.insertAdjacentElement('afterend', button);
+}
+
+function initRoleMenu() {
+  const header = document.querySelector('.header');
+  const headerInner = header?.querySelector('.header-inner');
+  if (!header || !headerInner) return;
+
+  let user;
+  try { user = JSON.parse(localStorage.getItem('HUTECH IT_user')); } catch { user = null; }
+  const navigation = user && ROLE_NAVIGATION[user.role];
+  headerInner.querySelector('.role-menu-container')?.remove();
+  headerInner.querySelectorAll('.nav-main').forEach(nav => { nav.hidden = Boolean(navigation); });
+  if (!navigation) return;
+
+  const base = location.pathname.includes('/pages/') ? '' : 'pages/';
+  const container = document.createElement('div');
+  container.className = 'role-menu-container';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'role-menu-toggle';
+  button.setAttribute('aria-label', `${navigation.label} - mở menu`);
+  button.setAttribute('aria-controls', 'roleMenuPanel');
+  button.setAttribute('aria-expanded', 'false');
+  button.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i><span>Chức năng</span>';
+
+  const nav = document.createElement('nav');
+  nav.className = 'role-menu-panel';
+  nav.id = 'roleMenuPanel';
+  nav.hidden = true;
+  nav.setAttribute('aria-label', navigation.label);
+  nav.innerHTML = navigation.links.map(([label, icon, href]) => `
+    <a class="role-menu-link" href="${base}${href}">
+      <i class="${icon}" aria-hidden="true"></i><span>${label}</span>
+    </a>
+  `).join('');
+
+  button.addEventListener('click', () => {
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!isOpen));
+    nav.hidden = isOpen;
+  });
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) closeRoleMenu();
+  });
+
+  container.append(button, nav);
+  const headerRight = headerInner.querySelector('.header-right');
+  if (headerRight) headerInner.insertBefore(container, headerRight);
+  else {
+    container.classList.add('role-menu-end');
+    headerInner.appendChild(container);
+  }
+  updateRoleMenuActive();
+}
+
+window.addEventListener('hutech:auth-change', initRoleMenu);
+window.addEventListener('storage', event => {
+  if (event.key === 'HUTECH IT_user') initRoleMenu();
+});
+window.addEventListener('click', event => {
+  const container = document.querySelector('.role-menu-container');
+  if (container && !container.contains(event.target)) closeRoleMenu();
+});
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeRoleMenu();
+    document.querySelector('.role-menu-toggle')?.focus();
+  }
+});
+window.addEventListener('hashchange', updateRoleMenuActive);
+initBackButton();
+initRoleMenu();
