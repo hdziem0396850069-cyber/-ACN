@@ -215,6 +215,18 @@ function createApp(options = {}) {
 
   const app = express();
   let requestCount = 0;
+    app.use((req, res, next) => {
+    const origin = req.get('origin');
+    const allowedOrigins = new Set([String(env.ALLOWED_ORIGIN || '').trim(), 'https://andiemintern.vercel.app'].filter(Boolean));
+    if (origin && allowedOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Vary', 'Origin');
+    }
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  });
   app.disable('x-powered-by');
   if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY === 'true' ? 1 : env.TRUST_PROXY);
   app.use((req, res, next) => {
