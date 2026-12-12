@@ -18,8 +18,8 @@ const SESSION_HOURS = 8;
 const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
 const DEMO_ACCOUNTS = [
-  { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'Công ty ABC', previousName: 'Nhà tuyển dụng' },
-  { role: 'lecturer', email: 'giangvien@gmail.com', name: 'Nguyễn Văn An', previousName: 'Giảng viên' },
+  { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'CÃ´ng ty ABC', previousName: 'NhÃ  tuyá»ƒn dá»¥ng' },
+  { role: 'lecturer', email: 'giangvien@gmail.com', name: 'Nguyá»…n VÄƒn An', previousName: 'Giáº£ng viÃªn' },
   { role: 'admin', email: 'admin@gmail.com', name: 'Admin' }
 ];
 
@@ -38,12 +38,12 @@ function getUserConflictError(db, email, studentNumber) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const normalizedStudentNumber = String(studentNumber || '').trim();
   if (normalizedEmail && db.prepare('SELECT 1 FROM users WHERE email = ?').get(normalizedEmail)) {
-    return new HttpError(409, 'Email này đã được đăng ký.');
+    return new HttpError(409, 'Email nÃ y Ä‘Ã£ Ä‘Æ°á»£c Ä‘Äƒng kÃ½.');
   }
   if (normalizedStudentNumber && db.prepare('SELECT 1 FROM users WHERE student_number = ?').get(normalizedStudentNumber)) {
-    return new HttpError(409, 'MSSV này đã được đăng ký cho tài khoản khác.');
+    return new HttpError(409, 'MSSV nÃ y Ä‘Ã£ Ä‘Æ°á»£c Ä‘Äƒng kÃ½ cho tÃ i khoáº£n khÃ¡c.');
   }
-  return new HttpError(409, 'Email hoặc MSSV đã được đăng ký.');
+  return new HttpError(409, 'Email hoáº·c MSSV Ä‘Ã£ Ä‘Æ°á»£c Ä‘Äƒng kÃ½.');
 }
 
 function hash(value) {
@@ -153,18 +153,18 @@ function createDatabase(dbPath) {
 function createUser(db, { email, name, role, password, studentNumber = null, allowWeakPassword = false }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const normalizedName = String(name || '').trim();
-  if (normalizedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new HttpError(400, 'Email không hợp lệ.');
-  if (!normalizedName || normalizedName.length > 120) throw new HttpError(400, 'Họ tên không hợp lệ.');
-  if (!ROLES.has(role)) throw new HttpError(400, 'Vai trò không hợp lệ.');
+  if (normalizedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new HttpError(400, 'Email khÃ´ng há»£p lá»‡.');
+  if (!normalizedName || normalizedName.length > 120) throw new HttpError(400, 'Há» tÃªn khÃ´ng há»£p lá»‡.');
+  if (!ROLES.has(role)) throw new HttpError(400, 'Vai trÃ² khÃ´ng há»£p lá»‡.');
   const minimumPasswordLength = allowWeakPassword ? 3 : 8;
   if (typeof password !== 'string' || password.length < minimumPasswordLength || password.length > 200) {
-    throw new HttpError(400, `Mật khẩu phải có từ ${minimumPasswordLength} đến 200 ký tự.`);
+    throw new HttpError(400, `Máº­t kháº©u pháº£i cÃ³ tá»« ${minimumPasswordLength} Ä‘áº¿n 200 kÃ½ tá»±.`);
   }
   const normalizedStudentNumber = studentNumber == null ? null : String(studentNumber).trim();
   if (role === 'student' && (!normalizedStudentNumber || normalizedStudentNumber.length < 7 || normalizedStudentNumber.length > 32)) {
-    throw new HttpError(400, 'MSSV phải có từ 7 đến 32 ký tự.');
+    throw new HttpError(400, 'MSSV pháº£i cÃ³ tá»« 7 Ä‘áº¿n 32 kÃ½ tá»±.');
   }
-  if (role !== 'student' && normalizedStudentNumber) throw new HttpError(400, 'Chỉ sinh viên mới có MSSV.');
+  if (role !== 'student' && normalizedStudentNumber) throw new HttpError(400, 'Chá»‰ sinh viÃªn má»›i cÃ³ MSSV.');
   const credential = hashPassword(password);
   const result = db.prepare(`
     INSERT INTO users (email, name, role, student_number, password_salt, password_hash, created_at)
@@ -225,17 +225,18 @@ function createApp(options = {}) {
   });
   app.use((req, res, next) => {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
-    const origin = req.get('origin');     const allowedOrigin = String(env.ALLOWED_ORIGIN || '').trim();
+    const origin = req.get('origin');
+    const allowedOrigin = String(env.ALLOWED_ORIGIN || '').trim();
     if (origin) {
       try {
         if (origin !== allowedOrigin && new URL(origin).host.toLowerCase() !== req.get('host').toLowerCase()) {
-          return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
+          return next(new HttpError(403, 'YÃªu cáº§u khÃ¡c nguá»“n bá»‹ tá»« chá»‘i.'));
         }
       } catch {
-        return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
+        return next(new HttpError(403, 'YÃªu cáº§u khÃ¡c nguá»“n bá»‹ tá»« chá»‘i.'));
       }
     }
-    if (req.get('sec-fetch-site') === 'cross-site' && origin && origin !== allowedOrigin) return next(new HttpError(403, 'Yêu cầu khác nguồn bị từ chối.'));
+    if (req.get('sec-fetch-site') === 'cross-site' && origin !== allowedOrigin) return next(new HttpError(403, 'YÃªu cáº§u khÃ¡c nguá»“n bá»‹ tá»« chá»‘i.'));
     next();
   });
 
@@ -255,7 +256,7 @@ function createApp(options = {}) {
           .run(window, currentBucket - 120);
       }
     }
-    if (result.hits > limit) throw new HttpError(429, 'Đã vượt quá số lần yêu cầu. Vui lòng thử lại sau.');
+    if (result.hits > limit) throw new HttpError(429, 'ÄÃ£ vÆ°á»£t quÃ¡ sá»‘ láº§n yÃªu cáº§u. Vui lÃ²ng thá»­ láº¡i sau.');
   }
 
   function rateLimit(scope, keySelector, windowSeconds, limit) {
@@ -289,7 +290,7 @@ function createApp(options = {}) {
   function auth(req, res, next) {
     const cookieHeader = req.headers.cookie || '';
     const token = cookieHeader.split(';').map(part => part.trim()).find(part => part.startsWith(`${COOKIE_NAME}=`))?.slice(COOKIE_NAME.length + 1);
-    if (!token || !/^[a-f0-9]{64}$/.test(token)) return next(new HttpError(401, 'Vui lòng đăng nhập lại.'));
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) return next(new HttpError(401, 'Vui lÃ²ng Ä‘Äƒng nháº­p láº¡i.'));
     const session = db.prepare(`
       SELECT users.id, users.email, users.name, users.role, users.student_number, users.disabled
       FROM sessions JOIN users ON users.id = sessions.user_id
@@ -297,7 +298,7 @@ function createApp(options = {}) {
     `).get(hash(token), new Date().toISOString());
     if (!session || session.disabled) {
       clearSessionCookie(res);
-      return next(new HttpError(401, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.'));
+      return next(new HttpError(401, 'PhiÃªn Ä‘Äƒng nháº­p khÃ´ng há»£p lá»‡ hoáº·c Ä‘Ã£ háº¿t háº¡n.'));
     }
     req.user = session;
     next();
@@ -305,7 +306,7 @@ function createApp(options = {}) {
 
   function requireRole(...roles) {
     return (req, res, next) => {
-      if (!req.user || !roles.includes(req.user.role)) return next(new HttpError(403, 'Bạn không có quyền thực hiện thao tác này.'));
+      if (!req.user || !roles.includes(req.user.role)) return next(new HttpError(403, 'Báº¡n khÃ´ng cÃ³ quyá»n thá»±c hiá»‡n thao tÃ¡c nÃ y.'));
       next();
     };
   }
@@ -319,7 +320,7 @@ function createApp(options = {}) {
 
   function validateDate(value, label) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
-      throw new HttpError(400, `${label} không hợp lệ.`);
+      throw new HttpError(400, `${label} khÃ´ng há»£p lá»‡.`);
     }
     return value;
   }
@@ -335,7 +336,7 @@ function createApp(options = {}) {
       JOIN users l ON l.id = i.lecturer_id
       WHERE i.id = ?
     `).get(id);
-    if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+    if (!internship) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y ká»³ thá»±c táº­p.');
     const evaluations = db.prepare(`
       SELECT evaluator_role, score, comments, submitted_at
       FROM internship_evaluations WHERE internship_id = ?
@@ -373,11 +374,11 @@ function createApp(options = {}) {
   }
 
   function gradeLabel(average) {
-    if (average >= 9) return 'Xuất sắc';
-    if (average >= 8) return 'Giỏi';
-    if (average >= 6.5) return 'Khá';
-    if (average >= 5) return 'Trung bình';
-    return 'Chưa đạt';
+    if (average >= 9) return 'Xuáº¥t sáº¯c';
+    if (average >= 8) return 'Giá»i';
+    if (average >= 6.5) return 'KhÃ¡';
+    if (average >= 5) return 'Trung bÃ¬nh';
+    return 'ChÆ°a Ä‘áº¡t';
   }
 
   function maskStudentNumber(value) {
@@ -387,10 +388,10 @@ function createApp(options = {}) {
 
   function getEligibleSnapshot(internshipId) {
     const internship = readInternship(internshipId);
-    if (internship.status !== 'HOAN_THANH') throw new HttpError(409, 'Kỳ thực tập chưa ở trạng thái hoàn thành.');
+    if (internship.status !== 'HOAN_THANH') throw new HttpError(409, 'Ká»³ thá»±c táº­p chÆ°a á»Ÿ tráº¡ng thÃ¡i hoÃ n thÃ nh.');
     const evaluations = getEvaluations(internshipId);
     if (!evaluations.employer || !evaluations.lecturer) {
-      throw new HttpError(409, 'Cần có đánh giá đã nộp từ cả doanh nghiệp và giảng viên.');
+      throw new HttpError(409, 'Cáº§n cÃ³ Ä‘Ã¡nh giÃ¡ Ä‘Ã£ ná»™p tá»« cáº£ doanh nghiá»‡p vÃ  giáº£ng viÃªn.');
     }
     const average = Math.round(((evaluations.employer.score + evaluations.lecturer.score) / 2) * 100) / 100;
     return {
@@ -426,30 +427,30 @@ function createApp(options = {}) {
         doc.on('error', reject);
         doc.font(fontPath).fillColor('#124b37').fontSize(17).text('ANDIEM INTERN', { align: 'center' });
         doc.moveDown(0.7);
-        doc.fontSize(22).text('GIẤY XÁC NHẬN HOÀN THÀNH THỰC TẬP', { align: 'center' });
+        doc.fontSize(22).text('GIáº¤Y XÃC NHáº¬N HOÃ€N THÃ€NH THá»°C Táº¬P', { align: 'center' });
         doc.moveDown(0.25);
-        doc.fillColor('#334155').fontSize(12).text(`Số giấy: ${serial}`, { align: 'center' });
+        doc.fillColor('#334155').fontSize(12).text(`Sá»‘ giáº¥y: ${serial}`, { align: 'center' });
         doc.moveDown(1.7);
-        doc.fillColor('#111827').fontSize(13).text('Hệ thống xác nhận sinh viên:', { align: 'center' });
+        doc.fillColor('#111827').fontSize(13).text('Há»‡ thá»‘ng xÃ¡c nháº­n sinh viÃªn:', { align: 'center' });
         doc.moveDown(0.5);
         doc.fillColor('#124b37').fontSize(18).text(snapshot.studentName, { align: 'center' });
         doc.moveDown(0.25);
         doc.fillColor('#334155').fontSize(12).text(`MSSV: ${snapshot.studentNumber}`, { align: 'center' });
         doc.moveDown(1.1);
-        doc.fillColor('#111827').fontSize(12).text(`Đã hoàn thành thực tập tại ${snapshot.companyName}.`, { align: 'center' });
+        doc.fillColor('#111827').fontSize(12).text(`ÄÃ£ hoÃ n thÃ nh thá»±c táº­p táº¡i ${snapshot.companyName}.`, { align: 'center' });
         doc.moveDown(0.45);
-        doc.text(`Thời gian: ${snapshot.startsOn} đến ${snapshot.endsOn}`, { align: 'center' });
+        doc.text(`Thá»i gian: ${snapshot.startsOn} Ä‘áº¿n ${snapshot.endsOn}`, { align: 'center' });
         doc.moveDown(0.45);
-        doc.text(`Xếp loại: ${snapshot.classification} · Điểm trung bình: ${snapshot.averageScore}/10`, { align: 'center' });
+        doc.text(`Xáº¿p loáº¡i: ${snapshot.classification} Â· Äiá»ƒm trung bÃ¬nh: ${snapshot.averageScore}/10`, { align: 'center' });
         doc.moveDown(1.2);
         doc.image(qr, (doc.page.width - 126) / 2, doc.y, { fit: [126, 126] });
         doc.y += 140;
-        doc.fillColor('#475569').fontSize(10).text('Quét mã QR để xác minh trạng thái giấy trên hệ thống.', { align: 'center' });
+        doc.fillColor('#475569').fontSize(10).text('QuÃ©t mÃ£ QR Ä‘á»ƒ xÃ¡c minh tráº¡ng thÃ¡i giáº¥y trÃªn há»‡ thá»‘ng.', { align: 'center' });
         doc.moveDown(0.4);
-        doc.text(`Ngày cấp: ${new Date(issuedAt).toLocaleDateString('vi-VN')}`, { align: 'center' });
+        doc.text(`NgÃ y cáº¥p: ${new Date(issuedAt).toLocaleDateString('vi-VN')}`, { align: 'center' });
         doc.moveDown(1.3);
         doc.fillColor('#64748b').fontSize(9).text(
-          'Văn bản được tạo bởi hệ thống điện tử. Xác nhận này không phải chữ ký số của tổ chức chứng thực và không thay thế chữ ký pháp lý của đơn vị.',
+          'VÄƒn báº£n Ä‘Æ°á»£c táº¡o bá»Ÿi há»‡ thá»‘ng Ä‘iá»‡n tá»­. XÃ¡c nháº­n nÃ y khÃ´ng pháº£i chá»¯ kÃ½ sá»‘ cá»§a tá»• chá»©c chá»©ng thá»±c vÃ  khÃ´ng thay tháº¿ chá»¯ kÃ½ phÃ¡p lÃ½ cá»§a Ä‘Æ¡n vá»‹.',
           { align: 'center', width: 470 }
         );
         doc.end();
@@ -464,23 +465,23 @@ function createApp(options = {}) {
     const replaced = replacesId
       ? db.prepare('SELECT id, internship_id, status FROM internship_certificates WHERE id = ?').get(replacesId)
       : null;
-    if (replacesId && (!replaced || replaced.internship_id !== internshipId)) throw new HttpError(404, 'Không tìm thấy giấy cần cấp lại.');
-    if (existing && (!replacesId || existing.id !== replacesId)) throw new HttpError(409, 'Kỳ thực tập đã có giấy còn hiệu lực.');
+    if (replacesId && (!replaced || replaced.internship_id !== internshipId)) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y giáº¥y cáº§n cáº¥p láº¡i.');
+    if (existing && (!replacesId || existing.id !== replacesId)) throw new HttpError(409, 'Ká»³ thá»±c táº­p Ä‘Ã£ cÃ³ giáº¥y cÃ²n hiá»‡u lá»±c.');
     if (replaced?.status === 'HIEU_LUC' && (!existing || existing.id !== replacesId)) {
-      throw new HttpError(409, 'Giấy cần cấp lại không còn hiệu lực.');
+      throw new HttpError(409, 'Giáº¥y cáº§n cáº¥p láº¡i khÃ´ng cÃ²n hiá»‡u lá»±c.');
     }
     const publicBase = env.PUBLIC_BASE_URL || (env.NODE_ENV === 'production' ? '' : requestOrigin);
-    if (!publicBase) throw new HttpError(503, 'Máy chủ chưa cấu hình PUBLIC_BASE_URL.');
+    if (!publicBase) throw new HttpError(503, 'MÃ¡y chá»§ chÆ°a cáº¥u hÃ¬nh PUBLIC_BASE_URL.');
     let publicBaseUrl;
     try {
       publicBaseUrl = new URL(publicBase);
     } catch {
-      throw new HttpError(503, 'PUBLIC_BASE_URL phải là một địa chỉ HTTP(S) hợp lệ.');
+      throw new HttpError(503, 'PUBLIC_BASE_URL pháº£i lÃ  má»™t Ä‘á»‹a chá»‰ HTTP(S) há»£p lá»‡.');
     }
     if (!['http:', 'https:'].includes(publicBaseUrl.protocol)
       || (env.NODE_ENV === 'production' && publicBaseUrl.protocol !== 'https:')
       || publicBaseUrl.username || publicBaseUrl.password || publicBaseUrl.search || publicBaseUrl.hash) {
-      throw new HttpError(503, 'PUBLIC_BASE_URL phải là địa chỉ gốc HTTP(S) hợp lệ; production bắt buộc dùng HTTPS.');
+      throw new HttpError(503, 'PUBLIC_BASE_URL pháº£i lÃ  Ä‘á»‹a chá»‰ gá»‘c HTTP(S) há»£p lá»‡; production báº¯t buá»™c dÃ¹ng HTTPS.');
     }
 
     const year = new Date().getFullYear();
@@ -527,7 +528,7 @@ function createApp(options = {}) {
   function sendCertificatePdf(certificate, res) {
     const filePath = path.join(storageDir, certificate.pdf_filename);
     if (!fs.existsSync(filePath) || hash(fs.readFileSync(filePath)) !== certificate.content_hash) {
-      throw new HttpError(409, 'Không thể xác minh tính toàn vẹn của tệp PDF.');
+      throw new HttpError(409, 'KhÃ´ng thá»ƒ xÃ¡c minh tÃ­nh toÃ n váº¹n cá»§a tá»‡p PDF.');
     }
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${certificate.serial_number}.pdf"`);
@@ -563,13 +564,13 @@ function createApp(options = {}) {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = req.body?.password;
     const role = req.body?.role;
-    if (!email || typeof password !== 'string' || !ROLES.has(role)) return next(new HttpError(400, 'Thông tin đăng nhập không hợp lệ.'));
+    if (!email || typeof password !== 'string' || !ROLES.has(role)) return next(new HttpError(400, 'ThÃ´ng tin Ä‘Äƒng nháº­p khÃ´ng há»£p lá»‡.'));
     const user = db.prepare('SELECT * FROM users WHERE email = ? AND role = ?').get(email, role);
     const dummy = hashPassword('invalid-login-password', '0123456789abcdef');
     const passwordValid = user
       ? verifyPassword(password, user.password_salt, user.password_hash)
       : verifyPassword(password, dummy.salt, dummy.digest);
-    if (!user || !passwordValid || user.disabled) return next(new HttpError(401, 'Email, mật khẩu hoặc vai trò không chính xác.'));
+    if (!user || !passwordValid || user.disabled) return next(new HttpError(401, 'Email, máº­t kháº©u hoáº·c vai trÃ² khÃ´ng chÃ­nh xÃ¡c.'));
     const token = crypto.randomBytes(32).toString('hex');
     const remember = req.body?.remember === true;
     const expiresAt = new Date(Date.now() + (remember ? REMEMBER_SESSION_DAYS * 24 : SESSION_HOURS) * 3600 * 1000).toISOString();
@@ -581,21 +582,37 @@ function createApp(options = {}) {
 
   app.post('/api/auth/google', rateLimit('google-login', req => req.ip, 900, 20), async (req, res, next) => {
     try {
-      if (!googleAuthClient) throw new HttpError(503, 'Đăng nhập Google chưa được cấu hình trên máy chủ.');
+      if (!googleAuthClient) throw new HttpError(503, 'ÄÄƒng nháº­p Google chÆ°a Ä‘Æ°á»£c cáº¥u hÃ¬nh trÃªn mÃ¡y chá»§.');
       const credential = req.body?.credential;
       if (typeof credential !== 'string' || credential.length > 8192) {
-        throw new HttpError(400, 'Thông tin đăng nhập Google không hợp lệ.');
+        throw new HttpError(400, 'ThÃ´ng tin Ä‘Äƒng nháº­p Google khÃ´ng há»£p lá»‡.');
       }
       const ticket = await googleAuthClient.verifyIdToken({ idToken: credential, audience: googleClientId });
       const identity = ticket.getPayload();
       if (!identity?.email || identity.email_verified !== true) {
-        throw new HttpError(401, 'Google chưa xác minh địa chỉ email này.');
+        throw new HttpError(401, 'Google chÆ°a xÃ¡c minh Ä‘á»‹a chá»‰ email nÃ y.');
       }
-      const user = db.prepare('SELECT * FROM users WHERE email = ?').get(identity.email.trim().toLowerCase());
+      const email = identity.email.trim().toLowerCase();
+      let user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+      if (!user) {
+        const generatedStudentNumber = `GOOGLE-${crypto.createHash('sha256').update(String(identity.sub)).digest('hex').slice(0, 24).toUpperCase()}`;
+        try {
+          createUser(db, {
+            email,
+            name: identity.name || email.split('@')[0],
+            password: crypto.randomBytes(32).toString('hex'),
+            studentNumber: generatedStudentNumber,
+            role: 'student'
+          });
+        } catch (error) {
+          if (!isUniqueConstraintError(error)) throw error;
+        }
+        user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+      }
       if (!user || user.role !== 'student') {
-        throw new HttpError(401, 'Email Google cần thuộc tài khoản sinh viên đã đăng ký.');
+        throw new HttpError(401, 'Email Google cáº§n thuá»™c tÃ i khoáº£n sinh viÃªn Ä‘Ã£ Ä‘Äƒng kÃ½.');
       }
-      if (user.disabled) throw new HttpError(403, 'Tài khoản này đã bị khóa. Vui lòng liên hệ quản trị viên.');
+      if (user.disabled) throw new HttpError(403, 'TÃ i khoáº£n nÃ y Ä‘Ã£ bá»‹ khÃ³a. Vui lÃ²ng liÃªn há»‡ quáº£n trá»‹ viÃªn.');
 
       const token = crypto.randomBytes(32).toString('hex');
       const remember = req.body?.remember === true;
@@ -606,7 +623,7 @@ function createApp(options = {}) {
       res.json({ user: safeUser(user) });
     } catch (error) {
       if (error instanceof HttpError) return next(error);
-      next(new HttpError(401, 'Không thể xác minh tài khoản Google. Hãy thử lại.'));
+      next(new HttpError(401, 'KhÃ´ng thá»ƒ xÃ¡c minh tÃ i khoáº£n Google. HÃ£y thá»­ láº¡i.'));
     }
   });
 
@@ -620,7 +637,7 @@ function createApp(options = {}) {
 
   app.get('/api/admin/users', auth, requireRole('admin'), (req, res) => {
     const role = String(req.query.role || '');
-    if (!['student', 'employer', 'lecturer'].includes(role)) throw new HttpError(400, 'Vai trò lọc không hợp lệ.');
+    if (!['student', 'employer', 'lecturer'].includes(role)) throw new HttpError(400, 'Vai trÃ² lá»c khÃ´ng há»£p lá»‡.');
     const users = db.prepare(`
       SELECT id, email, name, role, student_number FROM users WHERE role = ? AND disabled = 0 ORDER BY name
     `).all(role);
@@ -631,7 +648,7 @@ function createApp(options = {}) {
     const body = req.body || {};
     try {
       const { email, name, role, password, studentNumber } = body;
-      if (!['student', 'employer', 'lecturer'].includes(role)) throw new HttpError(400, 'Vai trò không hợp lệ.');
+      if (!['student', 'employer', 'lecturer'].includes(role)) throw new HttpError(400, 'Vai trÃ² khÃ´ng há»£p lá»‡.');
       const user = createUser(db, { email, name, role, password, studentNumber });
       audit(req.user.id, 'USER_CREATED', 'user', user.id, { email: user.email, role: user.role });
       res.status(201).json({ user: safeUser(user) });
@@ -653,19 +670,19 @@ function createApp(options = {}) {
       const employerId = Number(body.employerId);
       const lecturerId = Number(body.lecturerId);
       const companyName = String(body.companyName || '').trim();
-      const startsOn = validateDate(body.startsOn, 'Ngày bắt đầu');
-      const endsOn = validateDate(body.endsOn, 'Ngày kết thúc');
+      const startsOn = validateDate(body.startsOn, 'NgÃ y báº¯t Ä‘áº§u');
+      const endsOn = validateDate(body.endsOn, 'NgÃ y káº¿t thÃºc');
       const status = body.status;
       if (!Number.isSafeInteger(studentId) || !Number.isSafeInteger(employerId) || !Number.isSafeInteger(lecturerId)) {
-        throw new HttpError(400, 'Cần chọn sinh viên, doanh nghiệp và giảng viên hợp lệ.');
+        throw new HttpError(400, 'Cáº§n chá»n sinh viÃªn, doanh nghiá»‡p vÃ  giáº£ng viÃªn há»£p lá»‡.');
       }
-      if (!companyName || companyName.length > 160) throw new HttpError(400, 'Tên doanh nghiệp không hợp lệ.');
-      if (endsOn < startsOn) throw new HttpError(400, 'Ngày kết thúc phải sau ngày bắt đầu.');
-      if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Trạng thái thực tập không hợp lệ.');
+      if (!companyName || companyName.length > 160) throw new HttpError(400, 'TÃªn doanh nghiá»‡p khÃ´ng há»£p lá»‡.');
+      if (endsOn < startsOn) throw new HttpError(400, 'NgÃ y káº¿t thÃºc pháº£i sau ngÃ y báº¯t Ä‘áº§u.');
+      if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Tráº¡ng thÃ¡i thá»±c táº­p khÃ´ng há»£p lá»‡.');
       const student = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(studentId, 'student');
       const employer = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(employerId, 'employer');
       const lecturer = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(lecturerId, 'lecturer');
-      if (!student || !employer || !lecturer) throw new HttpError(400, 'Tài khoản được chọn không tồn tại hoặc không đúng vai trò.');
+      if (!student || !employer || !lecturer) throw new HttpError(400, 'TÃ i khoáº£n Ä‘Æ°á»£c chá»n khÃ´ng tá»“n táº¡i hoáº·c khÃ´ng Ä‘Ãºng vai trÃ².');
       const result = db.prepare(`
         INSERT INTO internships (student_id, employer_id, lecturer_id, company_name, starts_on, ends_on, status, created_by, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -682,13 +699,13 @@ function createApp(options = {}) {
     try {
       const id = Number(req.params.id);
       const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(id);
-      if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+      if (!internship) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y ká»³ thá»±c táº­p.');
       const assignedUserId = req.user.role === 'employer' ? internship.employer_id : internship.lecturer_id;
-      if (assignedUserId !== req.user.id) throw new HttpError(403, 'Bạn không được phân công đánh giá kỳ thực tập này.');
+      if (assignedUserId !== req.user.id) throw new HttpError(403, 'Báº¡n khÃ´ng Ä‘Æ°á»£c phÃ¢n cÃ´ng Ä‘Ã¡nh giÃ¡ ká»³ thá»±c táº­p nÃ y.');
       const score = Number(req.body?.score);
       const comments = String(req.body?.comments || '').trim();
-      if (!Number.isFinite(score) || score < 0 || score > 10) throw new HttpError(400, 'Điểm phải nằm trong khoảng 0 đến 10.');
-      if (comments.length > 1500) throw new HttpError(400, 'Nhận xét không được vượt quá 1500 ký tự.');
+      if (!Number.isFinite(score) || score < 0 || score > 10) throw new HttpError(400, 'Äiá»ƒm pháº£i náº±m trong khoáº£ng 0 Ä‘áº¿n 10.');
+      if (comments.length > 1500) throw new HttpError(400, 'Nháº­n xÃ©t khÃ´ng Ä‘Æ°á»£c vÆ°á»£t quÃ¡ 1500 kÃ½ tá»±.');
       const previous = db.prepare(`
         SELECT score FROM internship_evaluations WHERE internship_id = ? AND evaluator_role = ?
       `).get(id, req.user.role);
@@ -710,7 +727,7 @@ function createApp(options = {}) {
             UPDATE internship_certificates
             SET status = 'DA_THU_HOI', revoked_at = ?, revoke_reason = ?
             WHERE id = ?
-          `).run(submittedAt, 'Điểm đánh giá được thay đổi sau khi cấp giấy.', active.id);
+          `).run(submittedAt, 'Äiá»ƒm Ä‘Ã¡nh giÃ¡ Ä‘Æ°á»£c thay Ä‘á»•i sau khi cáº¥p giáº¥y.', active.id);
           audit(req.user.id, 'CERTIFICATE_REVOKED_SCORE_CHANGED', 'certificate', active.id, { internshipId: id });
         }
       }
@@ -734,7 +751,7 @@ function createApp(options = {}) {
   app.post('/api/admin/internships/:id/issue', auth, requireRole('admin'), async (req, res) => {
     const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1')
       .get(Number(req.params.id));
-    if (latest) throw new HttpError(409, 'Hãy dùng thao tác cấp lại để liên kết với giấy trước đó.');
+    if (latest) throw new HttpError(409, 'HÃ£y dÃ¹ng thao tÃ¡c cáº¥p láº¡i Ä‘á»ƒ liÃªn káº¿t vá»›i giáº¥y trÆ°á»›c Ä‘Ã³.');
     const result = await issueCertificate(Number(req.params.id), req.user, null, null, `${req.protocol}://${req.get('host')}`);
     res.status(201).json({ certificate: result });
   });
@@ -742,9 +759,9 @@ function createApp(options = {}) {
   app.patch('/api/admin/internships/:id', auth, requireRole('admin'), (req, res) => {
     const id = Number(req.params.id);
     const internship = db.prepare('SELECT id, status FROM internships WHERE id = ?').get(id);
-    if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+    if (!internship) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y ká»³ thá»±c táº­p.');
     const status = req.body?.status;
-    if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Trạng thái thực tập không hợp lệ.');
+    if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Tráº¡ng thÃ¡i thá»±c táº­p khÃ´ng há»£p lá»‡.');
     db.exec('BEGIN IMMEDIATE');
     db.prepare('UPDATE internships SET status = ? WHERE id = ?').run(status, id);
     if (status !== 'HOAN_THANH' && internship.status === 'HOAN_THANH') {
@@ -753,7 +770,7 @@ function createApp(options = {}) {
       `).get(id);
       if (active) {
         const now = new Date().toISOString();
-        const reason = 'Trạng thái thực tập đã thay đổi sau khi cấp giấy.';
+        const reason = 'Tráº¡ng thÃ¡i thá»±c táº­p Ä‘Ã£ thay Ä‘á»•i sau khi cáº¥p giáº¥y.';
         db.prepare(`
           UPDATE internship_certificates SET status = 'DA_THU_HOI', revoked_at = ?, revoke_reason = ? WHERE id = ?
         `).run(now, reason, active.id);
@@ -768,10 +785,10 @@ function createApp(options = {}) {
   app.post('/api/admin/certificates/:id/revoke', auth, requireRole('admin'), (req, res) => {
     const certificateId = Number(req.params.id);
     const reason = String(req.body?.reason || '').trim();
-    if (!reason || reason.length > 500) throw new HttpError(400, 'Lý do thu hồi là bắt buộc (tối đa 500 ký tự).');
+    if (!reason || reason.length > 500) throw new HttpError(400, 'LÃ½ do thu há»“i lÃ  báº¯t buá»™c (tá»‘i Ä‘a 500 kÃ½ tá»±).');
     const certificate = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(certificateId);
-    if (!certificate) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
-    if (certificate.status !== 'HIEU_LUC') throw new HttpError(409, 'Giấy xác nhận đã được thu hồi.');
+    if (!certificate) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.');
+    if (certificate.status !== 'HIEU_LUC') throw new HttpError(409, 'Giáº¥y xÃ¡c nháº­n Ä‘Ã£ Ä‘Æ°á»£c thu há»“i.');
     const revokedAt = new Date().toISOString();
     db.prepare(`
       UPDATE internship_certificates SET status = 'DA_THU_HOI', revoked_at = ?, revoke_reason = ? WHERE id = ?
@@ -783,12 +800,12 @@ function createApp(options = {}) {
   app.post('/api/admin/certificates/:id/reissue', auth, requireRole('admin'), async (req, res) => {
     const certificateId = Number(req.params.id);
     const previous = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(certificateId);
-    if (!previous) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+    if (!previous) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.');
     const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1')
       .get(previous.internship_id);
-    if (latest?.id !== previous.id) throw new HttpError(409, 'Chỉ có thể cấp lại giấy mới nhất.');
+    if (latest?.id !== previous.id) throw new HttpError(409, 'Chá»‰ cÃ³ thá»ƒ cáº¥p láº¡i giáº¥y má»›i nháº¥t.');
     const reason = String(req.body?.reason || '').trim();
-    if (!reason || reason.length > 500) throw new HttpError(400, 'Lý do cấp lại là bắt buộc.');
+    if (!reason || reason.length > 500) throw new HttpError(400, 'LÃ½ do cáº¥p láº¡i lÃ  báº¯t buá»™c.');
     const result = await issueCertificate(previous.internship_id, req.user, certificateId, reason, `${req.protocol}://${req.get('host')}`);
     res.status(201).json({ certificate: result });
   });
@@ -856,13 +873,13 @@ function createApp(options = {}) {
       SELECT c.*, i.student_id FROM internship_certificates c
       JOIN internships i ON i.id = c.internship_id WHERE c.id = ?
     `).get(Number(req.params.id));
-    if (!certificate || certificate.student_id !== req.user.id) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+    if (!certificate || certificate.student_id !== req.user.id) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.');
     sendCertificatePdf(certificate, res);
   });
 
   app.get('/api/admin/certificates/:id/pdf', auth, requireRole('admin'), (req, res) => {
     const certificate = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(Number(req.params.id));
-    if (!certificate) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+    if (!certificate) throw new HttpError(404, 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.');
     sendCertificatePdf(certificate, res);
   });
 
@@ -870,13 +887,13 @@ function createApp(options = {}) {
   const publicRateLimit = rateLimit('public-verify', req => req.ip, 60, 30);
   app.get('/api/public/verify/:token', publicRateLimit, (req, res) => {
     const token = String(req.params.token || '');
-    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(404).json({ status: 'NOT_FOUND', message: 'Không tìm thấy giấy xác nhận.' });
+    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(404).json({ status: 'NOT_FOUND', message: 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.' });
     const certificate = db.prepare('SELECT * FROM internship_certificates WHERE verification_hash = ?').get(hash(token));
-    if (!certificate) return res.status(404).json({ status: 'NOT_FOUND', message: 'Không tìm thấy giấy xác nhận.' });
+    if (!certificate) return res.status(404).json({ status: 'NOT_FOUND', message: 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.' });
     if (certificate.status === 'HIEU_LUC') {
       const filePath = path.join(storageDir, certificate.pdf_filename);
       if (!fs.existsSync(filePath) || hash(fs.readFileSync(filePath)) !== certificate.content_hash) {
-        return res.status(409).json({ status: 'INTEGRITY_ERROR', message: 'Không xác minh được tính toàn vẹn của giấy.' });
+        return res.status(409).json({ status: 'INTEGRITY_ERROR', message: 'KhÃ´ng xÃ¡c minh Ä‘Æ°á»£c tÃ­nh toÃ n váº¹n cá»§a giáº¥y.' });
       }
     }
     const snapshot = JSON.parse(certificate.snapshot_json);
@@ -897,21 +914,21 @@ function createApp(options = {}) {
 
   app.post('/api/public/verify/:token/check-file', publicRateLimit, (req, res) => {
     const token = String(req.params.token || '');
-    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(404).json({ valid: false, message: 'Không tìm thấy giấy xác nhận.' });
+    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(404).json({ valid: false, message: 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.' });
     const certificate = db.prepare('SELECT content_hash, status FROM internship_certificates WHERE verification_hash = ?').get(hash(token));
-    if (!certificate) return res.status(404).json({ valid: false, message: 'Không tìm thấy giấy xác nhận.' });
-    if (certificate.status !== 'HIEU_LUC') return res.status(409).json({ valid: false, message: 'Giấy xác nhận đã bị thu hồi.' });
+    if (!certificate) return res.status(404).json({ valid: false, message: 'KhÃ´ng tÃ¬m tháº¥y giáº¥y xÃ¡c nháº­n.' });
+    if (certificate.status !== 'HIEU_LUC') return res.status(409).json({ valid: false, message: 'Giáº¥y xÃ¡c nháº­n Ä‘Ã£ bá»‹ thu há»“i.' });
     if (!Buffer.isBuffer(req.body) || req.body.length < 5 || req.body.subarray(0, 5).toString() !== '%PDF-') {
-      throw new HttpError(400, 'Tệp gửi lên không phải PDF hợp lệ.');
+      throw new HttpError(400, 'Tá»‡p gá»­i lÃªn khÃ´ng pháº£i PDF há»£p lá»‡.');
     }
     const valid = hash(req.body) === certificate.content_hash;
     res.json({
       valid,
-      message: valid ? 'Tệp PDF khớp với giấy xác nhận đã cấp.' : 'Tệp PDF đã bị thay đổi hoặc không phải bản gốc.'
+      message: valid ? 'Tá»‡p PDF khá»›p vá»›i giáº¥y xÃ¡c nháº­n Ä‘Ã£ cáº¥p.' : 'Tá»‡p PDF Ä‘Ã£ bá»‹ thay Ä‘á»•i hoáº·c khÃ´ng pháº£i báº£n gá»‘c.'
     });
   });
 
-  app.use('/api', (req, res) => res.status(404).json({ error: 'Không tìm thấy API.' }));
+  app.use('/api', (req, res) => res.status(404).json({ error: 'KhÃ´ng tÃ¬m tháº¥y API.' }));
   app.use((req, res, next) => {
     if (['/server', '/node_modules', '/.git', '/.github'].some(prefix =>
       req.path === prefix || req.path.startsWith(`${prefix}/`)
@@ -919,12 +936,12 @@ function createApp(options = {}) {
     next();
   });
   app.use(express.static(ROOT, { dotfiles: 'deny', maxAge: 0, index: 'index.html' }));
-  app.use((req, res) => res.status(404).send('Không tìm thấy trang.'));
+  app.use((req, res) => res.status(404).send('KhÃ´ng tÃ¬m tháº¥y trang.'));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     const status = Number(error.status) || 500;
     if (status >= 500) console.error(error);
-    res.status(status).json({ error: status >= 500 ? 'Máy chủ không thể xử lý yêu cầu.' : error.message });
+    res.status(status).json({ error: status >= 500 ? 'MÃ¡y chá»§ khÃ´ng thá»ƒ xá»­ lÃ½ yÃªu cáº§u.' : error.message });
   });
 
   return { app, db, storageDir, close: () => db.close() };
@@ -932,14 +949,14 @@ function createApp(options = {}) {
 
 if (require.main === module) {
   if (process.env.NODE_ENV === 'production' && !process.env.PUBLIC_BASE_URL) {
-    throw new Error('PUBLIC_BASE_URL phải được cấu hình khi chạy production.');
+    throw new Error('PUBLIC_BASE_URL pháº£i Ä‘Æ°á»£c cáº¥u hÃ¬nh khi cháº¡y production.');
   }
   const { app, db } = createApp();
   const host = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
   const server = app.listen(PORT, host, () => {
-    console.log(`ANDIEM Intern đang chạy tại http://localhost:${PORT}`);
+    console.log(`ANDIEM Intern Ä‘ang cháº¡y táº¡i http://localhost:${PORT}`);
     if (process.env.NODE_ENV !== 'production') {
-      console.log('Tài khoản demo cục bộ: admin@gmail.com / 123, giangvien@gmail.com / 123, nhatuyendung@gmail.com / 123');
+      console.log('TÃ i khoáº£n demo cá»¥c bá»™: admin@gmail.com / 123, giangvien@gmail.com / 123, nhatuyendung@gmail.com / 123');
     }
   });
   const shutdown = () => server.close(() => {
@@ -951,3 +968,4 @@ if (require.main === module) {
 }
 
 module.exports = { createApp, createUser, createDatabase, hashPassword, verifyPassword };
+
