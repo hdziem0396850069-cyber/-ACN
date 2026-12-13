@@ -248,16 +248,16 @@ function initBackButton() {
   const headerInner = document.querySelector('.header-inner');
   const logo = headerInner?.querySelector('.logo, .brand-wrap');
   const pageName = location.pathname.split('/').pop().toLowerCase();
-  const homePage = !pageName || pageName === 'index.html';
-  if (!headerInner || !logo || headerInner.querySelector('.page-back-button')) return;
+  const isHomePage = !location.pathname.includes('/pages/') || !pageName || pageName === 'index' || pageName === 'index.html';
+  if (!headerInner || !logo || isHomePage || document.querySelector('.page-back-button')) return;
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = `page-back-button${homePage ? ' page-back-button--home' : ''}`;
+  button.className = 'page-back-button';
   button.setAttribute('aria-label', 'Quay lại trang trước');
   button.title = 'Quay lại trang trước';
   button.innerHTML = '<i class="fas fa-arrow-left" aria-hidden="true"></i>';
-  if (!homePage) document.body.classList.add('has-page-back-button');
+  document.body.classList.add('has-page-back-button');
   button.addEventListener('click', () => {
     let sameOriginReferrer = false;
     try { sameOriginReferrer = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin; } catch { sameOriginReferrer = false; }
@@ -265,11 +265,6 @@ function initBackButton() {
       history.back();
       return;
     }
-    if (homePage) {
-      location.href = 'pages/viec-lam.html';
-      return;
-    }
-
     let role = 'guest';
     try { role = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null')?.role || role; } catch { role = 'guest'; }
     const destinations = {
@@ -282,8 +277,7 @@ function initBackButton() {
     const dashboardPage = destination.split('#')[0];
     location.href = pageName === dashboardPage ? '../index.html' : destination;
   });
-  if (homePage) headerInner.insertBefore(button, headerInner.firstChild);
-  else logo.insertAdjacentElement('afterend', button);
+  logo.insertAdjacentElement('afterend', button);
 }
 
 function initRoleMenu() {
@@ -331,9 +325,7 @@ function initRoleMenu() {
   });
 
   container.append(button, nav);
-  const homeBackButton = headerInner.querySelector('.page-back-button--home');
-  if (homeBackButton) homeBackButton.insertAdjacentElement('afterend', container);
-  else headerInner.prepend(container);
+  headerInner.prepend(container);
   updateRoleMenuActive();
 }
 
