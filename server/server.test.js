@@ -374,3 +374,66 @@ test('student CV submission is visible and downloadable by employer', async () =
     fs.rmSync(appDir, { recursive: true, force: true });
   }
 });
+
+test('student forgot password sends OTP and resets password', async () => {
+  const otpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hutech-otp-test-'));
+  const svc = createApp({ dataDir: otpDir, seedDemo: false, env: { NODE_ENV: 'test', PORT: '3000' } });
+  const srv = svc.app.listen(0, '127.0.0.1');
+  try {
+    await new Promise(resolve => srv.once('listening', resolve));
+    const url = `http://127.0.0.1:${srv.address().port}`;
+    const call = async (route, body) => {
+      const res = await fetch(`${url}${route}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return { res, body: await res.json() };
+    };
+
+    const reg = await call('/api/auth/register', {
+      name: 'Nguyen Forgot',
+      email: 'forgot@example.test',
+      password: 'OldPassword123',
+      studentNumber: '2011068888'
+    });
+    assert.equal(reg.res.status, 201);
+
+    const forgot = await call('/api/auth/forgot-password', { email: 'forgot@example.test' });
+    assert.equal(forgot.res.status, 200);
+    assert.equal(forgot.body.ok, true);
+    assert.match(forgot.body.demoOtp, /^\d{6}$/);
+
+    const wrongOtp = await call('/api/auth/reset-password', {
+      email: 'forgot@example.test',
+      otp: '000000',
+      newPassword: 'NewPassword123'
+    });
+    assert.equal(wrongOtp.res.status, 400);
+
+    const reset = await call('/api/auth/reset-password', {
+      email: 'forgot@example.test',
+      otp: forgot.body.demoOtp,
+      newPassword: 'NewPassword123'
+    });
+    assert.equal(reset.res.status, 200);
+
+    const oldLogin = await call('/api/auth/login', {
+      email: 'forgot@example.test',
+      password: 'OldPassword123',
+      role: 'student'
+    });
+    assert.equal(oldLogin.res.status, 401);
+
+    const newLogin = await call('/api/auth/login', {
+      email: 'forgot@example.test',
+      password: 'NewPassword123',
+      role: 'student'
+    });
+    assert.equal(newLogin.res.status, 200);
+  } finally {
+    await new Promise(resolve => srv.close(resolve));
+    svc.close();
+    fs.rmSync(otpDir, { recursive: true, force: true });
+  }
+});

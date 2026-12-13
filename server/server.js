@@ -172,6 +172,17 @@ function createDatabase(dbPath) {
     );
     CREATE INDEX IF NOT EXISTS idx_applications_student_id ON applications(student_id);
     CREATE INDEX IF NOT EXISTS idx_applications_job_id ON applications(job_id);
+    CREATE TABLE IF NOT EXISTS password_reset_otps (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      used_at TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_password_reset_otps_email ON password_reset_otps(email);
   `);
   return db;
 }
@@ -623,6 +634,121 @@ function createApp(options = {}) {
       .run(hash(token), user.id, expiresAt, new Date().toISOString());
     setSessionCookie(res, token, remember);
     res.json({ user: safeUser(user) });
+  });
+
+  async function sendResetOtpEmail({ email, name, otp }) {
+    const resendKey = String(env.RESEND_API_KEY || '').trim();
+    if (resendKey) {
+      const from = String(env.RESEND_FROM_EMAIL || 'ANDIEM Intern <onboarding@resend.dev>').trim();
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from,
+          to: [email],
+          subject: 'Mã OTP đặt lại mật khẩu - ANDIEM Intern',
+          html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
+            <h2 style="color:#047857;margin:0 0 12px;">Đặt lại mật khẩu ANDIEM Intern</h2>
+            <p>Xin chào <strong>${name}</strong>,</p>
+            <p>Mã OTP xác nhận đặt lại mật khẩu của bạn là:</p>
+            <div style="font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;background:#f0fdf4;padding:14px 20px;border-radius:10px;text-align:center;margin:16px 0;">${otp}</div>
+            <p style="color:#64748b;font-size:13px;">Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>
+          </div>`
+        })
+      });
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => '');
+        throw new HttpError(502, `Không thể gửi email OTP qua dịch vụ thư (${response.status}). ${errBody}`.trim());
+      }
+      return { delivery: 'email' };
+    }
+    console.info(`[OTP] Password reset code for ${email}: ${otp}`);
+    return { delivery: 'demo', demoOtp: otp };
+  }
+
+  app.post('/api/auth/forgot-password', rateLimit('forgot-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 6), async (req, res, next) => {
+    try {
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new HttpError(400, 'Vui lòng nhập email sinh viên hợp lệ.');
+      }
+      const user = db.prepare('SELECT id, email, name, role, disabled FROM users WHERE email = ? AND role = ?').get(email, 'student');
+      if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản sinh viên với email này.');
+      if (user.disabled) throw new HttpError(403, 'Tài khoản này đã bị khóa. Vui lòng liên hệ quản trị viên.');
+
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const expiresAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
+      const otp = String(crypto.randomInt(100000, 1000000));
+      const otpHash = hash(`${email}:${otp}`);
+
+      db.prepare('UPDATE password_reset_otps SET used_at = ? WHERE user_id = ? AND used_at IS NULL').run(nowIso, user.id);
+      const inserted = db.prepare(`
+        INSERT INTO password_reset_otps (user_id, email, otp_hash, expires_at, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(user.id, email, otpHash, expiresAt, nowIso);
+
+      const deliveryInfo = await sendResetOtpEmail({ email, name: user.name, otp });
+      audit(user.id, 'PASSWORD_RESET_OTP_REQUESTED', 'user', user.id, { otpId: Number(inserted.lastInsertRowid), delivery: deliveryInfo.delivery });
+      res.json({
+        ok: true,
+        delivery: deliveryInfo.delivery,
+        expiresInMinutes: 10,
+        ...(deliveryInfo.demoOtp ? { demoOtp: deliveryInfo.demoOtp } : {})
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post('/api/auth/reset-password', rateLimit('reset-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 10), (req, res, next) => {
+    try {
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      const otp = String(req.body?.otp || '').trim();
+      const newPassword = req.body?.newPassword;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Email không hợp lệ.');
+      if (!/^\d{6}$/.test(otp)) throw new HttpError(400, 'Mã OTP phải gồm đúng 6 chữ số.');
+      const minimumPasswordLength = weakPasswordsAllowed ? 3 : 8;
+      if (typeof newPassword !== 'string' || newPassword.length < minimumPasswordLength || newPassword.length > 200) {
+        throw new HttpError(400, `Mật khẩu mới phải có từ ${minimumPasswordLength} đến 200 ký tự.`);
+      }
+
+      const user = db.prepare('SELECT id, email, disabled FROM users WHERE email = ? AND role = ?').get(email, 'student');
+      if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản sinh viên với email này.');
+      if (user.disabled) throw new HttpError(403, 'Tài khoản này đã bị khóa.');
+
+      const record = db.prepare(`
+        SELECT id, otp_hash, expires_at, attempts
+        FROM password_reset_otps
+        WHERE user_id = ? AND used_at IS NULL
+        ORDER BY id DESC
+        LIMIT 1
+      `).get(user.id);
+
+      const nowIso = new Date().toISOString();
+      if (!record) throw new HttpError(400, 'Chưa có mã OTP hợp lệ. Vui lòng yêu cầu gửi lại mã OTP.');
+      if (record.expires_at <= nowIso) throw new HttpError(400, 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.');
+      if (record.attempts >= 5) throw new HttpError(429, 'Bạn đã nhập sai OTP quá 5 lần. Vui lòng yêu cầu mã mới.');
+
+      if (hash(`${email}:${otp}`) !== record.otp_hash) {
+        db.prepare('UPDATE password_reset_otps SET attempts = attempts + 1 WHERE id = ?').run(record.id);
+        throw new HttpError(400, 'Mã OTP không chính xác.');
+      }
+
+      const credential = hashPassword(newPassword);
+      db.prepare('UPDATE users SET password_salt = ?, password_hash = ? WHERE id = ?')
+        .run(credential.salt, credential.digest, user.id);
+      db.prepare('UPDATE password_reset_otps SET used_at = ? WHERE id = ?').run(nowIso, record.id);
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+      audit(user.id, 'PASSWORD_RESET_COMPLETED', 'user', user.id, { otpId: record.id });
+      res.json({ ok: true, message: 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.' });
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.post('/api/auth/google', rateLimit('google-login', req => req.ip, 900, 20), async (req, res, next) => {

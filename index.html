@@ -6,7 +6,7 @@
   <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=7">
+  <link rel="stylesheet" href="css/home.css?v=8">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -364,15 +364,31 @@
           <input id="userEmail" name="email" type="email" class="form-control" placeholder="example@email.com" required />
         </div>
 
-        <div class="form-group">
+        <div class="form-group" id="passwordGroup">
           <label for="userPassword">Mật khẩu</label>
           <input id="userPassword" name="password" type="password" class="form-control" placeholder="••••••••" required />
         </div>
 
-        <label class="remember-login" id="rememberLoginGroup">
-          <input id="rememberLogin" name="remember" type="checkbox" />
-          <span>Duy trì đăng nhập</span>
-        </label>
+        <div class="form-group hidden" id="otpGroup">
+          <div class="auth-otp-header">
+            <label for="resetOtp">Mã xác nhận OTP (6 chữ số)</label>
+            <button type="button" class="auth-forgot-link" id="resendOtpBtn">Gửi lại mã</button>
+          </div>
+          <input id="resetOtp" name="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" class="form-control" placeholder="Nhập mã OTP gồm 6 chữ số" />
+        </div>
+
+        <div class="form-group hidden" id="newPasswordGroup">
+          <label for="newPassword">Mật khẩu mới</label>
+          <input id="newPassword" name="newPassword" type="password" class="form-control" placeholder="Nhập mật khẩu mới" />
+        </div>
+
+        <div class="auth-options-row" id="authOptionsRow">
+          <label class="remember-login" id="rememberLoginGroup">
+            <input id="rememberLogin" name="remember" type="checkbox" />
+            <span>Duy trì đăng nhập</span>
+          </label>
+          <button type="button" class="auth-forgot-link" id="forgotPasswordBtn">Quên mật khẩu?</button>
+        </div>
 
         <div class="auth-message hidden" id="authMessage" role="status" aria-live="polite">
           <i class="fas fa-circle-info" aria-hidden="true"></i>
@@ -415,6 +431,13 @@
     const nameGroup = document.getElementById('nameGroup');
     const nameLabel = document.getElementById('nameLabel');
     const studentNumberGroup = document.getElementById('studentNumberGroup');
+    const passwordGroup = document.getElementById('passwordGroup');
+    const otpGroup = document.getElementById('otpGroup');
+    const newPasswordGroup = document.getElementById('newPasswordGroup');
+    const authOptionsRow = document.getElementById('authOptionsRow');
+    const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+    const resendOtpBtn = document.getElementById('resendOtpBtn');
+    const authSubtitle = document.querySelector('#authModal .auth-header p');
     const authModeSwitch = document.getElementById('authModeSwitch');
     const roleSwitch = document.querySelector('.role-switch');
     const roleButtons = document.querySelectorAll('.role-option');
@@ -528,39 +551,81 @@
     function openAuthModal(mode = 'login', role = 'student', options = {}) {
       authModal.classList.remove('hidden');
       const isRegister = mode === 'register';
-      authTitle.textContent = isRegister ? 'Đăng ký tài khoản' : 'Đăng nhập';
-      authSubmitBtn.textContent = isRegister ? 'Đăng ký' : 'Đăng nhập';
+      const isForgot = mode === 'forgot';
+      const forgotStep = options.forgotStep || 'request';
+      const isForgotVerify = isForgot && forgotStep === 'verify';
+
+      authTitle.textContent = isForgot
+        ? 'Quên mật khẩu'
+        : isRegister ? 'Đăng ký tài khoản' : 'Đăng nhập';
+      if (authSubtitle) {
+        authSubtitle.textContent = isForgot
+          ? (isForgotVerify ? 'Nhập mã OTP đã gửi về email và mật khẩu mới' : 'Nhập email sinh viên để nhận mã OTP xác nhận')
+          : isRegister ? 'Tạo tài khoản sinh viên mới' : 'Chào mừng bạn quay lại';
+      }
+      authSubmitBtn.textContent = isForgot
+        ? (isForgotVerify ? 'Xác nhận & Đặt lại mật khẩu' : 'Gửi mã OTP')
+        : isRegister ? 'Đăng ký' : 'Đăng nhập';
+
       nameGroup.classList.toggle('hidden', !isRegister);
-      document.getElementById('rememberLoginGroup').classList.toggle('hidden', isRegister);
+      passwordGroup.classList.toggle('hidden', isForgot);
+      otpGroup.classList.toggle('hidden', !isForgotVerify);
+      newPasswordGroup.classList.toggle('hidden', !isForgotVerify);
+      authOptionsRow.classList.toggle('hidden', isRegister || isForgot);
+      document.getElementById('rememberLoginGroup').classList.toggle('hidden', isRegister || isForgot);
+      forgotPasswordBtn.classList.toggle('hidden', isRegister || isForgot || role !== 'student');
       studentNumberGroup.classList.toggle('hidden', !isRegister || role !== 'student');
-      roleSwitch.classList.toggle('hidden', Boolean(options.portalRole));
-      quickLoginPanel.classList.toggle('hidden', isRegister || Boolean(options.portalRole) || !demoAccountsAvailable);
-      googleLoginGroup.classList.toggle('hidden', isRegister || role !== 'student' || Boolean(options.portalRole) || !googleClientId);
+      roleSwitch.classList.toggle('hidden', Boolean(options.portalRole) || isForgot);
+      quickLoginPanel.classList.toggle('hidden', isRegister || isForgot || Boolean(options.portalRole) || !demoAccountsAvailable);
+      googleLoginGroup.classList.toggle('hidden', isRegister || isForgot || role !== 'student' || Boolean(options.portalRole) || !googleClientId);
       roleButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.role === role));
+
       authForm.dataset.mode = mode;
+      authForm.dataset.forgotStep = forgotStep;
       authForm.dataset.role = role;
       authForm.dataset.accountPortal = options.portalRole || '';
       accountPortalRedirect = options.redirectTo || null;
+
       const nameInput = document.getElementById('fullName');
       const studentNumberInput = document.getElementById('studentNumber');
+      const emailInput = document.getElementById('userEmail');
       const passwordInput = document.getElementById('userPassword');
+      const otpInput = document.getElementById('resetOtp');
+      const newPasswordInput = document.getElementById('newPassword');
+
+      if (emailInput) emailInput.readOnly = isForgotVerify;
       if (nameInput) nameInput.required = isRegister && role === 'student';
       if (studentNumberInput) {
         studentNumberInput.required = isRegister && role === 'student';
         if (!isRegister) studentNumberInput.value = '';
       }
-      if (passwordInput) passwordInput.minLength = isRegister ? (weakPasswordsAllowed ? 3 : 8) : 0;
+      if (passwordInput) {
+        passwordInput.required = !isForgot;
+        passwordInput.minLength = isRegister ? (weakPasswordsAllowed ? 3 : 8) : 0;
+        if (isForgot) passwordInput.value = '';
+      }
+      if (otpInput) {
+        otpInput.required = isForgotVerify;
+        if (!isForgotVerify) otpInput.value = '';
+      }
+      if (newPasswordInput) {
+        newPasswordInput.required = isForgotVerify;
+        newPasswordInput.minLength = weakPasswordsAllowed ? 3 : 8;
+        if (!isForgotVerify) newPasswordInput.value = '';
+      }
       nameLabel.textContent = role === 'employer' ? 'Tên công ty' : 'Họ và tên';
       if (nameInput) nameInput.placeholder = role === 'employer' ? 'Nhập tên công ty' : 'Nhập tên của bạn';
       if (nameInput && !isRegister) nameInput.value = '';
-      authModeSwitch.classList.toggle('hidden', role === 'employer' || role === 'admin' || role === 'lecturer');
-      authModeSwitch.textContent = isRegister
-        ? 'Đã có tài khoản? Đăng nhập'
-        : role === 'lecturer' ? 'Tài khoản giảng viên do quản trị viên cấp'
-          : role === 'employer' ? 'Chưa có tài khoản công ty? Đăng ký' : 'Chưa có tài khoản? Đăng ký';
+      authModeSwitch.classList.toggle('hidden', !isForgot && (role === 'employer' || role === 'admin' || role === 'lecturer'));
+      authModeSwitch.textContent = isForgot
+        ? 'Quay lại đăng nhập'
+        : isRegister
+          ? 'Đã có tài khoản? Đăng nhập'
+          : role === 'lecturer' ? 'Tài khoản giảng viên do quản trị viên cấp'
+            : role === 'employer' ? 'Chưa có tài khoản công ty? Đăng ký' : 'Chưa có tài khoản? Đăng ký';
       if (role === 'employer' || role === 'admin' || role === 'lecturer') {
         showAuthMessage(`Tài khoản ${ROLE_TEXT[role].toLowerCase()} được cấp riêng. Vui lòng đăng nhập bằng email và mật khẩu đã được cấp.`, 'info');
-      } else {
+      } else if (!options.preserveMessage) {
         authMessage.classList.add('hidden');
       }
     }
@@ -620,10 +685,55 @@
       });
     });
 
+    async function requestPasswordResetOtp(email) {
+      const response = await apiFetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        throw new Error('Không tìm thấy API backend tại địa chỉ hiện tại. Chạy `npm run dev` và mở http://localhost:3000.');
+      }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Không thể gửi mã OTP.');
+      return result;
+    }
+
+    forgotPasswordBtn.addEventListener('click', () => {
+      openAuthModal('forgot', 'student', {
+        portalRole: authForm.dataset.accountPortal || undefined,
+        redirectTo: accountPortalRedirect || undefined,
+        forgotStep: 'request'
+      });
+    });
+
+    resendOtpBtn.addEventListener('click', async () => {
+      const email = String(document.getElementById('userEmail').value || '').trim().toLowerCase();
+      if (!email) return;
+      resendOtpBtn.disabled = true;
+      try {
+        const result = await requestPasswordResetOtp(email);
+        const info = result.demoOtp
+          ? `Mã OTP mới của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 10} phút).`
+          : `Đã gửi lại mã OTP mới tới ${email}. Vui lòng kiểm tra hộp thư.`;
+        showAuthMessage(info, 'info');
+      } catch (error) {
+        showAuthMessage(error instanceof TypeError
+          ? 'Không kết nối được máy chủ. Hãy chạy website qua backend Node.js.'
+          : error.message);
+      } finally {
+        resendOtpBtn.disabled = false;
+      }
+    });
+
     authModeSwitch.addEventListener('click', () => {
       const portalRole = authForm.dataset.accountPortal || '';
       const role = authForm.dataset.role || 'student';
-      openAuthModal(authForm.dataset.mode === 'register' ? 'login' : 'register', role, {
+      const nextMode = authForm.dataset.mode === 'register' || authForm.dataset.mode === 'forgot'
+        ? 'login'
+        : 'register';
+      openAuthModal(nextMode, role, {
         portalRole,
         redirectTo: accountPortalRedirect
       });
@@ -685,6 +795,46 @@
 
       authSubmitBtn.disabled = true;
       try {
+        if (mode === 'forgot') {
+          const forgotStep = authForm.dataset.forgotStep || 'request';
+          if (forgotStep === 'request') {
+            const result = await requestPasswordResetOtp(payload.email);
+            openAuthModal('forgot', 'student', {
+              portalRole: accountPortal || undefined,
+              redirectTo: accountPortalRedirect || undefined,
+              forgotStep: 'verify',
+              preserveMessage: true
+            });
+            const info = result.demoOtp
+              ? `Đã tạo mã OTP xác nhận cho ${payload.email}. Mã OTP của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 10} phút).`
+              : `Mã OTP gồm 6 chữ số đã được gửi tới ${payload.email}. Vui lòng kiểm tra hộp thư để xác nhận.`;
+            showAuthMessage(info, 'info');
+            return;
+          }
+          const response = await apiFetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: payload.email,
+              otp: String(formData.get('otp') || '').trim(),
+              newPassword: String(formData.get('newPassword') || '')
+            })
+          });
+          const contentType = response.headers.get('content-type') || '';
+          if (!contentType.toLowerCase().includes('application/json')) {
+            throw new Error('Không tìm thấy API backend tại địa chỉ hiện tại.');
+          }
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Không thể đặt lại mật khẩu.');
+          openAuthModal('login', 'student', {
+            portalRole: accountPortal || undefined,
+            redirectTo: accountPortalRedirect || undefined,
+            preserveMessage: true
+          });
+          document.getElementById('userEmail').value = payload.email;
+          showAuthMessage(result.message || 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.', 'success');
+          return;
+        }
         const response = await apiFetch(mode === 'register' ? '/api/auth/register' : '/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
