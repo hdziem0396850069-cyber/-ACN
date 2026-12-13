@@ -6,7 +6,7 @@
   <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=9">
+  <link rel="stylesheet" href="css/home.css?v=10">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -384,6 +384,10 @@
             <button type="button" class="auth-resend-pill" id="resendOtpBtn"><i class="fas fa-rotate-right"></i> Gửi lại mã</button>
           </div>
           <input id="resetOtp" name="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" class="form-control auth-otp-input" placeholder="• • • • • •" />
+          <div class="auth-otp-timer" id="otpCountdownBadge" aria-live="polite">
+            <i class="fas fa-clock" aria-hidden="true"></i>
+            <span id="otpCountdownText">Hiệu lực còn: 03:00</span>
+          </div>
         </div>
 
         <div class="form-group hidden" id="newPasswordGroup">
@@ -446,9 +450,40 @@
     const authOptionsRow = document.getElementById('authOptionsRow');
     const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
     const resendOtpBtn = document.getElementById('resendOtpBtn');
+    const otpCountdownBadge = document.getElementById('otpCountdownBadge');
+    const otpCountdownText = document.getElementById('otpCountdownText');
     const authSubtitle = document.querySelector('#authModal .auth-header p');
     const authForgotBadge = document.getElementById('authForgotBadge');
     const authForgotSteps = document.getElementById('authForgotSteps');
+    let otpCountdownInterval = null;
+
+    function stopOtpCountdown() {
+      if (otpCountdownInterval) {
+        clearInterval(otpCountdownInterval);
+        otpCountdownInterval = null;
+      }
+    }
+
+    function startOtpCountdown(totalSeconds = 180) {
+      stopOtpCountdown();
+      let remaining = Math.max(0, Number(totalSeconds) || 180);
+      const renderTick = () => {
+        if (!otpCountdownBadge || !otpCountdownText) return;
+        const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const secs = String(remaining % 60).padStart(2, '0');
+        otpCountdownBadge.classList.toggle('warning', remaining > 0 && remaining <= 30);
+        otpCountdownBadge.classList.toggle('expired', remaining <= 0);
+        otpCountdownText.textContent = remaining > 0
+          ? `Mã có hiệu lực còn: ${mins}:${secs}`
+          : 'Mã OTP đã hết hạn — bấm Gửi lại mã';
+      };
+      renderTick();
+      otpCountdownInterval = setInterval(() => {
+        remaining -= 1;
+        renderTick();
+        if (remaining <= 0) stopOtpCountdown();
+      }, 1000);
+    }
     const authModeSwitch = document.getElementById('authModeSwitch');
     const roleSwitch = document.querySelector('.role-switch');
     const roleButtons = document.querySelectorAll('.role-option');
@@ -588,6 +623,7 @@
       nameGroup.classList.toggle('hidden', !isRegister);
       passwordGroup.classList.toggle('hidden', isForgot);
       otpGroup.classList.toggle('hidden', !isForgotVerify);
+      if (!isForgotVerify) stopOtpCountdown();
       newPasswordGroup.classList.toggle('hidden', !isForgotVerify);
       authOptionsRow.classList.toggle('hidden', isRegister || isForgot);
       document.getElementById('rememberLoginGroup').classList.toggle('hidden', isRegister || isForgot);
@@ -649,6 +685,7 @@
     }
 
     function closeAuthModal() {
+      stopOtpCountdown();
       authModal.classList.add('hidden');
     }
 
@@ -732,8 +769,9 @@
       resendOtpBtn.disabled = true;
       try {
         const result = await requestPasswordResetOtp(email);
+        startOtpCountdown(result.expiresInSeconds || 180);
         const info = result.demoOtp
-          ? `Mã OTP mới của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 10} phút).`
+          ? `Mã OTP mới của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 3} phút).`
           : `Đã gửi lại mã OTP mới tới ${email}. Vui lòng kiểm tra hộp thư.`;
         showAuthMessage(info, 'info');
       } catch (error) {
@@ -823,8 +861,9 @@
               forgotStep: 'verify',
               preserveMessage: true
             });
+            startOtpCountdown(result.expiresInSeconds || 180);
             const info = result.demoOtp
-              ? `Đã tạo mã OTP xác nhận cho ${payload.email}. Mã OTP của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 10} phút).`
+              ? `Đã tạo mã OTP xác nhận cho ${payload.email}. Mã OTP của bạn là: ${result.demoOtp} (hiệu lực ${result.expiresInMinutes || 3} phút).`
               : `Mã OTP gồm 6 chữ số đã được gửi tới ${payload.email}. Vui lòng kiểm tra hộp thư để xác nhận.`;
             showAuthMessage(info, 'info');
             return;

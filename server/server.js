@@ -639,17 +639,17 @@ function createApp(options = {}) {
 
   async function sendResetOtpEmail({ email, name, otp }) {
     const subject = 'Mã OTP đặt lại mật khẩu - ANDIEM Intern';
-    const text = `Xin chào ${name}, mã OTP đặt lại mật khẩu ANDIEM Intern của bạn là: ${otp} (hiệu lực 10 phút).`;
+    const text = `Xin chào ${name}, mã OTP đặt lại mật khẩu ANDIEM Intern của bạn là: ${otp} (hiệu lực 3 phút).`;
     const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
       <h2 style="color:#047857;margin:0 0 12px;">Đặt lại mật khẩu ANDIEM Intern</h2>
       <p>Xin chào <strong>${name}</strong>,</p>
       <p>Mã OTP xác nhận đặt lại mật khẩu của bạn là:</p>
       <div style="font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;background:#f0fdf4;padding:14px 20px;border-radius:10px;text-align:center;margin:16px 0;">${otp}</div>
-      <p style="color:#64748b;font-size:13px;">Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>
+      <p style="color:#64748b;font-size:13px;">Mã có hiệu lực trong 3 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>
     </div>`;
 
     const smtpUser = String(env.SMTP_USER || '').trim();
-    const smtpPass = String(env.SMTP_PASS || '').trim();
+    const smtpPass = String(env.SMTP_PASS || '').replace(/\s+/g, '').trim();
     if (smtpUser && smtpPass) {
       const smtpHost = String(env.SMTP_HOST || 'smtp.gmail.com').trim();
       const smtpPort = Number(env.SMTP_PORT || 465);
@@ -710,7 +710,8 @@ function createApp(options = {}) {
 
       const now = new Date();
       const nowIso = now.toISOString();
-      const expiresAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
+      const otpTtlSeconds = 180;
+      const expiresAt = new Date(now.getTime() + otpTtlSeconds * 1000).toISOString();
       const otp = String(crypto.randomInt(100000, 1000000));
       const otpHash = hash(`${email}:${otp}`);
 
@@ -725,7 +726,8 @@ function createApp(options = {}) {
       res.json({
         ok: true,
         delivery: deliveryInfo.delivery,
-        expiresInMinutes: 10,
+        expiresInMinutes: 3,
+        expiresInSeconds: otpTtlSeconds,
         ...(deliveryInfo.demoOtp ? { demoOtp: deliveryInfo.demoOtp } : {})
       });
     } catch (error) {
