@@ -244,12 +244,21 @@ function closeRoleMenu() {
   button.setAttribute('aria-expanded', 'false');
 }
 
+function isHomeRoute() {
+  const pageName = location.pathname.split('/').pop().toLowerCase();
+  return !location.pathname.includes('/pages/') || !pageName || pageName === 'index' || pageName === 'index.html';
+}
+
 function initBackButton() {
+  if (isHomeRoute()) {
+    document.querySelectorAll('.page-back-button').forEach(el => el.remove());
+    document.body.classList.remove('has-page-back-button');
+    return;
+  }
   const headerInner = document.querySelector('.header-inner');
   const logo = headerInner?.querySelector('.logo, .brand-wrap');
   const pageName = location.pathname.split('/').pop().toLowerCase();
-  const isHomePage = !location.pathname.includes('/pages/') || !pageName || pageName === 'index' || pageName === 'index.html';
-  if (!headerInner || !logo || isHomePage || document.querySelector('.page-back-button')) return;
+  if (!headerInner || !logo || document.querySelector('.page-back-button')) return;
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -344,5 +353,6 @@ window.addEventListener('keydown', event => {
   }
 });
 window.addEventListener('hashchange', updateRoleMenuActive);
+window.addEventListener('pageshow', initBackButton);
 initBackButton();
 initRoleMenu();
