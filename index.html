@@ -41,7 +41,6 @@
             <div class="dropdown">
               <a href="pages/ho-so.html"><i class="fas fa-user"></i> Tài khoản sinh viên</a>
               <a href="pages/doanh-nghiep.html"><i class="fas fa-building"></i> Doanh nghiệp</a>
-              <a href="pages/hutech-it-pro.html"><i class="fas fa-chalkboard-user"></i> Cổng giảng viên</a>
               <a href="pages/admin.html"><i class="fas fa-shield-alt"></i> Admin</a>
               <hr>
               <a href="index.html" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
@@ -49,7 +48,6 @@
           </div>
         </div>
 
-        <a href="pages/hutech-it-pro.html" class="btn-pro" id="lecturerPortalLink">Cổng giảng viên</a>
       </div>
     </div>
   </header>
@@ -609,19 +607,6 @@
         } finally {
           button.disabled = false;
         }
-      });
-    });
-
-    document.getElementById('lecturerPortalLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      const user = getAuthUser();
-      if (user?.role === 'lecturer') {
-        window.location.href = event.currentTarget.href;
-        return;
-      }
-      openAuthModal('login', 'lecturer', {
-        portalRole: 'lecturer',
-        redirectTo: 'pages/hutech-it-pro.html'
       });
     });
 
