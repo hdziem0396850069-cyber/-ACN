@@ -96,6 +96,11 @@ h1, h2, h3, h4, h5, h6 {
   cursor: pointer;
   transition: color .2s, border-color .2s, background .2s;
 }
+.page-back-button--home {
+  position: static;
+  flex: 0 0 40px;
+  margin-right: -14px;
+}
 body.has-page-back-button .header-inner { padding-left: 60px; }
 .page-back-button:hover {
   border-color: #9bdcc0;
@@ -931,6 +936,34 @@ textarea.form-control { min-height: 100px; resize: vertical; }
   cursor: pointer;
   flex-shrink: 0;
 }
+.ai-drawer-form .ai-voice-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid var(--border-strong);
+}
+.ai-drawer-form .ai-voice-btn:hover { background: #e2e8f0; }
+.ai-drawer-form .ai-voice-btn.listening {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.24);
+}
+.ai-icon-btn.muted { opacity: 0.65; }
+.ai-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #d1fae5;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-speak-btn:hover { background: #d1fae5; }
 
 .ai-panel-card {
   border: 1px solid rgba(16, 185, 129, 0.25) !important;

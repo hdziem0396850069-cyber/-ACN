@@ -357,6 +357,7 @@
           </div>
         </div>
         <div class="ai-drawer-actions">
+          <button type="button" class="ai-icon-btn" id="aiVoiceReplyToggle" title="Bật/tắt AI trả lời bằng giọng nói" aria-pressed="true"><i class="fas fa-volume-high"></i></button>
           <button type="button" class="ai-icon-btn" id="aiSettingsBtn" title="Cấu hình Gemini API Key"><i class="fas fa-key"></i></button>
           <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Đóng"><i class="fas fa-times"></i></button>
         </div>
@@ -372,7 +373,8 @@
         <button type="button" data-prompt="Luyện phỏng vấn thực tập IT">Luyện phỏng vấn</button>
       </div>
       <form class="ai-drawer-form" id="aiDrawerForm">
-        <input type="text" id="aiDrawerInput" placeholder="Hỏi AI về việc làm, CV, phỏng vấn..." autocomplete="off" />
+        <input type="text" id="aiDrawerInput" placeholder="Nhập hoặc bấm mic để nói..." autocomplete="off" />
+        <button type="button" class="ai-voice-btn" id="aiVoiceInputBtn" title="Nói câu hỏi bằng giọng nói" aria-label="Nói câu hỏi bằng giọng nói"><i class="fas fa-microphone"></i></button>
         <button type="submit" aria-label="Gửi"><i class="fas fa-paper-plane"></i></button>
       </form>
     `;
@@ -398,15 +400,65 @@
       history = [{ role: 'ai', text: generateLocalAssistantReply('xin chào') }];
     }
 
+    const VOICE_PREF_KEY = 'hutech.aiVoiceReply';
+    let voiceReplyEnabled = localStorage.getItem(VOICE_PREF_KEY) !== 'false';
+    const voiceToggleBtn = document.getElementById('aiVoiceReplyToggle');
+    const voiceInputBtn = document.getElementById('aiVoiceInputBtn');
+    const drawerInput = document.getElementById('aiDrawerInput');
+
+    const syncVoiceToggleUI = () => {
+      if (!voiceToggleBtn) return;
+      voiceToggleBtn.setAttribute('aria-pressed', String(voiceReplyEnabled));
+      voiceToggleBtn.classList.toggle('muted', !voiceReplyEnabled);
+      voiceToggleBtn.innerHTML = voiceReplyEnabled
+        ? '<i class="fas fa-volume-high"></i>'
+        : '<i class="fas fa-volume-xmark"></i>';
+      voiceToggleBtn.title = voiceReplyEnabled
+        ? 'AI đang bật trả lời giọng nói (bấm để tắt)'
+        : 'AI đang tắt trả lời giọng nói (bấm để bật)';
+    };
+    syncVoiceToggleUI();
+
+    const stripSpeechMarkdown = (text) => String(text || '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/[•👉✨✍️🤖🎯💡]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const speakText = (rawText) => {
+      if (!('speechSynthesis' in window)) return;
+      const plain = stripSpeechMarkdown(rawText);
+      if (!plain) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(plain);
+      utterance.lang = 'vi-VN';
+      utterance.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('vi'));
+      if (viVoice) utterance.voice = viVoice;
+      window.speechSynthesis.speak(utterance);
+    };
+
     const renderMessages = () => {
-      messagesEl.innerHTML = history.map(item => `
+      messagesEl.innerHTML = history.map((item, idx) => `
         <div class="ai-msg ${item.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}">
-          ${formatRichText(item.text)}
+          <div>${formatRichText(item.text)}</div>
+          ${item.role !== 'user' && 'speechSynthesis' in window
+            ? `<button type="button" class="ai-speak-btn" data-speak-index="${idx}" title="Nghe câu trả lời"><i class="fas fa-volume-high"></i> Nghe</button>`
+            : ''}
         </div>
       `).join('');
       messagesEl.scrollTop = messagesEl.scrollHeight;
     };
     renderMessages();
+
+    messagesEl.addEventListener('click', (event) => {
+      const speakBtn = event.target.closest('[data-speak-index]');
+      if (!speakBtn) return;
+      const item = history[Number(speakBtn.dataset.speakIndex)];
+      if (item?.text) speakText(item.text);
+    });
 
     const sendPrompt = async (promptText) => {
       const clean = String(promptText || '').trim();
@@ -441,7 +493,79 @@
       if (history.length > 20) history = history.slice(-20);
       localStorage.setItem(AI_HISTORY_STORAGE, JSON.stringify(history));
       renderMessages();
+      if (voiceReplyEnabled) speakText(reply);
     };
+
+    voiceToggleBtn?.addEventListener('click', () => {
+      voiceReplyEnabled = !voiceReplyEnabled;
+      localStorage.setItem(VOICE_PREF_KEY, String(voiceReplyEnabled));
+      if (!voiceReplyEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      syncVoiceToggleUI();
+    });
+
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    const setListeningState = (listening) => {
+      isListening = listening;
+      voiceInputBtn?.classList.toggle('listening', listening);
+      if (voiceInputBtn) {
+        voiceInputBtn.innerHTML = listening
+          ? '<i class="fas fa-stop"></i>'
+          : '<i class="fas fa-microphone"></i>';
+        voiceInputBtn.title = listening ? 'Dừng ghi âm' : 'Nói câu hỏi bằng giọng nói';
+      }
+      if (drawerInput) {
+        drawerInput.placeholder = listening
+          ? 'Đang nghe... hãy nói câu hỏi của bạn'
+          : 'Nhập hoặc bấm mic để nói...';
+      }
+    };
+
+    voiceInputBtn?.addEventListener('click', () => {
+      if (!SpeechRecognitionCtor) {
+        history.push({ role: 'ai', text: 'Trình duyệt hiện tại chưa hỗ trợ nhận diện giọng nói. Bạn hãy dùng Chrome hoặc Edge mới nhất, hoặc nhập câu hỏi trực tiếp nhé.' });
+        renderMessages();
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      recognition = new SpeechRecognitionCtor();
+      recognition.lang = 'vi-VN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      let finalTranscript = '';
+
+      recognition.onstart = () => setListeningState(true);
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += `${piece} `;
+          else interim += piece;
+        }
+        if (drawerInput) drawerInput.value = (finalTranscript || interim).trim();
+      };
+      recognition.onerror = (event) => {
+        setListeningState(false);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          history.push({ role: 'ai', text: 'Bạn chưa cấp quyền Micro cho trình duyệt. Hãy bật quyền Micro để nói chuyện với Trợ lý AI.' });
+          renderMessages();
+        }
+      };
+      recognition.onend = () => {
+        const spoken = (finalTranscript || drawerInput?.value || '').trim();
+        setListeningState(false);
+        if (spoken) {
+          if (drawerInput) drawerInput.value = '';
+          sendPrompt(spoken);
+        }
+      };
+      recognition.start();
+    });
 
     launcher.addEventListener('click', () => {
       drawer.classList.toggle('hidden');
