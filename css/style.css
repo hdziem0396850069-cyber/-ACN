@@ -167,19 +167,20 @@ body.has-page-back-button .header-inner { padding-left: 60px; }
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 14px;
-  background: linear-gradient(145deg, #008de4, #006cc7);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--primary-dark);
   font: inherit;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(0, 108, 199, 0.24);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
   transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .role-menu-toggle:hover,
 .role-menu-toggle[aria-expanded="true"] {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 18px rgba(0, 108, 199, 0.34);
+  border-color: rgba(5, 150, 105, 0.24);
+  background: #ecfdf5;
+  box-shadow: 0 6px 14px rgba(5, 150, 105, 0.14);
   transform: translateY(-1px);
 }
 .role-menu-toggle i { font-size: 19px; line-height: 1; }
