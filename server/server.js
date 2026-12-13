@@ -675,8 +675,10 @@ function createApp(options = {}) {
       if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         throw new HttpError(400, 'Vui lòng nhập email sinh viên hợp lệ.');
       }
-      const user = db.prepare('SELECT id, email, name, role, disabled FROM users WHERE email = ? AND role = ?').get(email, 'student');
-      if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản sinh viên với email này.');
+      const user = db.prepare('SELECT id, email, name, role, disabled FROM users WHERE email = ?').get(email);
+      if (!user) {
+        throw new HttpError(404, 'Không tìm thấy tài khoản với email này. Nếu máy chủ vừa cập nhật, hãy đăng ký hoặc đăng nhập Google lại một lần.');
+      }
       if (user.disabled) throw new HttpError(403, 'Tài khoản này đã bị khóa. Vui lòng liên hệ quản trị viên.');
 
       const now = new Date();
@@ -717,8 +719,8 @@ function createApp(options = {}) {
         throw new HttpError(400, `Mật khẩu mới phải có từ ${minimumPasswordLength} đến 200 ký tự.`);
       }
 
-      const user = db.prepare('SELECT id, email, disabled FROM users WHERE email = ? AND role = ?').get(email, 'student');
-      if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản sinh viên với email này.');
+      const user = db.prepare('SELECT id, email, disabled FROM users WHERE email = ?').get(email);
+      if (!user) throw new HttpError(404, 'Không tìm thấy tài khoản với email này.');
       if (user.disabled) throw new HttpError(403, 'Tài khoản này đã bị khóa.');
 
       const record = db.prepare(`
