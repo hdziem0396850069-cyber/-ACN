@@ -163,24 +163,26 @@ body.has-page-back-button .header-inner { padding-left: 60px; }
 .role-menu-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: #fff;
-  color: var(--primary);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #008de4, #006cc7);
+  color: #fff;
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 6px 14px rgba(0, 108, 199, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .role-menu-toggle:hover,
 .role-menu-toggle[aria-expanded="true"] {
-  border-color: var(--primary);
-  background: #edfff5;
+  filter: brightness(1.06);
+  box-shadow: 0 8px 18px rgba(0, 108, 199, 0.34);
+  transform: translateY(-1px);
 }
-.role-menu-toggle i { font-size: 16px; }
+.role-menu-toggle i { font-size: 19px; line-height: 1; }
 .role-menu-panel {
   position: absolute;
   top: calc(100% + 10px);
@@ -750,7 +752,7 @@ textarea.form-control { min-height: 100px; resize: vertical; }
   .user-name { display: none; }
   .stats-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
-  .role-menu-container .role-menu-panel { right: 0; left: auto; }
+  .role-menu-container .role-menu-panel { left: 0; right: auto; }
 }
 
 

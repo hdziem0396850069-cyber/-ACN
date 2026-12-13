@@ -6,6 +6,26 @@
   const read = (key, fallback) => readPortalValue(key, fallback);
   const write = (key, value) => writePortalValue(key, value);
 
+  async function apiRequest(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const response = await fetch(url, { credentials: 'same-origin', ...options, headers });
+    const result = response.status === 204 ? {} : await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(result.error || result.message || 'Yêu cầu không thành công.');
+      error.status = response.status;
+      throw error;
+    }
+    return result;
+  }
+
+  function getApplicationCvUrl(item) {
+    if (item?.cvDownloadUrl) return item.cvDownloadUrl;
+    return /^data:application\/(?:pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,/i.test(item?.CVFileData || '')
+      ? item.CVFileData
+      : '';
+  }
+
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -98,13 +118,7 @@
         await onSubmit(values);
         close();
       } catch (error) {
-        const storageFull = error?.name === 'QuotaExceededError' || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED';
-        toast(
-          storageFull
-            ? 'Không đủ dung lượng lưu CV trên trình duyệt. Hãy thử tệp nhỏ hơn hoặc dọn bớt dữ liệu đã lưu.'
-            : error?.message || 'Không thể gửi đơn ứng tuyển. Vui lòng thử lại.',
-          'error'
-        );
+        toast(error?.message || 'Không thể gửi đơn ứng tuyển. Vui lòng thử lại.', 'error');
         delete form.dataset.submitting;
         form.removeAttribute('aria-busy');
         submitButton.disabled = false;
@@ -120,7 +134,9 @@
       MaThongBao: Date.now(), Loai: type, TieuDe: title, NoiDung: message,
       DaDoc: false, NgayTao: new Date().toLocaleString('vi-VN')
     });
-    write(PORTAL_KEYS.notifications, items);
+    // Notifications are a local convenience. A full localStorage must not turn a
+    // successful server-side application submission into a reported failure.
+    try { write(PORTAL_KEYS.notifications, items); } catch { /* Ignore local notification quota errors. */ }
   }
 
   function showInfo(title, details, variant = '') {
@@ -224,12 +240,13 @@
     overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
   }
 
-  function confirmApplicationWithdrawal(applicationId) {
-    const application = read(PORTAL_KEYS.applications, [])
-      .find(item => String(item.MaDon) === String(applicationId));
+  function confirmApplicationWithdrawal(applicationId, applicationList = null, onUpdated = null) {
+    const sourceList = Array.isArray(applicationList) ? applicationList : read(PORTAL_KEYS.applications, []);
+    const application = sourceList.find(item => String(item.MaDon) === String(applicationId));
     if (!application || application.TrangThai !== 'DA_NOP') {
       toast('Không tìm thấy đơn đang chờ xử lý để rút.', 'error');
-      renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
+      if (onUpdated) onUpdated();
+      else renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
       return;
     }
 
@@ -261,36 +278,23 @@
     overlay.addEventListener('keydown', event => {
       if (event.key === 'Escape') close();
     });
-    confirmButton.addEventListener('click', () => {
-      const applications = read(PORTAL_KEYS.applications, []);
-      const current = applications.find(item => String(item.MaDon) === String(applicationId));
-      if (!current || current.TrangThai !== 'DA_NOP') {
-        close();
-        toast('Đơn này đã được cập nhật hoặc không còn tồn tại.', 'error');
-        renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL');
-        return;
-      }
-
+    confirmButton.addEventListener('click', async () => {
       confirmButton.disabled = true;
       confirmButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang cập nhật...';
-      const updated = applications.map(item => String(item.MaDon) === String(applicationId)
-        ? { ...item, TrangThai: 'DA_RUT' }
-        : item);
       try {
-        write(PORTAL_KEYS.applications, updated);
-      } catch {
+        await apiRequest(`/api/student/applications/${encodeURIComponent(applicationId)}/withdraw`, { method: 'POST' });
+        const activeStatus = $('.tabs [data-status].active')?.dataset.status || 'ALL';
+        const nextStatus = activeStatus === 'DA_NOP' ? 'DA_RUT' : activeStatus;
+        $$('.tabs [data-status]').forEach(tab => tab.classList.toggle('active', tab.dataset.status === nextStatus));
+        close();
+        if (onUpdated) await onUpdated(nextStatus);
+        else renderApplications(nextStatus);
+        toast('Đã rút đơn ứng tuyển.');
+      } catch (error) {
         confirmButton.disabled = false;
         confirmButton.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i> Rút đơn';
-        toast('Không thể lưu thay đổi. Vui lòng thử lại.', 'error');
-        return;
+        toast(error?.message || 'Không thể lưu thay đổi. Vui lòng thử lại.', 'error');
       }
-
-      const activeStatus = $('.tabs [data-status].active')?.dataset.status || 'ALL';
-      const nextStatus = activeStatus === 'DA_NOP' ? 'DA_RUT' : activeStatus;
-      $$('.tabs [data-status]').forEach(tab => tab.classList.toggle('active', tab.dataset.status === nextStatus));
-      close();
-      renderApplications(nextStatus);
-      toast('Đã rút đơn ứng tuyển.');
     });
     cancelButton.focus();
   }
@@ -386,28 +390,36 @@
     $('.portal-close', overlay).addEventListener('click', close);
     $('[data-close]', overlay).addEventListener('click', close);
     overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
-    overlay.addEventListener('click', event => {
+    overlay.addEventListener('click', async event => {
       const statusButton = event.target.closest('[data-ai-status]');
       const detailButton = event.target.closest('[data-ai-detail]');
       if (statusButton) {
-        const allApplications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
         const applicationId = statusButton.dataset.aiStatus;
-        const updated = allApplications.map(application => String(application.MaDon) === applicationId
-          ? { ...application, TrangThai: statusButton.dataset.status, Diem: aiReviewApplication(application, job).score }
-          : application);
-        write(PORTAL_KEYS.applications, updated);
-        addNotification(statusButton.dataset.status === 'PHONG_VAN' ? 'Ứng viên đã được đề xuất phỏng vấn' : 'Ứng viên không đạt', job.TieuDe, 'DOI_TRANG_THAI');
-        toast(statusButton.dataset.status === 'PHONG_VAN' ? 'Đã chuyển ứng viên sang phỏng vấn.' : 'Đã cập nhật ứng viên không đạt.');
-        close();
-        initEmployerDashboard();
+        const targetApplication = ranked.find(entry => String(entry.application.MaDon) === applicationId)?.application;
+        const score = targetApplication ? aiReviewApplication(targetApplication, job).score : null;
+        try {
+          await apiRequest(`/api/employer/applications/${encodeURIComponent(applicationId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              status: statusButton.dataset.status,
+              interview: targetApplication?.LichPhongVan || '',
+              note: targetApplication?.GhiChuNhaTuyenDung || '',
+              score
+            })
+          });
+          addNotification(statusButton.dataset.status === 'PHONG_VAN' ? 'Ứng viên đã được đề xuất phỏng vấn' : 'Ứng viên không đạt', job.TieuDe, 'DOI_TRANG_THAI');
+          toast(statusButton.dataset.status === 'PHONG_VAN' ? 'Đã chuyển ứng viên sang phỏng vấn.' : 'Đã cập nhật ứng viên không đạt.');
+          close();
+          initEmployerDashboard();
+        } catch (error) {
+          toast(error?.message || 'Không thể cập nhật trạng thái ứng viên.', 'error');
+        }
       }
       if (detailButton) {
         const item = ranked.find(entry => String(entry.application.MaDon) === detailButton.dataset.aiDetail)?.application;
         if (item) {
           const ai = aiReviewApplication(item, job);
-          const cvDataUrl = /^data:application\/(?:pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,/i.test(item.CVFileData || '')
-            ? item.CVFileData
-            : '';
+          const cvDataUrl = getApplicationCvUrl(item);
           showInfo(`Hồ sơ ứng tuyển · ${item.TenUngVien || 'Ứng viên'}`, [
           { label: 'Vị trí ứng tuyển', value: item.TieuDe || job.TieuDe },
           { label: 'Doanh nghiệp', value: item.TenDoanhNghiep || job.TenDoanhNghiep || 'Chưa cập nhật' },
@@ -489,11 +501,11 @@
     });
   }
 
-  function renderApplications(status = 'ALL') {
+  function renderApplications(status = 'ALL', loadedApplications = null) {
     const container = $('#don-list');
     if (!container) return;
-    const { user, applications: userApplications } = getCurrentStudentApplications();
-    let applications = userApplications;
+    const { user, applications: localApplications } = getCurrentStudentApplications();
+    let applications = Array.isArray(loadedApplications) ? loadedApplications : localApplications;
     updateApplicationSummary(applications);
     if (!user) {
       container.innerHTML = `<div class="application-empty">
@@ -545,27 +557,43 @@
 
   function initApplications() {
     if (!$('#don-list')) return;
-    renderApplications();
+    let studentApplications = [];
+    const loadAndRender = async (status = $('.tabs [data-status].active')?.dataset.status || 'ALL') => {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch { user = null; }
+      if (user?.role !== 'student') {
+        renderApplications(status, []);
+        return;
+      }
+      try {
+        const result = await apiRequest('/api/student/applications');
+        studentApplications = Array.isArray(result.applications) ? result.applications : [];
+      } catch (error) {
+        studentApplications = [];
+        if (error?.status !== 401) toast(error?.message || 'Không thể tải danh sách đơn ứng tuyển.', 'error');
+      }
+      renderApplications(status, studentApplications);
+    };
+    loadAndRender('ALL');
     $$('.tabs [data-status]').forEach(tab => tab.addEventListener('click', () => {
       $$('.tabs [data-status]').forEach(item => item.classList.toggle('active', item === tab));
-      renderApplications(tab.dataset.status);
+      renderApplications(tab.dataset.status, studentApplications);
     }));
     $('#don-list').addEventListener('click', event => {
       const detail = event.target.closest('[data-app-detail]');
       const withdraw = event.target.closest('[data-app-withdraw]');
       if (withdraw) {
-        confirmApplicationWithdrawal(withdraw.dataset.appWithdraw);
+        confirmApplicationWithdrawal(withdraw.dataset.appWithdraw, studentApplications, nextStatus => loadAndRender(nextStatus));
         return;
       }
-      const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       if (detail) {
-        const item = applications.find(app => String(app.MaDon) === detail.dataset.appDetail);
+        const item = studentApplications.find(app => String(app.MaDon) === detail.dataset.appDetail);
         if (item) showInfo('Chi tiết đơn ứng tuyển', [
           { label: 'Vị trí', value: item.TieuDe },
           { label: 'Doanh nghiệp', value: item.TenDoanhNghiep },
           { label: 'Ngày nộp', value: formatDate(item.NgayNop) },
           { label: 'Trạng thái', value: TRANG_THAI_DON[item.TrangThai]?.label || item.TrangThai, status: item.TrangThai },
-          { label: 'CV', value: item.CV || 'CV trong hồ sơ', downloadUrl: item.CVFileData || '', downloadName: item.CV || 'CV-ung-vien' },
+          { label: 'CV', value: item.CV || 'CV trong hồ sơ', downloadUrl: getApplicationCvUrl(item), downloadName: item.CV || 'CV-ung-vien' },
           { label: 'Lời nhắn', value: item.LoiNhan || 'Không có' }
         ], 'application-detail');
       }
@@ -575,61 +603,65 @@
   function initJobApplication() {
     const button = $('#applyJobBtn');
     if (!button) return;
-    let candidate = null;
-    try { candidate = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch { candidate = null; }
-    const matchesCandidate = application => {
-      if (!candidate) return false;
-      if (application.EmailUngVien && candidate.email) {
-        return application.EmailUngVien.toLowerCase() === candidate.email.toLowerCase();
-      }
-      return Boolean(candidate.name && application.TenUngVien === candidate.name);
-    };
+    let studentApplications = [];
     const updateButtonLabel = () => {
-      const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
-      const hasApplied = applications.some(item =>
-        item.MaTin === Number(button.dataset.jobId) && matchesCandidate(item)
-      );
+      const hasApplied = studentApplications.some(item => item.MaTin === Number(button.dataset.jobId));
       button.innerHTML = `<i class="fas fa-paper-plane"></i> ${hasApplied ? 'Ứng tuyển lại' : 'Ứng tuyển ngay'}`;
     };
-    updateButtonLabel();
-    button.addEventListener('click', () => {
-      if (candidate?.role !== 'student' || !candidate.email) {
-        toast('Vui lòng đăng nhập bằng tài khoản sinh viên để ứng tuyển và theo dõi hồ sơ.', 'error');
+    const loadAppliedState = async () => {
+      try {
+        const result = await apiRequest('/api/student/applications');
+        studentApplications = Array.isArray(result.applications) ? result.applications : [];
+      } catch {
+        studentApplications = [];
+      }
+      updateButtonLabel();
+    };
+    loadAppliedState();
+    button.addEventListener('click', async () => {
+      // localStorage only caches the displayed identity. Confirm the server session
+      // before opening the form so a stale login cannot lead to a failed submission.
+      button.disabled = true;
+      try {
+        const result = await apiRequest('/api/student/applications');
+        studentApplications = Array.isArray(result.applications) ? result.applications : [];
+      } catch (error) {
+        let message = error?.message || 'Không kết nối được máy chủ. Vui lòng thử lại.';
+        if (error?.status === 401) message = 'Vui lòng đăng nhập bằng tài khoản sinh viên để ứng tuyển.';
+        else if (error?.status === 403) message = 'Chỉ tài khoản sinh viên mới có thể gửi đơn ứng tuyển.';
+        toast(message, 'error');
         return;
+      } finally {
+        button.disabled = false;
       }
       const job = jobs().find(item => item.MaTin === Number(button.dataset.jobId));
       if (!job) return;
-      const applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       openForm('Ứng tuyển: ' + job.TieuDe, [
         { name: 'cvFile', label: 'Chọn CV từ máy tính (PDF, DOC, DOCX)', type: 'file', accept: '.pdf,.doc,.docx', hint: 'Tệp CV sẽ được gửi kèm đơn ứng tuyển.' },
         { name: 'letter', label: 'Lời nhắn cho nhà tuyển dụng', type: 'textarea', required: false }
-      ], values => {
+      ], async values => {
         const attachedCVName = values.cvFileName;
-        if (values.cvFileData) {
-          const cvsStored = read(PORTAL_KEYS.cvs, []);
-          const cvRecord = {
-            id: Date.now(),
-            name: attachedCVName.replace(/\.[^.]+$/, ''),
-            type: values.cvFileType,
-            date: new Date().toLocaleDateString('vi-VN'),
-            default: false,
-            data: values.cvFileData
-          };
-          write(PORTAL_KEYS.cvs, [cvRecord, ...cvsStored]);
-        }
         const cvSkills = attachedCVName.includes('Frontend')
           ? ['JavaScript', 'ReactJS', 'HTML/CSS', 'Git']
           : ['JavaScript', 'ReactJS', 'Node.js', 'SQL', 'Git'];
-        applications.unshift({
-          MaDon: Date.now(), MaTin: job.MaTin, TieuDe: job.TieuDe,
-          TenDoanhNghiep: job.TenDoanhNghiep, TrangThai: 'DA_NOP',
-          NgayNop: new Date().toISOString().slice(0, 10), Diem: null,
-          TenUngVien: candidate?.name || candidate?.email?.split('@')[0] || 'Ứng viên mới', EmailUngVien: candidate?.email || '', CV: attachedCVName, CVFileType: values.cvFileType || null,
-          CVFileData: values.cvFileData || null, LoiNhan: values.letter,
-          KyNang: cvSkills, GPA: 3.45, KinhNghiem: 'Freelancer Frontend 3 tháng',
-          ChungChi: ['TOEIC 750', 'Google IT Support']
+        const profile = read(PORTAL_KEYS.profile, {});
+        const result = await apiRequest('/api/student/applications', {
+          method: 'POST',
+          body: JSON.stringify({
+            jobId: job.MaTin,
+            jobTitle: job.TieuDe,
+            companyName: job.TenDoanhNghiep,
+            cvFileName: attachedCVName,
+            cvFileType: values.cvFileType || null,
+            cvFileData: values.cvFileData || null,
+            letter: values.letter || '',
+            skills: Array.isArray(profile.skills) && profile.skills.length ? profile.skills : cvSkills,
+            gpa: profile.gpa ?? 3.45,
+            experience: profile.experience || 'Freelancer Frontend 3 tháng',
+            certificates: ['TOEIC 750', 'Google IT Support']
+          })
         });
-        write(PORTAL_KEYS.applications, applications);
+        if (result.application) studentApplications.unshift(result.application);
         addNotification('Ứng tuyển thành công', `Đơn ứng tuyển ${job.TieuDe} đã được gửi.`);
         updateButtonLabel();
         toast('Đã gửi đơn ứng tuyển thành công.');
@@ -684,18 +716,18 @@
     });
   }
 
+  let employerApplications = [];
+
   function initEmployerDashboard() {
     if (!location.pathname.endsWith('/doanh-nghiep.html')) return;
     const body = $('.table tbody');
     if (!body) return;
     const candidateTable = $('#employerCandidateTable');
     let currentJobs = jobs();
-    let applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
     const renderJobs = () => {
       currentJobs = jobs();
-      applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       body.innerHTML = currentJobs.map(job => {
-        const relatedCount = applications.filter(app => app.MaTin === job.MaTin).length;
+        const relatedCount = employerApplications.filter(app => app.MaTin === job.MaTin).length;
         const state = job.TrangThai === 'CHO_DUYET'
           ? '<span class="badge-status cho-duyet">Chờ duyệt</span>'
           : job.TrangThai === 'TAM_DUNG'
@@ -711,9 +743,9 @@
       const activeJobs = currentJobs.filter(job => job.TrangThai === 'DANG_TUYEN');
       const stats = {
         jobs: activeJobs.length,
-        applications: applications.length,
-        interviews: applications.filter(app => app.TrangThai === 'PHONG_VAN').length,
-        offers: applications.filter(app => app.TrangThai === 'DAT').length
+        applications: employerApplications.length,
+        interviews: employerApplications.filter(app => app.TrangThai === 'PHONG_VAN').length,
+        offers: employerApplications.filter(app => app.TrangThai === 'DAT').length
       };
       Object.entries(stats).forEach(([key, value]) => {
         const target = $(`[data-employer-stat="${key}"]`);
@@ -722,25 +754,41 @@
     };
     const renderCandidates = () => {
       if (!candidateTable) return;
-      applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
       const query = ($('#employerCandidateSearch')?.value || '').trim().toLowerCase();
       const status = $('#employerCandidateStatus')?.value || 'ALL';
-      const filtered = applications.filter(app => {
+      const filtered = employerApplications.filter(app => {
         const matchesQuery = !query || `${app.TenUngVien || ''} ${app.TieuDe || ''} ${app.TenDoanhNghiep || ''}`.toLowerCase().includes(query);
         return matchesQuery && (status === 'ALL' || app.TrangThai === status);
       });
-      candidateTable.innerHTML = filtered.length ? filtered.map(app => `<tr>
-        <td><strong>${escapeHtml(app.TenUngVien || 'Nguyễn Văn A')}</strong></td>
+      candidateTable.innerHTML = filtered.length ? filtered.map(app => {
+        const cvUrl = getApplicationCvUrl(app);
+        return `<tr>
+        <td><strong>${escapeHtml(app.TenUngVien || 'Ứng viên')}</strong><br><small>${escapeHtml(app.EmailUngVien || '')}</small></td>
         <td>${escapeHtml(app.TieuDe)}</td>
-        <td>${app.CVFileData ? `<button class="btn btn-outline" data-download-cv="${app.MaDon}"><i class="fas fa-download"></i> ${escapeHtml(app.CV || 'Tải CV')}</button>` : escapeHtml(app.CV || 'CV trong hồ sơ')}
+        <td>${cvUrl ? `<button class="btn btn-outline" data-download-cv="${app.MaDon}"><i class="fas fa-download"></i> ${escapeHtml(app.CV || 'Tải CV')}</button>` : escapeHtml(app.CV || 'CV trong hồ sơ')}
           <br><small>Điểm AI: ${escapeHtml(app.Diem ?? aiReviewApplication(app, currentJobs.find(job => job.MaTin === app.MaTin)).score)}/100</small></td>
         <td>${renderStatusBadge(app.TrangThai)}</td>
         <td><button class="btn btn-outline" data-app-review="${app.MaDon}">Cập nhật</button>
           <button class="btn btn-outline" data-app-message="${app.MaDon}"><i class="fas fa-comment"></i> Chat</button></td>
-      </tr>`).join('') : '<tr><td colspan="5">Không tìm thấy ứng viên phù hợp.</td></tr>';
+      </tr>`;
+      }).join('') : '<tr><td colspan="5">Chưa có ứng viên nào nộp CV hoặc không tìm thấy ứng viên phù hợp.</td></tr>';
     };
-    renderJobs();
-    renderCandidates();
+    const loadEmployerApplications = async () => {
+      try {
+        const result = await apiRequest('/api/employer/applications');
+        employerApplications = Array.isArray(result.applications) ? result.applications : [];
+      } catch (error) {
+        employerApplications = [];
+        if (error?.status !== 401 && error?.status !== 403) {
+          toast(error?.message || 'Không thể tải danh sách ứng viên từ máy chủ.', 'error');
+        }
+      }
+      renderJobs();
+      renderCandidates();
+    };
+    loadEmployerApplications();
+    if (body.dataset.employerBound) return;
+    body.dataset.employerBound = 'true';
     $('#employerCandidateSearch')?.addEventListener('input', renderCandidates);
     $('#employerCandidateStatus')?.addEventListener('change', renderCandidates);
     $('#employerCreateJob')?.addEventListener('click', () => { window.location.href = 'dang-tin.html'; });
@@ -749,7 +797,7 @@
       const toggleButton = event.target.closest('[data-toggle-job]');
       if (aiButton) {
         const job = currentJobs.find(item => item.MaTin === Number(aiButton.dataset.manageJob));
-        const related = applications.filter(app => app.MaTin === Number(aiButton.dataset.manageJob));
+        const related = employerApplications.filter(app => app.MaTin === Number(aiButton.dataset.manageJob));
         showAICandidateReview(job, related);
       }
       if (toggleButton) {
@@ -767,13 +815,16 @@
       const review = event.target.closest('[data-app-review]');
       const download = event.target.closest('[data-download-cv]');
       const message = event.target.closest('[data-app-message]');
-      const item = applications.find(app => String(app.MaDon) === (review?.dataset.appReview || download?.dataset.downloadCv || message?.dataset.appMessage));
+      const item = employerApplications.find(app => String(app.MaDon) === (review?.dataset.appReview || download?.dataset.downloadCv || message?.dataset.appMessage));
       if (!item) return;
-      if (download && item.CVFileData) {
+      const cvUrl = getApplicationCvUrl(item);
+      if (download && cvUrl) {
         const link = document.createElement('a');
-        link.href = item.CVFileData;
+        link.href = cvUrl;
         link.download = item.CV || 'ung-vien-cv';
+        document.body.append(link);
         link.click();
+        link.remove();
       }
       if (message) {
         const params = new URLSearchParams({
@@ -788,12 +839,18 @@
           { name: 'status', label: 'Trạng thái', type: 'select', value: item.TrangThai, options: Object.entries(TRANG_THAI_DON).map(([value, info]) => ({ value, label: info.label })) },
           { name: 'interview', label: 'Lịch phỏng vấn', type: 'datetime-local', value: item.LichPhongVan || '', required: false },
           { name: 'note', label: 'Ghi chú nội bộ', type: 'textarea', value: item.GhiChuNhaTuyenDung || '', required: false }
-        ], values => {
-          const updated = applications.map(app => String(app.MaDon) === String(item.MaDon)
-            ? { ...app, TrangThai: values.status, LichPhongVan: values.interview, GhiChuNhaTuyenDung: values.note }
-            : app);
-          write(PORTAL_KEYS.applications, updated);
-          applications = updated;
+        ], async values => {
+          const result = await apiRequest(`/api/employer/applications/${encodeURIComponent(item.MaDon)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              status: values.status,
+              interview: values.interview || '',
+              note: values.note || ''
+            })
+          });
+          if (result.application) {
+            employerApplications = employerApplications.map(app => String(app.MaDon) === String(item.MaDon) ? result.application : app);
+          }
           addNotification('Trạng thái hồ sơ ứng tuyển đã thay đổi', item.TieuDe, 'DOI_TRANG_THAI');
           renderCandidates();
           renderJobs();
@@ -810,7 +867,7 @@
       const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       })[char]);
-      const rows = applications.map(app => `<tr>
+      const rows = employerApplications.map(app => `<tr>
         <td>${escape(app.TenUngVien || 'Ứng viên')}</td>
         <td>${escape(app.TieuDe || '')}</td>
         <td>${escape(app.TenDoanhNghiep || '')}</td>
@@ -825,7 +882,7 @@
           th,td{border:1px solid #d7dee8;padding:8px;text-align:left;overflow-wrap:anywhere}
           th{background:#edf3f8}tr{break-inside:avoid}@page{size:A4 landscape;margin:12mm}
         </style></head><body><h1>Danh sách ứng viên</h1>
-        <p>Tổng số: ${applications.length} ứng viên · Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</p>
+        <p>Tổng số: ${employerApplications.length} ứng viên · Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}</p>
         <table><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>CV</th><th>Trạng thái</th><th>Lịch phỏng vấn</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="6">Chưa có ứng viên.</td></tr>'}</tbody></table>
         <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),200));</script>
@@ -1091,6 +1148,18 @@
       { id: 2, name: 'CV Online - Fullstack', type: 'ONLINE', date: '01/09/2026', default: false, data: '' }
     ];
     let cvs = read(PORTAL_KEYS.cvs, initial);
+    // Older versions copied each application attachment into the CV library too.
+    // The application remains the canonical copy, so drop only those exact duplicates.
+    const applicationFiles = new Set(read(PORTAL_KEYS.applications, []).map(item => item.CVFileData).filter(Boolean));
+    let removedDuplicate = false;
+    cvs = cvs.map(cv => {
+      if (!cv.data || !applicationFiles.has(cv.data)) return cv;
+      removedDuplicate = true;
+      return { ...cv, data: '' };
+    });
+    if (removedDuplicate) {
+      try { write(PORTAL_KEYS.cvs, cvs); } catch { /* Leave recovery to the next successful save. */ }
+    }
     const upload = document.createElement('input');
     upload.type = 'file';
     upload.accept = '.pdf,.doc,.docx';
@@ -2132,6 +2201,16 @@
       .ai-review-footer .btn{min-width:112px;min-height:42px;border-radius:11px}
       @media(max-width:600px){.ai-review-dialog{border-radius:17px}.ai-review-header{gap:12px;padding:20px 56px 18px 18px}.ai-review-icon{flex-basis:42px;width:42px;height:42px;font-size:17px}.ai-review-header h2{font-size:18px}.ai-review-body{padding:14px 14px 2px}.ai-candidate{padding:14px}.ai-score-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-skill-analysis{grid-template-columns:1fr}.ai-actions .btn{flex:1}.ai-review-footer{padding:14px 14px 18px}}
     </style>`);
+    try {
+      const legacyApps = read(PORTAL_KEYS.applications, null);
+      if (Array.isArray(legacyApps) && legacyApps.some(item => item?.CVFileData)) {
+        write(PORTAL_KEYS.applications, legacyApps.map(item => ({ ...item, CVFileData: null })));
+      }
+      const legacyCVs = read(PORTAL_KEYS.cvs, null);
+      if (Array.isArray(legacyCVs) && legacyCVs.some(cv => cv?.data)) {
+        write(PORTAL_KEYS.cvs, legacyCVs.map(cv => ({ ...cv, data: '' })));
+      }
+    } catch { /* Ignore cleanup errors on restricted storage. */ }
     initHeader();
     initLecturerAccount();
     renderSavedJobs();

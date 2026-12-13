@@ -2,7 +2,7 @@ services:
   - type: web
     name: andiem-intern
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/config
@@ -12,13 +12,11 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: HUTECH_DATA_DIR
-        value: /var/data
+        value: /tmp/andiem-intern-data
+      - key: ALLOWED_ORIGIN
+        value: https://andiemintern.vercel.app
       - key: PUBLIC_BASE_URL
         fromService:
           type: web
           name: andiem-intern
           envVarKey: RENDER_EXTERNAL_URL
-    disk:
-      name: andiem-intern-data
-      mountPath: /var/data
-      sizeGB: 1

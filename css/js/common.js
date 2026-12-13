@@ -298,10 +298,11 @@ function initRoleMenu() {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'role-menu-toggle';
-  button.setAttribute('aria-label', `${navigation.label} - mở menu`);
+  button.setAttribute('aria-label', `${navigation.label} - mở menu chức năng`);
   button.setAttribute('aria-controls', 'roleMenuPanel');
   button.setAttribute('aria-expanded', 'false');
-  button.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i><span>Chức năng</span>';
+  button.title = navigation.label;
+  button.innerHTML = '<i class="fas fa-bars" aria-hidden="true"></i>';
 
   const nav = document.createElement('nav');
   nav.className = 'role-menu-panel';
@@ -324,12 +325,7 @@ function initRoleMenu() {
   });
 
   container.append(button, nav);
-  const headerRight = headerInner.querySelector('.header-right');
-  if (headerRight) headerInner.insertBefore(container, headerRight);
-  else {
-    container.classList.add('role-menu-end');
-    headerInner.appendChild(container);
-  }
+  headerInner.prepend(container);
   updateRoleMenuActive();
 }
 

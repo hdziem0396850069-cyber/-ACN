@@ -266,3 +266,111 @@ test('production registration rejects the development-only password 123', async 
     fs.rmSync(productionDir, { recursive: true, force: true });
   }
 });
+
+test('student CV submission is visible and downloadable by employer', async () => {
+  const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hutech-app-test-'));
+  const svc = createApp({ dataDir: appDir, seedDemo: true, env: { NODE_ENV: 'test', PORT: '3000' } });
+  const srv = svc.app.listen(0, '127.0.0.1');
+  try {
+    await new Promise(resolve => srv.once('listening', resolve));
+    const url = `http://127.0.0.1:${srv.address().port}`;
+    const call = async (route, opts = {}) => {
+      const headers = { ...(opts.headers || {}) };
+      if (opts.cookie) headers.Cookie = opts.cookie;
+      if (opts.body && typeof opts.body === 'object' && !Buffer.isBuffer(opts.body)) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(`${url}${route}`, {
+        method: opts.method || 'GET',
+        headers,
+        body: opts.body && typeof opts.body === 'object' && !Buffer.isBuffer(opts.body) ? JSON.stringify(opts.body) : opts.body
+      });
+      const ct = res.headers.get('content-type') || '';
+      const body = ct.includes('application/json') ? await res.json() : Buffer.from(await res.arrayBuffer());
+      return { res, body };
+    };
+
+    const reg = await call('/api/auth/register', {
+      method: 'POST',
+      body: { name: 'Tran Thi SV', email: 'sv.cv@example.test', password: 'Password123', studentNumber: '2011069999' }
+    });
+    assert.equal(reg.res.status, 201);
+    const svCookie = `hutech_session=${reg.res.headers.get('set-cookie').match(/hutech_session=([^;]+)/)[1]}`;
+
+    const empLogin = await call('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'nhatuyendung@gmail.com', password: '123', role: 'employer' }
+    });
+    assert.equal(empLogin.res.status, 200);
+    const empCookie = `hutech_session=${empLogin.res.headers.get('set-cookie').match(/hutech_session=([^;]+)/)[1]}`;
+
+    const samplePdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF');
+    const cvDataUrl = `data:application/pdf;base64,${samplePdf.toString('base64')}`;
+
+    const created = await call('/api/student/applications', {
+      method: 'POST',
+      cookie: svCookie,
+      body: {
+        jobId: 1,
+        jobTitle: 'Thực tập sinh Frontend ReactJS',
+        companyName: 'FPT Software',
+        cvFileName: 'CV-TranThiSV.pdf',
+        cvFileType: 'PDF',
+        cvFileData: cvDataUrl,
+        letter: 'Em xin ứng tuyển vị trí Frontend.',
+        skills: ['JavaScript', 'ReactJS'],
+        gpa: 3.6
+      }
+    });
+    assert.equal(created.res.status, 201);
+    const appId = created.body.application.MaDon;
+    assert.equal(created.body.application.hasCvFile, true);
+    assert.equal(created.body.application.cvDownloadUrl, `/api/applications/${appId}/cv`);
+
+    const employerList = await call('/api/employer/applications', { cookie: empCookie });
+    assert.equal(employerList.res.status, 200);
+    assert.equal(employerList.body.applications.length, 1);
+    assert.equal(employerList.body.applications[0].TenUngVien, 'Tran Thi SV');
+    assert.equal(employerList.body.applications[0].CV, 'CV-TranThiSV.pdf');
+
+    const downloaded = await call(`/api/applications/${appId}/cv`, { cookie: empCookie });
+    assert.equal(downloaded.res.status, 200);
+    assert.equal(downloaded.res.headers.get('content-type'), 'application/pdf');
+    assert.deepEqual(downloaded.body, samplePdf);
+
+    const updated = await call(`/api/employer/applications/${appId}`, {
+      method: 'PATCH',
+      cookie: empCookie,
+      body: { status: 'PHONG_VAN', interview: '2026-12-20T09:00', note: 'Mời phỏng vấn vòng 1' }
+    });
+    assert.equal(updated.res.status, 200);
+    assert.equal(updated.body.application.TrangThai, 'PHONG_VAN');
+
+    const studentList = await call('/api/student/applications', { cookie: svCookie });
+    assert.equal(studentList.res.status, 200);
+    assert.equal(studentList.body.applications[0].TrangThai, 'PHONG_VAN');
+
+    const createdSecond = await call('/api/student/applications', {
+      method: 'POST',
+      cookie: svCookie,
+      body: {
+        jobId: 2,
+        jobTitle: 'Intern Backend Java',
+        companyName: 'VNG Corporation',
+        cvFileName: 'CV-Backend.pdf',
+        cvFileData: cvDataUrl
+      }
+    });
+    assert.equal(createdSecond.res.status, 201);
+    const withdrawn = await call(`/api/student/applications/${createdSecond.body.application.MaDon}/withdraw`, {
+      method: 'POST',
+      cookie: svCookie
+    });
+    assert.equal(withdrawn.res.status, 200);
+    assert.equal(withdrawn.body.application.TrangThai, 'DA_RUT');
+  } finally {
+    await new Promise(resolve => srv.close(resolve));
+    svc.close();
+    fs.rmSync(appDir, { recursive: true, force: true });
+  }
+});

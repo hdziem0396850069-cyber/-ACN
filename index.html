@@ -381,7 +381,7 @@
   </div>
 
   <script src="css/js/data.js"></script>
-  <script src="css/js/common.js?v=5"></script>
+  <script src="css/js/common.js?v=6"></script>
   <script src="css/js/ai-assistant.js"></script>
   <script src="css/js/home.js?v=2"></script>
   <script>
@@ -415,8 +415,13 @@
     const quickLoginButtons = quickLoginPanel.querySelectorAll('[data-quick-login]');
     const googleLoginGroup = document.getElementById('googleLoginGroup');
     const googleLoginButton = document.getElementById('googleLoginButton');
-    const API_BASE_URL = 'https://andiem-intern.onrender.com';
-    const apiFetch = (path, options) => fetch(`${API_BASE_URL}${path}`, options);
+    // Keep auth on the website origin. Vercel proxies /api to Render, allowing
+    // the HttpOnly session cookie to be stored and sent consistently.
+    const API_BASE_URL = '';
+    const apiFetch = (path, options = {}) => fetch(`${API_BASE_URL}${path}`, {
+      credentials: 'same-origin',
+      ...options
+    });
     let accountPortalRedirect = null;
     let demoAccountsAvailable = false;
     let weakPasswordsAllowed = false;
@@ -426,21 +431,32 @@
 
     function getAuthUser() {
       try {
-        return JSON.parse(localStorage.getItem(AUTH_KEY));
+        const cachedUser = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
+        return cachedUser ? JSON.parse(cachedUser) : null;
       } catch {
         return null;
       }
     }
 
     function saveAuthUser(user) {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-      const savedAccounts = readPortalValue(PORTAL_KEYS.users, []);
-      const accounts = Array.isArray(savedAccounts) ? savedAccounts : [];
-      const cachedAccount = { ...user, passwordHash: 'server-authenticated', disabled: false };
-      const existingIndex = accounts.findIndex(account => account.email === user.email);
-      if (existingIndex < 0) accounts.push(cachedAccount);
-      else accounts[existingIndex] = { ...accounts[existingIndex], ...cachedAccount };
-      writePortalValue(PORTAL_KEYS.users, accounts);
+      const serializedUser = JSON.stringify(user);
+      try {
+        localStorage.setItem(AUTH_KEY, serializedUser);
+        sessionStorage.removeItem(AUTH_KEY);
+      } catch {
+        // The server cookie is authoritative; keep a session-only UI cache if the
+        // browser's localStorage is full from old CV uploads.
+        try { sessionStorage.setItem(AUTH_KEY, serializedUser); } catch { /* The server session remains valid. */ }
+      }
+      try {
+        const savedAccounts = readPortalValue(PORTAL_KEYS.users, []);
+        const accounts = Array.isArray(savedAccounts) ? savedAccounts : [];
+        const cachedAccount = { ...user, passwordHash: 'server-authenticated', disabled: false };
+        const existingIndex = accounts.findIndex(account => account.email === user.email);
+        if (existingIndex < 0) accounts.push(cachedAccount);
+        else accounts[existingIndex] = { ...accounts[existingIndex], ...cachedAccount };
+        writePortalValue(PORTAL_KEYS.users, accounts);
+      } catch { /* This cache is optional; auth is stored by the server session. */ }
     }
 
     function logoutUser() {
@@ -448,6 +464,7 @@
         .catch(error => console.error('Không thể kết thúc phiên trên máy chủ.', error))
         .finally(() => {
           localStorage.removeItem(AUTH_KEY);
+          sessionStorage.removeItem(AUTH_KEY);
           renderAuthUI();
         });
     }
@@ -780,6 +797,7 @@
           saveAuthUser(session.user);
         } else {
           localStorage.removeItem(AUTH_KEY);
+          sessionStorage.removeItem(AUTH_KEY);
         }
         quickLoginPanel.classList.toggle(
           'hidden',
@@ -814,6 +832,7 @@
         demoAccountsAvailable = false;
         quickLoginPanel.classList.add('hidden');
         localStorage.removeItem(AUTH_KEY);
+        sessionStorage.removeItem(AUTH_KEY);
         renderAuthUI();
         if (portalRole) {
           openAuthModal('login', portalRole);

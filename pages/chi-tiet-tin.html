@@ -32,8 +32,8 @@
   <div class="container" style="padding:24px 16px;" id="detail-container"></div>
 
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=5"></script>
-  <script src="../css/js/ai-assistant.js"></script>
+  <script src="../css/js/common.js?v=6"></script>
+  <script src="../css/js/ai-assistant.js?v=2"></script>
   <script>
     const id = +(getQueryParam('id') || 1);
     const job = getAllPortalJobs().find(j => j.MaTin === id) || TIN_TUYEN_DUNG[0];
@@ -117,7 +117,7 @@
       </div>
     `;
   </script>
-  <script src="../css/js/portal.js?v=3"></script>
+  <script src="../css/js/portal.js?v=12"></script>
   <style>
     .detail-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
     .detail-main { background: white; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; }
