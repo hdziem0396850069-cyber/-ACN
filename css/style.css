@@ -1067,3 +1067,66 @@ textarea.form-control { min-height: 100px; resize: vertical; }
   .ai-fab span { display: none; }
   .ai-fab { padding: 14px; }
 }
+
+/* ===== AI & GLOBAL MOTION ===== */
+@keyframes aiFabPulse {
+  0%, 100% {
+    box-shadow: 0 12px 26px rgba(5, 150, 105, 0.28), 0 0 0 0 rgba(16, 185, 129, 0.36);
+  }
+  50% {
+    box-shadow: 0 16px 32px rgba(5, 150, 105, 0.36), 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes drawerPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes msgSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes micListeningPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+}
+
+.ai-fab {
+  animation: aiFabPulse 3.4s ease-in-out infinite;
+}
+.ai-drawer:not(.hidden) {
+  animation: drawerPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ai-msg {
+  animation: msgSlideIn 0.22s ease both;
+}
+.ai-drawer-form .ai-voice-btn.listening {
+  animation: micListeningPulse 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-fab,
+  .ai-drawer:not(.hidden),
+  .ai-msg,
+  .ai-drawer-form .ai-voice-btn.listening {
+    animation: none !important;
+  }
+}
