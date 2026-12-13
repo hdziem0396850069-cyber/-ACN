@@ -9,6 +9,7 @@ const express = require('express');
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
 const { OAuth2Client } = require('google-auth-library');
+const nodemailer = require('nodemailer');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
@@ -637,6 +638,38 @@ function createApp(options = {}) {
   });
 
   async function sendResetOtpEmail({ email, name, otp }) {
+    const subject = 'Mã OTP đặt lại mật khẩu - ANDIEM Intern';
+    const text = `Xin chào ${name}, mã OTP đặt lại mật khẩu ANDIEM Intern của bạn là: ${otp} (hiệu lực 10 phút).`;
+    const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
+      <h2 style="color:#047857;margin:0 0 12px;">Đặt lại mật khẩu ANDIEM Intern</h2>
+      <p>Xin chào <strong>${name}</strong>,</p>
+      <p>Mã OTP xác nhận đặt lại mật khẩu của bạn là:</p>
+      <div style="font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;background:#f0fdf4;padding:14px 20px;border-radius:10px;text-align:center;margin:16px 0;">${otp}</div>
+      <p style="color:#64748b;font-size:13px;">Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>
+    </div>`;
+
+    const smtpUser = String(env.SMTP_USER || '').trim();
+    const smtpPass = String(env.SMTP_PASS || '').trim();
+    if (smtpUser && smtpPass) {
+      const smtpHost = String(env.SMTP_HOST || 'smtp.gmail.com').trim();
+      const smtpPort = Number(env.SMTP_PORT || 465);
+      const smtpSecure = env.SMTP_SECURE == null ? smtpPort === 465 : String(env.SMTP_SECURE) !== 'false';
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpSecure,
+        auth: { user: smtpUser, pass: smtpPass }
+      });
+      await transporter.sendMail({
+        from: String(env.SMTP_FROM || `ANDIEM Intern <${smtpUser}>`).trim(),
+        to: email,
+        subject,
+        text,
+        html
+      });
+      return { delivery: 'email' };
+    }
+
     const resendKey = String(env.RESEND_API_KEY || '').trim();
     if (resendKey) {
       const from = String(env.RESEND_FROM_EMAIL || 'ANDIEM Intern <onboarding@resend.dev>').trim();
@@ -649,14 +682,8 @@ function createApp(options = {}) {
         body: JSON.stringify({
           from,
           to: [email],
-          subject: 'Mã OTP đặt lại mật khẩu - ANDIEM Intern',
-          html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
-            <h2 style="color:#047857;margin:0 0 12px;">Đặt lại mật khẩu ANDIEM Intern</h2>
-            <p>Xin chào <strong>${name}</strong>,</p>
-            <p>Mã OTP xác nhận đặt lại mật khẩu của bạn là:</p>
-            <div style="font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;background:#f0fdf4;padding:14px 20px;border-radius:10px;text-align:center;margin:16px 0;">${otp}</div>
-            <p style="color:#64748b;font-size:13px;">Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>
-          </div>`
+          subject,
+          html
         })
       });
       if (!response.ok) {
