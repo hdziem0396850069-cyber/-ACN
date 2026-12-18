@@ -276,7 +276,8 @@ function createApp(options = {}) {
   if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY === 'true' ? 1 : env.TRUST_PROXY);
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Referrer-Policy', 'no-referrer-when-downgrade');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     res.setHeader('X-Frame-Options', 'DENY');
     next();
   });
@@ -284,7 +285,8 @@ function createApp(options = {}) {
     const origin = req.get('origin');
     const allowedOrigins = new Set([
       String(env.ALLOWED_ORIGIN || '').trim(),
-      'https://andiemintern.vercel.app'
+      'https://andiemintern.vercel.app',
+      'https://andiem-intern.onrender.com'
     ].filter(Boolean));
     if (origin && allowedOrigins.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
@@ -300,7 +302,8 @@ function createApp(options = {}) {
     const origin = req.get('origin');
     const allowedOrigins = new Set([
       String(env.ALLOWED_ORIGIN || '').trim(),
-      'https://andiemintern.vercel.app'
+      'https://andiemintern.vercel.app',
+      'https://andiem-intern.onrender.com'
     ].filter(Boolean));
     if (origin) {
       try {
