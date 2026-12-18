@@ -356,3 +356,97 @@ window.addEventListener('hashchange', updateRoleMenuActive);
 window.addEventListener('pageshow', initBackButton);
 initBackButton();
 initRoleMenu();
+
+function initAdminZaloFloatingButton() {
+  if (document.getElementById('zaloAdminFloat')) return;
+  const ADMIN_ZALO_PHONE = '0396850069';
+  const baseAsset = location.pathname.includes('/pages/') ? '../assets/' : 'assets/';
+
+  if (!document.getElementById('zaloAdminFloatStyles')) {
+    const style = document.createElement('style');
+    style.id = 'zaloAdminFloatStyles';
+    style.textContent = `
+      .zalo-float-btn {
+        position: fixed;
+        right: 22px;
+        bottom: 24px;
+        z-index: 1050;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #0068ff;
+        box-shadow: 0 10px 28px rgba(0, 104, 255, 0.34);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        animation: zaloPulse 2.4s ease-in-out infinite;
+      }
+      .zalo-float-btn:hover {
+        transform: translateY(-3px) scale(1.06);
+        box-shadow: 0 14px 34px rgba(0, 104, 255, 0.48);
+      }
+      .zalo-float-btn img {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+        border-radius: 50%;
+        display: block;
+      }
+      .zalo-float-tooltip {
+        position: absolute;
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%) translateX(6px);
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.26);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      .zalo-float-btn:hover .zalo-float-tooltip,
+      .zalo-float-btn:focus-visible .zalo-float-tooltip {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+      @keyframes zaloPulse {
+        0%, 100% { box-shadow: 0 10px 26px rgba(0, 104, 255, 0.32), 0 0 0 0 rgba(0, 104, 255, 0.35); }
+        50% { box-shadow: 0 10px 26px rgba(0, 104, 255, 0.32), 0 0 0 10px rgba(0, 104, 255, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .zalo-float-btn { animation: none; }
+      }
+      @media (max-width: 640px) {
+        .zalo-float-btn { right: 14px; bottom: 16px; width: 50px; height: 50px; }
+        .zalo-float-btn img { width: 34px; height: 34px; }
+        .zalo-float-tooltip { display: none; }
+      }
+    `;
+    document.head.append(style);
+  }
+
+  const link = document.createElement('a');
+  link.id = 'zaloAdminFloat';
+  link.className = 'zalo-float-btn';
+  link.href = `https://zalo.me/${ADMIN_ZALO_PHONE}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', 'Nhắn tin với Admin qua Zalo');
+  link.title = 'Nhắn tin với Admin qua Zalo';
+  link.innerHTML = `<img src="${baseAsset}zalo-icon.png" alt="Zalo"><span class="zalo-float-tooltip">Nhắn tin Admin qua Zalo</span>`;
+  document.body.append(link);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initAdminZaloFloatingButton);
+} else {
+  initAdminZaloFloatingButton();
+}
