@@ -368,8 +368,8 @@ function initAdminZaloFloatingButton() {
     style.textContent = `
       .zalo-float-btn {
         position: fixed;
-        right: 22px;
-        bottom: 24px;
+        right: 20px;
+        bottom: 22px;
         z-index: 1050;
         width: 56px;
         height: 56px;
@@ -389,9 +389,9 @@ function initAdminZaloFloatingButton() {
         box-shadow: 0 14px 34px rgba(0, 104, 255, 0.48);
       }
       .zalo-float-btn img {
-        width: 38px;
-        height: 38px;
-        object-fit: contain;
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
         border-radius: 50%;
         display: block;
       }
@@ -439,9 +439,9 @@ function initAdminZaloFloatingButton() {
   link.href = `https://zalo.me/${ADMIN_ZALO_PHONE}`;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', 'Nhắn tin với Admin qua Zalo');
-  link.title = 'Nhắn tin với Admin qua Zalo';
-  link.innerHTML = `<img src="${baseAsset}zalo-icon.png" alt="Zalo"><span class="zalo-float-tooltip">Nhắn tin Admin qua Zalo</span>`;
+  link.setAttribute('aria-label', 'Chat với Chăm sóc khách hàng qua Zalo');
+  link.title = 'Chat với Chăm sóc khách hàng qua Zalo';
+  link.innerHTML = `<img src="${baseAsset}zalo-icon.png" alt="Zalo"><span class="zalo-float-tooltip">Chat Chăm sóc khách hàng qua Zalo</span>`;
   document.body.append(link);
 }
 

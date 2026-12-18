@@ -1385,7 +1385,7 @@ body.home-page .footer {
 .floating-rail {
   position: fixed;
   right: 20px;
-  bottom: 28px;
+  bottom: 96px;
   z-index: 90;
   display: flex;
   flex-direction: column;
