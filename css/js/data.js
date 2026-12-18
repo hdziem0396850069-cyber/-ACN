@@ -93,6 +93,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Outsourcing, AI, Cloud & Chuyển đổi số',
     DiaChi: 'Khu Công nghệ cao, TP. Thủ Đức, TP.HCM',
     MoTa: 'Công ty phần mềm toàn cầu thuộc Tập đoàn FPT, chuyên cung cấp giải pháp chuyển đổi số, AI, Cloud và phát triển phần mềm cho khách hàng quốc tế.',
+    Lat: 10.8506, Lng: 106.798,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -101,6 +102,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Internet, Zalo, Game, Fintech & Cloud',
     DiaChi: 'VNG Campus, KCX Tân Thuận, Quận 7, TP.HCM',
     MoTa: 'Kỳ lân công nghệ hàng đầu Việt Nam sở hữu hệ sinh thái Zalo, ZaloPay, VNGGames và VNG Cloud, môi trường sáng tạo dành cho kỹ sư trẻ.',
+    Lat: 10.7575, Lng: 106.7453,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -109,6 +111,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Thương mại điện tử & Logistics công nghệ',
     DiaChi: 'Tòa nhà Viettel, Quận 10, TP.HCM',
     MoTa: 'Nền tảng thương mại điện tử nội địa nổi bật với dịch vụ giao nhanh TikiNOW, tập trung mạnh vào dữ liệu lớn, hệ thống đề xuất và ứng dụng di động.',
+    Lat: 10.7769, Lng: 106.6803,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -117,6 +120,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'E-Commerce, Data Analytics & Backend Scale',
     DiaChi: 'Saigon Centre, Quận 1, TP.HCM',
     MoTa: 'Sàn thương mại điện tử hàng đầu Đông Nam Á thuộc Sea Group, sở hữu hệ thống chịu tải cao, đội ngũ Data và Engineering chuyên sâu.',
+    Lat: 10.7731, Lng: 106.701,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -125,6 +129,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phần mềm SaaS, Kế toán & Quản trị doanh nghiệp',
     DiaChi: 'Tòa nhà Technosoft, Cầu Giấy, Hà Nội',
     MoTa: 'Doanh nghiệp công nghệ Việt Nam tiên phong phát triển nền tảng quản trị doanh nghiệp hợp nhất MISA AMIS phục vụ hàng trăm nghìn tổ chức.',
+    Lat: 21.0285, Lng: 105.783,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -133,6 +138,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phát triển phần mềm, AI & Cloud Services',
     DiaChi: 'CMC Tower, Cầu Giấy, Hà Nội',
     MoTa: 'Đơn vị cung cấp dịch vụ CNTT toàn cầu của Tập đoàn CMC, triển khai dự án phần mềm và trí tuệ nhân tạo cho thị trường Nhật Bản, Mỹ, châu Âu.',
+    Lat: 21.0315, Lng: 105.7826,
     MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -141,6 +147,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Chuyển đổi số, An ninh mạng & Hạ tầng Cloud',
     DiaChi: 'Khu đô thị mới Cầu Giấy, Hà Nội / Hải Phòng',
     MoTa: 'Tổng Công ty Giải pháp Doanh nghiệp Viettel, tiên phong xây dựng chính phủ số, đô thị thông minh, dữ liệu lớn và an toàn thông tin quốc gia.',
+    Lat: 20.8449, Lng: 106.6881,
     MaTinhThanh: 5, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -149,6 +156,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Viễn thông, Cloud, IoT & Giải pháp Chính phủ số',
     DiaChi: '57 Huỳnh Thúc Kháng, Đống Đa, Hà Nội',
     MoTa: 'Công ty Công nghệ Thông tin VNPT trực thuộc Tập đoàn VNPT, chuyên nghiên cứu phát triển hệ sinh thái nền tảng số, hạ tầng cloud và bảo mật.',
+    Lat: 21.0168, Lng: 105.8105,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -157,6 +165,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Thương mại điện tử & Nền tảng Frontend/Mobile',
     DiaChi: 'Saigon Centre, Quận 1, TP.HCM',
     MoTa: 'Thành viên Tập đoàn Alibaba tại Đông Nam Á, ứng dụng công nghệ tìm kiếm, AI và hạ tầng thương mại điện tử hiện đại.',
+    Lat: 10.7733, Lng: 106.7012,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -165,6 +174,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Software Engineering, QA Automation & Product',
     DiaChi: '123 Cộng Hòa, Tân Bình, TP.HCM',
     MoTa: 'Công ty kỹ thuật phần mềm chuẩn Mỹ hàng đầu tại Việt Nam, nổi tiếng với văn hóa kỹ sư cởi mở, chương trình thực tập bài bản và sản phẩm Katalon.',
+    Lat: 10.8012, Lng: 106.6525,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -173,6 +183,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phát triển phần mềm, QA Testing & Tư vấn CNTT',
     DiaChi: 'Tòa nhà VietinBank, Hải Châu, Đà Nẵng',
     MoTa: 'Doanh nghiệp công nghệ toàn cầu với hơn 20 năm kinh nghiệm phát triển phần mềm, kiểm thử và chuyển đổi số cho các tập đoàn đa quốc gia.',
+    Lat: 16.0678, Lng: 108.2208,
     MaTinhThanh: 3, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -181,6 +192,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Data Engineering, Smart Factory & Cloud',
     DiaChi: 'PVI Tower, Cầu Giấy, Hà Nội',
     MoTa: 'Công ty giải pháp CNTT thuộc Tập đoàn Samsung, chuyên về nền tảng dữ liệu lớn, nhà máy thông minh, logistics số và bảo mật doanh nghiệp.',
+    Lat: 21.0267, Lng: 105.7885,
     MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -189,6 +201,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Embedded Software, Automotive & IoT',
     DiaChi: 'eTown 2, Tân Bình, TP.HCM / KCN Long Thành, Đồng Nai',
     MoTa: 'Trung tâm Phần mềm và Kỹ thuật Bosch (BGSW), dẫn đầu về lập trình nhúng, công nghệ ô tô thông minh, AIoT và giải pháp công nghiệp 4.0.',
+    Lat: 10.7931, Lng: 106.9535,
     MaTinhThanh: 29, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -197,6 +210,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Game Development, Unity / C++ & Đồ họa 3D',
     DiaChi: 'eTown 2, Tân Bình, TP.HCM',
     MoTa: 'Studio phát triển game hàng đầu thế giới tại Việt Nam, sản xuất các tựa game đa nền tảng nổi tiếng như Asphalt, Minion Rush và Disney.',
+    Lat: 10.8021, Lng: 106.6406,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -205,6 +219,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'AI Research, NLP, Computer Vision & Big Data',
     DiaChi: 'Khu đô thị Times City, Hai Bà Trưng, Hà Nội',
     MoTa: 'Công ty công nghệ thuộc Tập đoàn Vingroup, chuyên nghiên cứu và ứng dụng AI tạo sinh (ViGPT), xử lý ngôn ngữ tự nhiên và thị giác máy tính.',
+    Lat: 20.9953, Lng: 105.8685,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -213,6 +228,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Fullstack Web, Blockchain/Web3 & AI Solutions',
     DiaChi: 'CIC Tower, Cầu Giấy, Hà Nội',
     MoTa: 'Tập đoàn công nghệ phát triển nhanh tại Việt Nam, chuyên cung cấp dịch vụ phát triển Web/Mobile, Blockchain, Web3 và giải pháp AI toàn cầu.',
+    Lat: 21.0165, Lng: 105.792,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -221,6 +237,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Fintech, Siêu ứng dụng thanh toán & AI',
     DiaChi: 'Tòa nhà Phú Mỹ Hưng, Quận 7, TP.HCM',
     MoTa: 'Siêu ứng dụng tài chính hàng đầu Việt Nam phục vụ hơn 30 triệu người dùng, tiên phong ứng dụng AI, Big Data và kiến trúc Microservices quy mô lớn.',
+    Lat: 10.7292, Lng: 106.7217,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -229,6 +246,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Ví điện tử, Thanh toán số & Core Fintech',
     DiaChi: 'VNG Campus, KCX Tân Thuận, Quận 7, TP.HCM',
     MoTa: 'Nền tảng thanh toán số thuộc hệ sinh thái VNG, chuyên xử lý giao dịch thời gian thực tốc độ cao, bảo mật tài chính và tích hợp ngân hàng mở.',
+    Lat: 10.7579, Lng: 106.7458,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -237,6 +255,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Siêu ứng dụng, Bản đồ số, AI & Data Platform',
     DiaChi: 'Mapletree Business Centre, Quận 7, TP.HCM',
     MoTa: 'Trung tâm R&D của siêu ứng dụng hàng đầu Đông Nam Á tại Việt Nam, tập trung vào định tuyến thời gian thực, Machine Learning và hạ tầng dữ liệu lớn.',
+    Lat: 10.7298, Lng: 106.7042,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -245,6 +264,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Nền tảng gọi xe, Giao vận & Dịch vụ tài chính',
     DiaChi: 'Tòa nhà SaiGon Finance Center, Quận 1, TP.HCM',
     MoTa: 'Công ty công nghệ Việt phát triển siêu ứng dụng đa dịch vụ Be, mạnh về kỹ thuật Backend phân tán, tối ưu bản đồ và phân tích dữ liệu vận hành.',
+    Lat: 10.7764, Lng: 106.7036,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -253,6 +273,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Hạ tầng thanh toán QR, Mobile Banking & Fintech',
     DiaChi: '22 Láng Hạ, Đống Đa, Hà Nội',
     MoTa: 'Đơn vị dẫn đầu lĩnh vực thanh toán điện tử tại Việt Nam với hệ sinh thái VNPAY-QR và giải pháp Mobile Banking cho hơn 40 ngân hàng.',
+    Lat: 21.0147, Lng: 105.813,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -261,6 +282,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Outsourcing, Viễn thông, IoT & AI/Data',
     DiaChi: 'Công viên Phần mềm Quang Trung, Quận 12, TP.HCM',
     MoTa: 'Một trong những công ty phần mềm lớn nhất Việt Nam với hơn 25 năm kinh nghiệm, có trung tâm đào tạo thực tập sinh IT quy mô lớn mỗi năm.',
+    Lat: 10.8529, Lng: 106.6272,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -269,6 +291,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Automation Testing Platform & AI QA',
     DiaChi: '123 Cộng Hòa, Tân Bình, TP.HCM',
     MoTa: 'Công ty phát triển sản phẩm kiểm thử tự động hàng đầu thế giới được tin dùng bởi hơn 30.000 doanh nghiệp toàn cầu, ứng dụng sâu AI vào QA.',
+    Lat: 10.8015, Lng: 106.6528,
     MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -277,6 +300,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Trình duyệt, Công cụ tìm kiếm, AI & Big Data',
     DiaChi: 'Tòa nhà HITTC, Cầu Giấy, Hà Nội',
     MoTa: 'Nền tảng trình duyệt và công cụ tìm kiếm Make in Vietnam với hàng chục triệu người dùng, chú trọng xử lý ngôn ngữ tiếng Việt và hệ thống phân tán.',
+    Lat: 21.0365, Lng: 105.7817,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -285,6 +309,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Hệ sinh thái công nghệ bán lẻ, Tài chính & PropTech',
     DiaChi: 'Tòa nhà TechnoPark, Gia Lâm, Hà Nội',
     MoTa: 'Tập đoàn công nghệ xây dựng hệ sinh thái số lớn nhất Việt Nam gồm VinShop, VinID và OneHousing với hạ tầng Cloud và Data hiện đại.',
+    Lat: 20.9936, Lng: 105.9437,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -293,6 +318,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Ngân hàng số, Cloud AWS, Data & Core Banking',
     DiaChi: '6 Quang Trung, Hoàn Kiếm, Hà Nội',
     MoTa: 'Khối Công nghệ và Dữ liệu của Techcombank, tiên phong chuyển đổi Cloud-first, xây dựng ngân hàng số thế hệ mới và nền tảng phân tích dữ liệu thời gian thực.',
+    Lat: 21.0243, Lng: 105.8498,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -301,6 +327,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Ngân hàng số, Microservices, AI & An ninh mạng',
     DiaChi: '18 Lê Văn Lương, Cầu Giấy, Hà Nội',
     MoTa: 'Doanh nghiệp số dẫn đầu ngành tài chính Việt Nam với App MBBank hơn 25 triệu khách hàng, vận hành hệ thống microservices và bảo mật chuẩn quốc tế.',
+    Lat: 21.0067, Lng: 105.8054,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -309,6 +336,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Digital Banking, DevOps, Data Science & Mobile',
     DiaChi: '89 Láng Hạ, Đống Đa, Hà Nội',
     MoTa: 'Trung tâm công nghệ của VPBank tập trung xây dựng nền tảng ngân hàng số VPBank NEO, tự động hóa DevOps và ứng dụng AI trong quản trị rủi ro.',
+    Lat: 21.0156, Lng: 105.8124,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -317,6 +345,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Ngân hàng số, FinTech & Phát triển ứng dụng',
     DiaChi: '442 Nguyễn Thị Minh Khai, Quận 3, TP.HCM',
     MoTa: 'Đơn vị công nghệ số của Ngân hàng Á Châu (ACB), phát triển hệ sinh thái ACB ONE, tự động hóa quy trình và trải nghiệm tài chính thông minh.',
+    Lat: 10.7717, Lng: 106.6852,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -325,6 +354,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phát triển phần mềm, AI, Cloud & Thị trường Nhật Bản',
     DiaChi: 'Tòa nhà Sông Đà, Nam Từ Liêm, Hà Nội',
     MoTa: 'Doanh nghiệp CNTT hàng đầu Việt Nam hợp tác sâu rộng với thị trường Nhật Bản và quốc tế, có chương trình đào tạo thực tập sinh Rikkei Academy bài bản.',
+    Lat: 21.0159, Lng: 105.781,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -333,6 +363,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Hạ tầng thanh toán liên ngân hàng & Bảo mật Core',
     DiaChi: 'Tòa nhà Pacific Place, Hoàn Kiếm, Hà Nội',
     MoTa: 'Công ty Cổ phần Thanh toán Quốc gia Việt Nam vận hành mạng lưới chuyển mạch tài chính VietQR và thanh toán nhanh 24/7 trên toàn quốc.',
+    Lat: 21.0249, Lng: 105.8469,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -341,6 +372,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Digital Creative Studio, Web/Mobile & Product Design',
     DiaChi: 'Tòa nhà Keangnam, Nam Từ Liêm, Hà Nội',
     MoTa: 'Digital Creative Studio Nhật Bản tại Việt Nam nổi tiếng với văn hóa kỹ sư sáng tạo, chương trình thực tập Web/Mobile và thiết kế sản phẩm chuyên nghiệp.',
+    Lat: 21.017, Lng: 105.784,
     MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -349,6 +381,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Kỹ thuật phần mềm châu Âu, PHP/Node.js, Cloud & QA',
     DiaChi: 'Tòa nhà Deutsches Haus, Quận 1, TP.HCM',
     MoTa: 'Tập đoàn công nghệ đến từ Đức chuyên xây dựng đội ngũ kỹ sư phần mềm chuẩn châu Âu cho các startup và doanh nghiệp thương mại điện tử toàn cầu.',
+    Lat: 10.7818, Lng: 106.7003,
     MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -357,6 +390,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Công nghệ ngân hàng toàn cầu, Cloud, React & Java',
     DiaChi: 'Tòa nhà Etown Central, Quận 4, TP.HCM',
     MoTa: 'Trung tâm Đổi mới Sáng tạo của Ngân hàng Quốc gia Úc (NAB) tại Việt Nam, nổi bật với chương trình StarCamp dành cho sinh viên công nghệ xuất sắc.',
+    Lat: 10.764, Lng: 106.7051,
     MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -365,6 +399,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phát triển phần mềm Agile, Java/.NET & Data',
     DiaChi: 'Tòa nhà Toyota Cần Thơ, Ninh Kiều, Cần Thơ',
     MoTa: 'Công ty phần mềm Thụy Sĩ tiên phong áp dụng quy trình Agile/Scrum chuẩn quốc tế với các văn phòng phát triển tại TP.HCM, Đà Nẵng và Cần Thơ.',
+    Lat: 10.0342, Lng: 105.7745,
     MaTinhThanh: 4, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -373,6 +408,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Nền tảng thương mại điện tử Omnichannel & SaaS',
     DiaChi: 'Tòa nhà Flemington, Quận 11, TP.HCM',
     MoTa: 'Công ty công nghệ cung cấp giải pháp bán hàng đa kênh Omnichannel và Social Commerce cho hơn 50.000 doanh nghiệp bán lẻ tại Việt Nam.',
+    Lat: 10.7646, Lng: 106.6562,
     MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -381,6 +417,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Nền tảng SaaS quản trị doanh nghiệp & Tự động hóa',
     DiaChi: 'Tòa nhà Autumn, Đống Đa, Hà Nội',
     MoTa: 'Nền tảng SaaS quản trị doanh nghiệp phổ biến nhất Việt Nam thuộc hệ sinh thái FPT, tập trung vào kiến trúc web hiệu năng cao và tự động hóa quy trình.',
+    Lat: 21.0112, Lng: 105.8225,
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -389,6 +426,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phần mềm quản lý bán hàng SaaS, Mobile & POS',
     DiaChi: 'Tòa nhà 1B Yết Kiêu, Hoàn Kiếm, Hà Nội',
     MoTa: 'Phần mềm quản lý bán hàng phổ biến nhất cho doanh nghiệp vừa và nhỏ tại Việt Nam với hơn 250.000 cửa hàng đang vận hành mỗi ngày.',
+    Lat: 21.0218, Lng: 105.8434,
     MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -397,6 +435,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Viễn thông 5G, Embedded Linux, C++ & Cloud',
     DiaChi: '121/137 Lê Lợi, Quận 1, TP.HCM',
     MoTa: 'Trung tâm kỹ thuật phần mềm quốc tế thuộc Endava, chuyên phát triển hệ thống viễn thông 5G, phần mềm nhúng thời gian thực và giải pháp Cloud-native.',
+    Lat: 10.7736, Lng: 106.7001,
     MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
   },
   {
@@ -405,6 +444,7 @@ const DOANH_NGHIEP = [
     LinhVucChinh: 'Phát triển phần mềm, .NET/React, AI & QA',
     DiaChi: 'Tòa nhà F.Home, Hải Châu, Đà Nẵng',
     MoTa: 'Công ty phát triển phần mềm quốc tế có trụ sở tại TP.HCM, Đà Nẵng và Hà Nội, chuyên về .NET, ReactJS, AI/Data và kiểm thử tự động.',
+    Lat: 16.0748, Lng: 108.2216,
     MaTinhThanh: 3, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   }
 ];

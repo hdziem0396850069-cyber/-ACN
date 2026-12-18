@@ -48,6 +48,7 @@
 
   <script src="../css/js/data.js?v=5"></script>
   <script src="../css/js/common.js?v=8"></script>
+  <script src="../css/js/gps-map.js?v=1"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
   <script>
     const provinceSelect = document.getElementById('companyProvince');
@@ -94,8 +95,15 @@
             <p><i class="fas fa-map-marker-alt"></i> ${tinh ? tinh.TenTinhThanh : ''}</p>
             <p><i class="fas fa-users"></i> Quy mô: ${dn.QuyMo}</p>
             <p class="so-tin">${soTin} tin đang tuyển</p>
+            ${(() => {
+              const loc = window.GPSMap?.getStudentLocation?.();
+              if (!loc || !Number.isFinite(dn.Lat) || !Number.isFinite(dn.Lng)) return '';
+              const prox = GPSMap.evaluateProximity(GPSMap.haversineKm(loc.lat, loc.lng, dn.Lat, dn.Lng));
+              return `<p style="margin-top:6px;"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${prox.bg};color:${prox.color};"><i class="fas fa-location-dot"></i> Cách bạn ${prox.kmText} (${prox.timeText})</span></p>`;
+            })()}
             <div class="company-actions">
               <a href="viec-lam.html?company=${dn.MaDoanhNghiep}" class="btn btn-outline">Xem việc làm</a>
+              <button type="button" class="btn btn-outline" style="border-color:#059669;color:#047857;" onclick="GPSMap.openCompanySatelliteModal(DOANH_NGHIEP.find(c => c.MaDoanhNghiep === ${dn.MaDoanhNghiep}))"><i class="fas fa-satellite"></i> Xem vị trí vệ tinh</button>
               <div class="company-social-row">
                 ${dn.LinkFanpage ? `<a href="${dn.LinkFanpage}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fab fa-facebook"></i> Fanpage</a>` : ''}
                 ${dn.LinkWebsite ? `<a href="${dn.LinkWebsite}" target="_blank" rel="noopener noreferrer" class="btn btn-website"><i class="fas fa-globe"></i> Website</a>` : ''}

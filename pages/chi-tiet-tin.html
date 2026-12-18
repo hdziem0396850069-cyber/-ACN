@@ -33,6 +33,7 @@
 
   <script src="../css/js/data.js?v=5"></script>
   <script src="../css/js/common.js?v=8"></script>
+  <script src="../css/js/gps-map.js?v=1"></script>
   <script src="../css/js/ai-assistant.js?v=6"></script>
   <script>
     const id = +(getQueryParam('id') || 1);
@@ -103,6 +104,11 @@
               ${job.KyNang.map(k => `<span class="skill-tag">${escapeHTML(k)}</span>`).join('')}
             </div>
           </div>
+
+          <div class="detail-section" id="jobSatelliteSection">
+            <h3><i class="fas fa-satellite" style="color:#059669;"></i> Vị trí công ty trên vệ tinh & Khoảng cách từ chỗ ở của bạn</h3>
+            <div id="jobSatelliteMapContainer"></div>
+          </div>
         </div>
 
         <aside class="detail-sidebar">
@@ -120,6 +126,9 @@
               : `<button id="applyJobBtn" data-job-id="${Number(job.MaTin)}" class="btn btn-primary" style="width:100%;margin-top:16px;">
                    <i class="fas fa-paper-plane"></i> Ứng tuyển ngay
                  </button>
+                 <button type="button" id="openSatelliteBtn" class="btn btn-outline" style="width:100%;margin-top:8px;border-color:#059669;color:#047857;">
+                   <i class="fas fa-satellite"></i> Xem vị trí vệ tinh
+                 </button>
                  <button class="btn btn-outline ${isSaved ? 'saved' : ''}" style="width:100%;margin-top:8px;" aria-pressed="${isSaved}" onclick="toggleSave(this, ${Number(job.MaTin)})">
                    <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i> <span data-save-label>${isSaved ? 'Đã lưu' : 'Lưu tin'}</span>
                  </button>`}
@@ -133,8 +142,15 @@
         </aside>
       </div>
     `;
+    if (window.GPSMap) {
+      const satContainer = document.getElementById('jobSatelliteMapContainer');
+      if (satContainer) GPSMap.renderCompanyDistanceWidget(satContainer, job);
+      document.getElementById('openSatelliteBtn')?.addEventListener('click', () => {
+        GPSMap.openCompanySatelliteModal(job);
+      });
+    }
   </script>
-  <script src="../css/js/portal.js?v=26"></script>
+  <script src="../css/js/portal.js?v=27"></script>
   <style>
     .detail-layout { display: grid; grid-template-columns: 1fr 350px; gap: 24px; align-items: start; }
     .detail-main { background: white; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; }

@@ -889,6 +889,7 @@
         <div class="don-card-actions">
           ${aiScore != null ? `<span class="diem"><i class="fas fa-wand-magic-sparkles"></i> AI: ${escapeHtml(aiScore)}/100</span>` : ''}
           <div class="don-card-buttons">
+            <button class="btn btn-outline" data-app-map="${escapeHtml(item.MaDon)}" style="border-color:#059669;color:#047857;"><i class="fas fa-satellite"></i> Vị trí vệ tinh</button>
             <button class="btn btn-outline" data-app-detail="${escapeHtml(item.MaDon)}"><i class="fas fa-eye"></i> Chi tiết</button>
             ${canModify ? `<button class="btn btn-outline" data-app-edit="${escapeHtml(item.MaDon)}"><i class="fas fa-pen"></i> Sửa đơn</button>` : ''}
             <button class="btn btn-outline" data-app-chat="${escapeHtml(item.MaDon)}"><i class="fas fa-comment"></i> Chat</button>
@@ -1053,6 +1054,15 @@
       const withdraw = event.target.closest('[data-app-withdraw]');
       if (withdraw) {
         confirmApplicationWithdrawal(withdraw.dataset.appWithdraw, studentApplications, nextStatus => loadAndRender(nextStatus));
+        return;
+      }
+      const mapBtn = event.target.closest('[data-app-map]');
+      if (mapBtn && window.GPSMap) {
+        const item = studentApplications.find(app => String(app.MaDon) === mapBtn.dataset.appMap);
+        if (item) {
+          const matchedJob = jobs().find(j => Number(j.MaTin) === Number(item.MaTin));
+          GPSMap.openCompanySatelliteModal(matchedJob || { TenDoanhNghiep: item.TenDoanhNghiep });
+        }
         return;
       }
       if (chatBtn) {
@@ -1224,6 +1234,76 @@
         updateButtonLabel();
         toast('Đã gửi đơn ứng tuyển thành công!');
       });
+
+      // Chèn thông tin khoảng cách GPS & nút xem bản đồ vệ tinh ngay trong cửa sổ ứng tuyển
+      if (window.GPSMap) {
+        const fieldsBox = document.querySelector('.portal-modal .portal-fields');
+        const company = GPSMap.findCompanyForJob(job);
+        if (fieldsBox && company) {
+          GPSMap.injectStyles();
+          const banner = document.createElement('div');
+          banner.className = 'gps-apply-banner';
+          const renderBanner = () => {
+            const loc = GPSMap.getStudentLocation();
+            if (loc) {
+              const km = GPSMap.haversineKm(loc.lat, loc.lng, Number(company.Lat), Number(company.Lng));
+              const prox = GPSMap.evaluateProximity(km);
+              banner.innerHTML = `
+                <div class="gps-apply-banner-row">
+                  <div>
+                    <strong><i class="fas fa-satellite" style="color:#059669;"></i> Vị trí công ty:</strong> ${escapeHtml(company.DiaChi || job.TenTinhThanh)}<br>
+                    <span style="font-size:12px;color:#475569;"><i class="fas fa-house-user" style="color:#059669;"></i> Từ chỗ ở của bạn: <strong>${escapeHtml(loc.address)}</strong></span>
+                  </div>
+                  <span class="gps-prox-pill" style="background:${prox.bg};color:${prox.color};border-color:${prox.border};">${prox.kmText} · ${prox.timeText} · ${prox.label}</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" class="btn btn-outline" data-apply-open-sat style="padding:5px 10px;font-size:12px;border-color:#059669;color:#047857;">
+                    <i class="fas fa-satellite"></i> Xem trên bản đồ vệ tinh
+                  </button>
+                  <button type="button" class="btn btn-outline" data-apply-detect-gps style="padding:5px 10px;font-size:12px;">
+                    <i class="fas fa-location-crosshairs"></i> Cập nhật GPS
+                  </button>
+                </div>
+              `;
+            } else {
+              banner.innerHTML = `
+                <div class="gps-apply-banner-row">
+                  <div>
+                    <strong><i class="fas fa-satellite" style="color:#059669;"></i> Vị trí công ty:</strong> ${escapeHtml(company.DiaChi || job.TenTinhThanh)}<br>
+                    <span style="font-size:12px;color:#b45309;"><i class="fas fa-circle-info"></i> Bấm định vị GPS để xem công ty có gần chỗ ở hiện tại của bạn không.</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" class="btn btn-primary" data-apply-detect-gps style="padding:5px 10px;font-size:12px;">
+                    <i class="fas fa-location-crosshairs"></i> Định vị GPS ngay
+                  </button>
+                  <button type="button" class="btn btn-outline" data-apply-open-sat style="padding:5px 10px;font-size:12px;border-color:#059669;color:#047857;">
+                    <i class="fas fa-satellite"></i> Xem vệ tinh công ty
+                  </button>
+                </div>
+              `;
+            }
+            banner.querySelector('[data-apply-open-sat]')?.addEventListener('click', () => {
+              GPSMap.openCompanySatelliteModal(company);
+            });
+            banner.querySelector('[data-apply-detect-gps]')?.addEventListener('click', async e => {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lấy GPS...';
+              try {
+                const detected = await GPSMap.detectCurrentGPS();
+                GPSMap.saveStudentLocation(detected);
+                renderBanner();
+              } catch (err) {
+                toast(err.message, 'error');
+                renderBanner();
+              }
+            });
+          };
+          renderBanner();
+          fieldsBox.prepend(banner);
+        }
+      }
     });
   }
 
