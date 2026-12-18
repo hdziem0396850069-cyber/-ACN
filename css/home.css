@@ -1575,35 +1575,14 @@ body.home-page .footer {
   position: relative;
   display: flex;
   justify-content: center;
-  min-height: 46px;
-}
-.google-login-button::before {
-  content: 'G';
-  position: absolute;
-  z-index: 2;
-  left: calc(50% - 178px);
-  top: 50%;
-  transform: translateY(-50%);
-  color: #4285f4;
-  font: 700 20px Arial, sans-serif;
-  pointer-events: none;
-}
-.google-login-button::after {
-  content: 'Đăng nhập với Google';
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid #1a73e8;
-  border-radius: 4px;
-  background: #eef5ff;
-  color: #3c4043;
-  font: 600 16px Arial, sans-serif;
-  pointer-events: none;
+  width: 100%;
+  min-height: 44px;
 }
-.google-login-button iframe { max-width: 100%; }
+.google-login-button iframe {
+  max-width: 100% !important;
+  margin: 0 auto !important;
+}
 .auth-mode-switch {
   display: block;
   width: 100%;

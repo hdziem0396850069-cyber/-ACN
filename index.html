@@ -6,7 +6,7 @@
   <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=15">
+  <link rel="stylesheet" href="css/home.css?v=16">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -743,7 +743,7 @@
       window.google.accounts.id.initialize({ client_id: googleClientId, callback: handleGoogleCredential });
       window.google.accounts.id.renderButton(googleLoginButton, {
         type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
-        shape: 'rectangular', width: 420, logo_alignment: 'left', locale: 'vi'
+        shape: 'rectangular', width: 340, logo_alignment: 'center', locale: 'vi'
       });
       googleLoginGroup.classList.toggle(
         'hidden', authForm.dataset.mode === 'register' || authForm.dataset.role !== 'student' || Boolean(authForm.dataset.accountPortal)
