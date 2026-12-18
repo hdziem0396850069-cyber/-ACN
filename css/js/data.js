@@ -949,6 +949,1346 @@ const TIN_TUYEN_DUNG = [
     HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
     SoLuong: 5, HanNop: '2027-04-12', TrangThai: 'DANG_TUYEN', LuotXem: 1340, NgayTao: '2026-12-18',
     KyNang: ['C#', 'ASP.NET', 'ReactJS', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 51, TieuDe: 'Thực tập sinh Mobile Android (Kotlin) - Siêu ứng dụng',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1203, NgayTao: '2026-12-14',
+    KyNang: ['Kotlin / Android', 'Java', 'Git']
+  },
+  {
+    MaTin: 52, TieuDe: 'Mobile iOS Intern (Swift / SwiftUI)',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1276, NgayTao: '2026-12-15',
+    KyNang: ['Swift / iOS', 'Git', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 53, TieuDe: 'Thực tập sinh AI / Generative AI & LLM',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 3, TenLinhVuc: 'Trí tuệ nhân tạo / Machine Learning',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1349, NgayTao: '2026-12-16',
+    KyNang: ['Python', 'Machine Learning', 'Git']
+  },
+  {
+    MaTin: 54, TieuDe: 'AI Engineer Intern (NLP & Recommendation)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 3, TenLinhVuc: 'Trí tuệ nhân tạo / Machine Learning',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 6, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 442, NgayTao: '2026-12-17',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 55, TieuDe: 'Thực tập sinh Machine Learning (Fintech Risk)',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 3, TenLinhVuc: 'Trí tuệ nhân tạo / Machine Learning',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 515, NgayTao: '2026-12-18',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 56, TieuDe: 'Data Engineer Intern (ETL & Big Data)',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst / Data Engineer)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 3, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 588, NgayTao: '2026-12-10',
+    KyNang: ['Python', 'SQL', 'Docker']
+  },
+  {
+    MaTin: 57, TieuDe: 'Thực tập sinh Data Analyst (Digital Banking)',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst / Data Engineer)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 661, NgayTao: '2026-12-12',
+    KyNang: ['SQL', 'Power BI', 'Python']
+  },
+  {
+    MaTin: 58, TieuDe: 'Data Analyst Intern (Zalo / Game Analytics)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst / Data Engineer)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 734, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'Python', 'Power BI']
+  },
+  {
+    MaTin: 59, TieuDe: 'Thực tập sinh QA / Software Tester (Katalon)',
+    MaDoanhNghiep: 23, TenDoanhNghiep: 'Katalon',
+    LinkLogo: 'assets/logos/katalon.svg',
+    MaLinhVuc: 5, TenLinhVuc: 'Kiểm thử phần mềm (Tester / QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 807, NgayTao: '2026-12-15',
+    KyNang: ['Manual Testing', 'Selenium', 'Git']
+  },
+  {
+    MaTin: 60, TieuDe: 'Intern Kiểm thử phần mềm (Manual & API Testing)',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 5, TenLinhVuc: 'Kiểm thử phần mềm (Tester / QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 2, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 880, NgayTao: '2026-12-16',
+    KyNang: ['Manual Testing', 'SQL', 'Git']
+  },
+  {
+    MaTin: 61, TieuDe: 'QA / Tester Intern (Web & Mobile App)',
+    MaDoanhNghiep: 40, TenDoanhNghiep: 'Orient Software',
+    LinkLogo: 'assets/logos/orient.svg',
+    MaLinhVuc: 5, TenLinhVuc: 'Kiểm thử phần mềm (Tester / QA)',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 3, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 953, NgayTao: '2026-12-17',
+    KyNang: ['Manual Testing', 'Selenium', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 62, TieuDe: 'Thực tập sinh DevOps / CI-CD Pipeline',
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology',
+    LinkLogo: 'assets/logos/vpbank.svg',
+    MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud Computing',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1026, NgayTao: '2026-12-18',
+    KyNang: ['Docker', 'Linux', 'Git']
+  },
+  {
+    MaTin: 63, TieuDe: 'DevOps & AWS Cloud Intern',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud Computing',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 5, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1099, NgayTao: '2026-12-10',
+    KyNang: ['Docker', 'Linux', 'Python']
+  },
+  {
+    MaTin: 64, TieuDe: 'Platform & DevOps Engineer Intern',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud Computing',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 6, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1172, NgayTao: '2026-12-12',
+    KyNang: ['Docker', 'Linux', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 65, TieuDe: 'Intern DevOps / Container & Kubernetes',
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global',
+    LinkLogo: 'assets/logos/cmc.png',
+    MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud Computing',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1245, NgayTao: '2026-12-14',
+    KyNang: ['Docker', 'Linux', 'Git']
+  },
+  {
+    MaTin: 66, TieuDe: 'Thực tập sinh An toàn thông tin (SOC Analyst)',
+    MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT',
+    LinkLogo: 'assets/logos/vnpt.png',
+    MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1318, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'Python', 'Git']
+  },
+  {
+    MaTin: 67, TieuDe: 'Cyber Security Intern (Bảo mật hạ tầng thanh toán)',
+    MaDoanhNghiep: 31, TenDoanhNghiep: 'NAPAS',
+    LinkLogo: 'assets/logos/napas.svg',
+    MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1391, NgayTao: '2026-12-16',
+    KyNang: ['Linux', 'SQL', 'Python']
+  },
+  {
+    MaTin: 68, TieuDe: 'Information Security & Pentest Intern',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 5, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 484, NgayTao: '2026-12-17',
+    KyNang: ['Linux', 'Python', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 69, TieuDe: 'Thực tập sinh Hạ tầng mạng & Viễn thông',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support',
+    MaTinhThanh: 5, TenTinhThanh: 'Hải Phòng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 6, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 557, NgayTao: '2026-12-18',
+    KyNang: ['Linux', 'Git']
+  },
+  {
+    MaTin: 70, TieuDe: 'Intern Quản trị mạng & Hệ thống (Network Ops)',
+    MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT',
+    LinkLogo: 'assets/logos/vnpt.png',
+    MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 2, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 630, NgayTao: '2026-12-10',
+    KyNang: ['Linux', 'Docker']
+  },
+  {
+    MaTin: 71, TieuDe: 'Thực tập sinh IT Support & Infrastructure',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-4 triệu',
+    SoLuong: 3, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 703, NgayTao: '2026-12-12',
+    KyNang: ['Linux', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 72, TieuDe: 'Network & Telecom Infrastructure Intern',
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions',
+    LinkLogo: 'assets/logos/tma.svg',
+    MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 776, NgayTao: '2026-12-14',
+    KyNang: ['Linux', 'Python', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 73, TieuDe: 'Thực tập sinh Hệ thống mạng & IT Support',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-4 triệu',
+    SoLuong: 5, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 849, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'SQL']
+  },
+  {
+    MaTin: 74, TieuDe: 'Thực tập sinh Lập trình Game Unity (C#)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 922, NgayTao: '2026-12-16',
+    KyNang: ['C#', 'Git', 'Cấu trúc dữ liệu & giải thuật']
+  },
+  {
+    MaTin: 75, TieuDe: 'Intern Game Developer (Unity / 3D Graphics)',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 995, NgayTao: '2026-12-17',
+    KyNang: ['C#', 'Git', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 76, TieuDe: 'Unity / Mobile Game Developer Intern',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1068, NgayTao: '2026-12-18',
+    KyNang: ['C#', 'Git']
+  },
+  {
+    MaTin: 77, TieuDe: 'Thực tập sinh Đồ họa Game & Interactive 3D',
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)',
+    LinkLogo: 'assets/logos/sunasterisk.svg',
+    MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 4, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1141, NgayTao: '2026-12-10',
+    KyNang: ['C#', 'Figma', 'Git']
+  },
+  {
+    MaTin: 78, TieuDe: 'Game & Graphics Programming Intern (C#/C++)',
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions',
+    LinkLogo: 'assets/logos/tma.svg',
+    MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1214, NgayTao: '2026-12-12',
+    KyNang: ['C#', 'Cấu trúc dữ liệu & giải thuật', 'Git']
+  },
+  {
+    MaTin: 79, TieuDe: 'Thực tập sinh Business Analyst (BA) - Dự án phần mềm',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 6, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1287, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'Figma', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 80, TieuDe: 'IT Business Analyst Intern (ERP / SaaS)',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 2, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1360, NgayTao: '2026-12-15',
+    KyNang: ['SQL', 'Power BI', 'Figma']
+  },
+  {
+    MaTin: 81, TieuDe: 'Business Analyst / Agile Project Intern',
+    MaDoanhNghiep: 11, TenDoanhNghiep: 'NashTech',
+    LinkLogo: 'assets/logos/nashtech.png',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 453, NgayTao: '2026-12-16',
+    KyNang: ['SQL', 'Tiếng Anh giao tiếp', 'Figma']
+  },
+  {
+    MaTin: 82, TieuDe: 'Digital Banking Business Analyst Intern',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 526, NgayTao: '2026-12-17',
+    KyNang: ['SQL', 'Power BI', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 83, TieuDe: 'Product & IT Project Coordinator Intern',
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn',
+    LinkLogo: 'assets/logos/basevn.svg',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 599, NgayTao: '2026-12-18',
+    KyNang: ['SQL', 'Figma', 'Git']
+  },
+  {
+    MaTin: 84, TieuDe: 'Thực tập sinh UI/UX & Product Design (Figma)',
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)',
+    LinkLogo: 'assets/logos/sunasterisk.svg',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 672, NgayTao: '2026-12-10',
+    KyNang: ['Figma', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 85, TieuDe: 'Product Design Intern (UI/UX Fintech App)',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 745, NgayTao: '2026-12-12',
+    KyNang: ['Figma', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 86, TieuDe: 'UI/UX Designer Intern (E-Commerce Web/App)',
+    MaDoanhNghiep: 3, TenDoanhNghiep: 'Tiki Corporation',
+    LinkLogo: 'assets/logos/tiki.png',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 3, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 818, NgayTao: '2026-12-14',
+    KyNang: ['Figma', 'JavaScript']
+  },
+  {
+    MaTin: 87, TieuDe: 'Thực tập sinh Thiết kế giao diện UI/UX (Zalo)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 891, NgayTao: '2026-12-15',
+    KyNang: ['Figma']
+  },
+  {
+    MaTin: 88, TieuDe: 'UI/UX Designer Intern (Omnichannel SaaS)',
+    MaDoanhNghiep: 36, TenDoanhNghiep: 'Haravan',
+    LinkLogo: 'assets/logos/haravan.svg',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 5, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 964, NgayTao: '2026-12-16',
+    KyNang: ['Figma', 'JavaScript']
+  },
+  {
+    MaTin: 89, TieuDe: 'Thực tập sinh Embedded C/C++ & IoT Gateway',
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions',
+    LinkLogo: 'assets/logos/tma.svg',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1037, NgayTao: '2026-12-17',
+    KyNang: ['Linux', 'Python', 'Git']
+  },
+  {
+    MaTin: 90, TieuDe: 'Intern Hệ thống nhúng & Thiết bị IoT 5G',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 5, TenTinhThanh: 'Hải Phòng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1110, NgayTao: '2026-12-18',
+    KyNang: ['Linux', 'Python', 'Git']
+  },
+  {
+    MaTin: 91, TieuDe: 'Thực tập sinh IoT Platform & Smart City',
+    MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT',
+    LinkLogo: 'assets/logos/vnpt.png',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 3, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1183, NgayTao: '2026-12-10',
+    KyNang: ['Linux', 'Python', 'Docker']
+  },
+  {
+    MaTin: 92, TieuDe: 'Automotive Embedded Software Intern',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1256, NgayTao: '2026-12-12',
+    KyNang: ['Linux', 'Cấu trúc dữ liệu & giải thuật', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 93, TieuDe: 'Blockchain / Smart Contract Intern (Solidity)',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1329, NgayTao: '2026-12-14',
+    KyNang: ['JavaScript', 'Node.js', 'Git']
+  },
+  {
+    MaTin: 94, TieuDe: 'Web3 & Distributed Ledger Intern',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 422, NgayTao: '2026-12-15',
+    KyNang: ['JavaScript', 'Node.js', 'Cấu trúc dữ liệu & giải thuật']
+  },
+  {
+    MaTin: 95, TieuDe: 'Blockchain & Web3 Developer Intern',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 495, NgayTao: '2026-12-16',
+    KyNang: ['JavaScript', 'Node.js', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 96, TieuDe: 'Thực tập sinh Blockchain / DeFi & Smart Contract',
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global',
+    LinkLogo: 'assets/logos/cmc.png',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 568, NgayTao: '2026-12-17',
+    KyNang: ['JavaScript', 'Python', 'Git']
+  },
+  {
+    MaTin: 97, TieuDe: 'Web3 Fullstack Developer Intern (Ethereum/React)',
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)',
+    LinkLogo: 'assets/logos/sunasterisk.svg',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 641, NgayTao: '2026-12-18',
+    KyNang: ['ReactJS', 'Node.js', 'Git']
+  },
+  {
+    MaTin: 98, TieuDe: 'Thực tập sinh .NET / C# / ASP.NET Core',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 5, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 714, NgayTao: '2026-12-10',
+    KyNang: ['C#', 'ASP.NET', 'SQL']
+  },
+  {
+    MaTin: 99, TieuDe: 'Intern Backend .NET / Azure',
+    MaDoanhNghiep: 11, TenDoanhNghiep: 'NashTech',
+    LinkLogo: 'assets/logos/nashtech.png',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 787, NgayTao: '2026-12-12',
+    KyNang: ['C#', 'ASP.NET', 'SQL', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 100, TieuDe: 'Backend .NET Core Intern (E-Commerce)',
+    MaDoanhNghiep: 36, TenDoanhNghiep: 'Haravan',
+    LinkLogo: 'assets/logos/haravan.svg',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 860, NgayTao: '2026-12-14',
+    KyNang: ['C#', 'ASP.NET', 'SQL', 'Git']
+  },
+  {
+    MaTin: 101, TieuDe: 'Thực tập sinh Java / Spring Boot Microservices',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 3, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 933, NgayTao: '2026-12-15',
+    KyNang: ['Java', 'Spring Boot', 'SQL']
+  },
+  {
+    MaTin: 102, TieuDe: 'Java Spring Boot Engineer Intern',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 4, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1006, NgayTao: '2026-12-16',
+    KyNang: ['Java', 'Spring Boot', 'Git', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 103, TieuDe: 'Thực tập sinh Backend Java Core Banking',
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)',
+    LinkLogo: 'assets/logos/mbbank.svg',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1079, NgayTao: '2026-12-17',
+    KyNang: ['Java', 'Spring Boot', 'SQL']
+  },
+  {
+    MaTin: 104, TieuDe: 'Java Backend Intern (Digital Banking)',
+    MaDoanhNghiep: 29, TenDoanhNghiep: 'ACB Digital',
+    LinkLogo: 'assets/logos/acb.svg',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1152, NgayTao: '2026-12-18',
+    KyNang: ['Java', 'Spring Boot', 'Docker']
+  },
+  {
+    MaTin: 105, TieuDe: 'Agile Java / Spring Boot Developer Intern',
+    MaDoanhNghiep: 35, TenDoanhNghiep: 'Axon Active Vietnam',
+    LinkLogo: 'assets/logos/axonactive.svg',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 4, TenTinhThanh: 'Cần Thơ',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1225, NgayTao: '2026-12-10',
+    KyNang: ['Java', 'Spring Boot', 'Git']
+  },
+  {
+    MaTin: 106, TieuDe: 'Node.js / TypeScript Backend Intern',
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia',
+    LinkLogo: 'assets/logos/nfq.svg',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1298, NgayTao: '2026-12-12',
+    KyNang: ['Node.js', 'JavaScript', 'SQL', 'Git']
+  },
+  {
+    MaTin: 107, TieuDe: 'Thực tập sinh Node.js / TypeScript SaaS',
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn',
+    LinkLogo: 'assets/logos/basevn.svg',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1371, NgayTao: '2026-12-14',
+    KyNang: ['Node.js', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 108, TieuDe: 'Backend Node.js / NestJS Intern',
+    MaDoanhNghiep: 16, TenDoanhNghiep: 'SOTATEK',
+    LinkLogo: 'assets/logos/sotatek.png',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 464, NgayTao: '2026-12-15',
+    KyNang: ['Node.js', 'JavaScript', 'Docker']
+  },
+  {
+    MaTin: 109, TieuDe: 'Node.js / TypeScript Fullstack Intern',
+    MaDoanhNghiep: 9, TenDoanhNghiep: 'Lazada Vietnam',
+    LinkLogo: 'assets/logos/lazada.png',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 537, NgayTao: '2026-12-16',
+    KyNang: ['Node.js', 'ReactJS', 'Git']
+  },
+  {
+    MaTin: 110, TieuDe: 'Thực tập sinh Backend Python / FastAPI',
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam',
+    LinkLogo: 'assets/logos/shopee.png',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 610, NgayTao: '2026-12-17',
+    KyNang: ['Python', 'SQL', 'Docker']
+  },
+  {
+    MaTin: 111, TieuDe: 'Python Backend Intern (Django / AI API)',
+    MaDoanhNghiep: 15, TenDoanhNghiep: 'VinBigdata',
+    LinkLogo: 'assets/logos/vinbigdata.png',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 683, NgayTao: '2026-12-18',
+    KyNang: ['Python', 'Docker', 'Git']
+  },
+  {
+    MaTin: 112, TieuDe: 'Thực tập sinh Python / FastAPI & Crawler',
+    MaDoanhNghiep: 24, TenDoanhNghiep: 'Cốc Cốc',
+    LinkLogo: 'assets/logos/coccoc.svg',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 756, NgayTao: '2026-12-10',
+    KyNang: ['Python', 'Linux', 'SQL']
+  },
+  {
+    MaTin: 113, TieuDe: 'Intern Python / Django Web Services',
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global',
+    LinkLogo: 'assets/logos/cmc.png',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 829, NgayTao: '2026-12-12',
+    KyNang: ['Python', 'SQL', 'Git']
+  },
+  {
+    MaTin: 114, TieuDe: 'Python Backend Developer Intern (FastAPI)',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 902, NgayTao: '2026-12-14',
+    KyNang: ['Python', 'Docker', 'Git']
+  },
+  {
+    MaTin: 115, TieuDe: 'Python / Django Software Engineer Intern',
+    MaDoanhNghiep: 10, TenDoanhNghiep: 'KMS Technology',
+    LinkLogo: 'assets/logos/kms.png',
+    MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 975, NgayTao: '2026-12-15',
+    KyNang: ['Python', 'SQL', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 116, TieuDe: 'Thực tập sinh PHP / Laravel (Dự án Châu Âu)',
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia',
+    LinkLogo: 'assets/logos/nfq.svg',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1048, NgayTao: '2026-12-16',
+    KyNang: ['PHP / Laravel', 'SQL', 'Git', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 117, TieuDe: 'PHP / Laravel Web Developer Intern',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 4, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1121, NgayTao: '2026-12-17',
+    KyNang: ['PHP / Laravel', 'JavaScript', 'SQL']
+  },
+  {
+    MaTin: 118, TieuDe: 'Thực tập sinh Backend PHP / Laravel',
+    MaDoanhNghiep: 16, TenDoanhNghiep: 'SOTATEK',
+    LinkLogo: 'assets/logos/sotatek.png',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 5, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1194, NgayTao: '2026-12-18',
+    KyNang: ['PHP / Laravel', 'SQL', 'Git']
+  },
+  {
+    MaTin: 119, TieuDe: 'PHP / Laravel Intern (Hệ thống quản lý bán hàng)',
+    MaDoanhNghiep: 38, TenDoanhNghiep: 'KiotViet (Citigo)',
+    LinkLogo: 'assets/logos/kiotviet.svg',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1267, NgayTao: '2026-12-10',
+    KyNang: ['PHP / Laravel', 'SQL', 'Docker']
+  },
+  {
+    MaTin: 120, TieuDe: 'Fullstack PHP / Laravel Intern',
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn',
+    LinkLogo: 'assets/logos/basevn.svg',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1340, NgayTao: '2026-12-12',
+    KyNang: ['PHP / Laravel', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 121, TieuDe: 'Thực tập sinh Quản trị CSDL (DBA / Oracle / SQL)',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 433, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'Linux', 'Python']
+  },
+  {
+    MaTin: 122, TieuDe: 'Database Administrator Intern (SQL Server / PostgreSQL)',
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)',
+    LinkLogo: 'assets/logos/mbbank.svg',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 506, NgayTao: '2026-12-15',
+    KyNang: ['SQL', 'Linux']
+  },
+  {
+    MaTin: 123, TieuDe: 'DBA & SQL Performance Intern (Fintech)',
+    MaDoanhNghiep: 21, TenDoanhNghiep: 'VNPAY',
+    LinkLogo: 'assets/logos/vnpay.svg',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 579, NgayTao: '2026-12-16',
+    KyNang: ['SQL', 'Linux', 'Git']
+  },
+  {
+    MaTin: 124, TieuDe: 'Thực tập sinh Quản trị cơ sở dữ liệu lớn',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 5, TenTinhThanh: 'Hải Phòng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 6, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 652, NgayTao: '2026-12-17',
+    KyNang: ['SQL', 'Linux']
+  },
+  {
+    MaTin: 125, TieuDe: 'SQL & Database Intern (SaaS Enterprise)',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 2, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 725, NgayTao: '2026-12-18',
+    KyNang: ['SQL', 'C#']
+  },
+  {
+    MaTin: 126, TieuDe: 'Thực tập sinh Cloud AWS / Azure Engineer',
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global',
+    LinkLogo: 'assets/logos/cmc.png',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 798, NgayTao: '2026-12-10',
+    KyNang: ['Docker', 'Linux', 'Python']
+  },
+  {
+    MaTin: 127, TieuDe: 'Cloud Infrastructure Intern (AWS / GCP)',
+    MaDoanhNghiep: 12, TenDoanhNghiep: 'Samsung SDS Vietnam',
+    LinkLogo: 'assets/logos/samsung.png',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 871, NgayTao: '2026-12-12',
+    KyNang: ['Docker', 'Linux', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 128, TieuDe: 'Cloud Engineer Intern (AWS / Terraform)',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 5, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 944, NgayTao: '2026-12-14',
+    KyNang: ['Docker', 'Linux', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 129, TieuDe: 'AWS Cloud & Serverless Intern',
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia',
+    LinkLogo: 'assets/logos/nfq.svg',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1017, NgayTao: '2026-12-15',
+    KyNang: ['Docker', 'Node.js', 'Linux']
+  },
+  {
+    MaTin: 130, TieuDe: 'Data Science Intern (Pricing & Forecasting)',
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam',
+    LinkLogo: 'assets/logos/shopee.png',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 2, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1090, NgayTao: '2026-12-16',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 131, TieuDe: 'Thực tập sinh Khoa học dữ liệu (Credit Scoring)',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1163, NgayTao: '2026-12-17',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 132, TieuDe: 'Data Scientist Intern (Big Data & Analytics)',
+    MaDoanhNghiep: 15, TenDoanhNghiep: 'VinBigdata',
+    LinkLogo: 'assets/logos/vinbigdata.png',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1236, NgayTao: '2026-12-18',
+    KyNang: ['Python', 'Machine Learning', 'Power BI']
+  },
+  {
+    MaTin: 133, TieuDe: 'Data Science Intern (Digital Banking)',
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology',
+    LinkLogo: 'assets/logos/vpbank.svg',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1309, NgayTao: '2026-12-10',
+    KyNang: ['Python', 'SQL', 'Power BI']
+  },
+  {
+    MaTin: 134, TieuDe: 'Data Scientist Intern (Retail & PropTech)',
+    MaDoanhNghiep: 25, TenDoanhNghiep: 'One Mount Group',
+    LinkLogo: 'assets/logos/onemount.svg',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1382, NgayTao: '2026-12-12',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 135, TieuDe: 'Computer Vision & NLP Research Intern',
+    MaDoanhNghiep: 15, TenDoanhNghiep: 'VinBigdata',
+    LinkLogo: 'assets/logos/vinbigdata.png',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 2, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 475, NgayTao: '2026-12-14',
+    KyNang: ['Python', 'Machine Learning', 'Git']
+  },
+  {
+    MaTin: 136, TieuDe: 'Thực tập sinh Thị giác máy tính (OCR / Vision AI)',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 548, NgayTao: '2026-12-15',
+    KyNang: ['Python', 'Machine Learning', 'Docker']
+  },
+  {
+    MaTin: 137, TieuDe: 'NLP & Speech AI Intern (Zalo AI)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 621, NgayTao: '2026-12-16',
+    KyNang: ['Python', 'Machine Learning', 'Cấu trúc dữ liệu & giải thuật']
+  },
+  {
+    MaTin: 138, TieuDe: 'Computer Vision Intern (Map & Geo AI)',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 5, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 694, NgayTao: '2026-12-17',
+    KyNang: ['Python', 'Machine Learning', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 139, TieuDe: 'AI Computer Vision Intern (Dự án Nhật Bản)',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 767, NgayTao: '2026-12-18',
+    KyNang: ['Python', 'Machine Learning', 'Git']
+  },
+  {
+    MaTin: 140, TieuDe: 'Thực tập sinh Tư vấn triển khai SAP / ERP',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 840, NgayTao: '2026-12-10',
+    KyNang: ['SQL', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 141, TieuDe: 'ERP / CRM Implementation Consultant Intern',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 3, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 913, NgayTao: '2026-12-12',
+    KyNang: ['SQL', 'Power BI']
+  },
+  {
+    MaTin: 142, TieuDe: 'SAP / ERP Functional Consultant Intern',
+    MaDoanhNghiep: 12, TenDoanhNghiep: 'Samsung SDS Vietnam',
+    LinkLogo: 'assets/logos/samsung.png',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 986, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 143, TieuDe: 'Thực tập sinh ERP / Dynamics 365 & CRM',
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global',
+    LinkLogo: 'assets/logos/cmc.png',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1059, NgayTao: '2026-12-15',
+    KyNang: ['SQL', 'C#', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 144, TieuDe: 'SaaS ERP & CRM Solution Consultant Intern',
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn',
+    LinkLogo: 'assets/logos/basevn.svg',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 6, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1132, NgayTao: '2026-12-16',
+    KyNang: ['SQL', 'Power BI']
+  },
+  {
+    MaTin: 145, TieuDe: 'CRM & Omnichannel Solution Intern',
+    MaDoanhNghiep: 36, TenDoanhNghiep: 'Haravan',
+    LinkLogo: 'assets/logos/haravan.svg',
+    MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 2, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1205, NgayTao: '2026-12-17',
+    KyNang: ['SQL', 'JavaScript']
+  },
+  {
+    MaTin: 146, TieuDe: 'Junior System Architecture & Cloud Design Intern',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1278, NgayTao: '2026-12-18',
+    KyNang: ['Docker', 'Java', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 147, TieuDe: 'System Architect Trainee (High-Scale Backend)',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1351, NgayTao: '2026-12-10',
+    KyNang: ['Java', 'Docker', 'Cấu trúc dữ liệu & giải thuật']
+  },
+  {
+    MaTin: 148, TieuDe: 'Solution & System Architecture Intern',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 5, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 444, NgayTao: '2026-12-12',
+    KyNang: ['Docker', 'Java', 'SQL']
+  },
+  {
+    MaTin: 149, TieuDe: 'Enterprise Architecture Intern (Banking Platform)',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 6, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 517, NgayTao: '2026-12-14',
+    KyNang: ['Java', 'Docker', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 150, TieuDe: 'Thực tập sinh Kiến trúc hệ thống & Giải pháp số',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 5, TenTinhThanh: 'Hải Phòng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 590, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'Docker', 'SQL']
+  },
+  {
+    MaTin: 151, TieuDe: 'System Design & Distributed Architecture Intern',
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions',
+    LinkLogo: 'assets/logos/tma.svg',
+    MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-6 triệu',
+    SoLuong: 3, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 663, NgayTao: '2026-12-16',
+    KyNang: ['Java', 'Docker', 'Linux']
+  },
+  {
+    MaTin: 152, TieuDe: 'Automation QA Engineer Intern (Selenium / Playwright)',
+    MaDoanhNghiep: 10, TenDoanhNghiep: 'KMS Technology',
+    LinkLogo: 'assets/logos/kms.png',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 736, NgayTao: '2026-12-17',
+    KyNang: ['Selenium', 'Java', 'Git']
+  },
+  {
+    MaTin: 153, TieuDe: 'Thực tập sinh Tự động hóa kiểm thử (Automation QA)',
+    MaDoanhNghiep: 11, TenDoanhNghiep: 'NashTech',
+    LinkLogo: 'assets/logos/nashtech.png',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 809, NgayTao: '2026-12-18',
+    KyNang: ['Selenium', 'JavaScript', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 154, TieuDe: 'Automation Testing Intern (Selenium / Appium)',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 6, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 882, NgayTao: '2026-12-10',
+    KyNang: ['Selenium', 'Manual Testing', 'Java']
+  },
+  {
+    MaTin: 155, TieuDe: 'QA Automation Intern (Cypress / Selenium)',
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia',
+    LinkLogo: 'assets/logos/nfq.svg',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 955, NgayTao: '2026-12-12',
+    KyNang: ['Selenium', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 156, TieuDe: 'Automation QA Intern (Web & API Testing)',
+    MaDoanhNghiep: 40, TenDoanhNghiep: 'Orient Software',
+    LinkLogo: 'assets/logos/orient.svg',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 3, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1028, NgayTao: '2026-12-14',
+    KyNang: ['Selenium', 'Python', 'Git']
+  },
+  {
+    MaTin: 157, TieuDe: 'Site Reliability Engineer (SRE) Intern',
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation',
+    LinkLogo: 'assets/logos/vng.png',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1101, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'Docker', 'Python']
+  },
+  {
+    MaTin: 158, TieuDe: 'SRE / Production Reliability Intern (Fintech)',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1174, NgayTao: '2026-12-16',
+    KyNang: ['Linux', 'Docker', 'SQL']
+  },
+  {
+    MaTin: 159, TieuDe: 'Site Reliability Engineering Intern',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 6, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1247, NgayTao: '2026-12-17',
+    KyNang: ['Linux', 'Docker', 'Python', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 160, TieuDe: 'SRE & Observability Intern (Cloud Banking)',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 2, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1320, NgayTao: '2026-12-18',
+    KyNang: ['Linux', 'Docker', 'Python']
+  },
+  {
+    MaTin: 161, TieuDe: 'SRE Intern (E-Commerce High Availability)',
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam',
+    LinkLogo: 'assets/logos/shopee.png',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-8 triệu',
+    SoLuong: 3, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1393, NgayTao: '2026-12-10',
+    KyNang: ['Linux', 'Docker', 'Git']
+  },
+  {
+    MaTin: 162, TieuDe: 'Reliability Engineering (SRE) Intern',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 4, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 486, NgayTao: '2026-12-12',
+    KyNang: ['Linux', 'Docker', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 163, TieuDe: 'Thực tập sinh Quản trị hệ thống Linux Server',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 5, TenTinhThanh: 'Hải Phòng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 5, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 559, NgayTao: '2026-12-14',
+    KyNang: ['Linux', 'Docker']
+  },
+  {
+    MaTin: 164, TieuDe: 'System Admin Intern (Linux / Windows Server)',
+    MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT',
+    LinkLogo: 'assets/logos/vnpt.png',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 6, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 632, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'SQL']
+  },
+  {
+    MaTin: 165, TieuDe: 'System Administrator Intern (Payment Infrastructure)',
+    MaDoanhNghiep: 21, TenDoanhNghiep: 'VNPAY',
+    LinkLogo: 'assets/logos/vnpay.svg',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 2, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 705, NgayTao: '2026-12-16',
+    KyNang: ['Linux', 'Docker', 'SQL']
+  },
+  {
+    MaTin: 166, TieuDe: 'Quản trị hệ thống Linux / Core Server Intern',
+    MaDoanhNghiep: 31, TenDoanhNghiep: 'NAPAS',
+    LinkLogo: 'assets/logos/napas.svg',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 778, NgayTao: '2026-12-17',
+    KyNang: ['Linux', 'SQL']
+  },
+  {
+    MaTin: 167, TieuDe: 'Linux & Enterprise Server Admin Intern',
+    MaDoanhNghiep: 12, TenDoanhNghiep: 'Samsung SDS Vietnam',
+    LinkLogo: 'assets/logos/samsung.png',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 851, NgayTao: '2026-12-18',
+    KyNang: ['Linux', 'Docker', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 168, TieuDe: 'Thực tập sinh Vận hành hệ thống Linux / Windows',
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)',
+    LinkLogo: 'assets/logos/mbbank.svg',
+    MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 924, NgayTao: '2026-12-10',
+    KyNang: ['Linux', 'Python']
+  },
+  {
+    MaTin: 169, TieuDe: 'Frontend Developer Intern (ReactJS / TypeScript)',
+    MaDoanhNghiep: 9, TenDoanhNghiep: 'Lazada Vietnam',
+    LinkLogo: 'assets/logos/lazada.png',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 997, NgayTao: '2026-12-12',
+    KyNang: ['ReactJS', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 170, TieuDe: 'Thực tập sinh Frontend React / Vue.js',
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam',
+    LinkLogo: 'assets/logos/shopee.png',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 2, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1070, NgayTao: '2026-12-14',
+    KyNang: ['ReactJS', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 171, TieuDe: 'Frontend Engineer Intern (React / Micro-frontend)',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 3, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 1143, NgayTao: '2026-12-15',
+    KyNang: ['ReactJS', 'JavaScript', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 172, TieuDe: 'Frontend Intern (ReactJS / Vue / Angular)',
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)',
+    LinkLogo: 'assets/logos/sunasterisk.svg',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 4, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1216, NgayTao: '2026-12-16',
+    KyNang: ['ReactJS', 'JavaScript', 'Figma']
+  },
+  {
+    MaTin: 173, TieuDe: 'Thực tập sinh Frontend Web (React / Next.js)',
+    MaDoanhNghiep: 3, TenDoanhNghiep: 'Tiki Corporation',
+    LinkLogo: 'assets/logos/tiki.png',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 5, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 1289, NgayTao: '2026-12-17',
+    KyNang: ['ReactJS', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 174, TieuDe: 'Backend Microservices Intern (Java / Go)',
+    MaDoanhNghiep: 18, TenDoanhNghiep: 'ZaloPay (ZION)',
+    LinkLogo: 'assets/logos/zalopay.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 1362, NgayTao: '2026-12-18',
+    KyNang: ['Java', 'Spring Boot', 'Docker']
+  },
+  {
+    MaTin: 175, TieuDe: 'Microservices Backend Engineer Intern',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 2, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 455, NgayTao: '2026-12-10',
+    KyNang: ['Java', 'Docker', 'SQL', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 176, TieuDe: 'Thực tập sinh Backend Microservices (Spring Cloud)',
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)',
+    LinkLogo: 'assets/logos/mbbank.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 528, NgayTao: '2026-12-12',
+    KyNang: ['Java', 'Spring Boot', 'Docker']
+  },
+  {
+    MaTin: 177, TieuDe: 'Backend Microservices Intern (Digital Banking)',
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology',
+    LinkLogo: 'assets/logos/vpbank.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 601, NgayTao: '2026-12-14',
+    KyNang: ['Java', 'Spring Boot', 'Docker']
+  },
+  {
+    MaTin: 178, TieuDe: 'Microservices Backend Intern (Node.js / Java)',
+    MaDoanhNghiep: 20, TenDoanhNghiep: 'Be Group',
+    LinkLogo: 'assets/logos/begroup.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 674, NgayTao: '2026-12-15',
+    KyNang: ['Node.js', 'Docker', 'SQL']
+  },
+  {
+    MaTin: 179, TieuDe: 'Thực tập sinh IT Helpdesk & Quản trị vận hành',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-4 triệu',
+    SoLuong: 6, HanNop: '2027-03-31', TrangThai: 'DANG_TUYEN', LuotXem: 747, NgayTao: '2026-12-16',
+    KyNang: ['Linux', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 180, TieuDe: 'IT Helpdesk & Technical Support Intern',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-4 triệu',
+    SoLuong: 2, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 820, NgayTao: '2026-12-17',
+    KyNang: ['SQL', 'Linux']
+  },
+  {
+    MaTin: 181, TieuDe: 'Thực tập sinh Vận hành hệ thống thanh toán (IT Ops)',
+    MaDoanhNghiep: 21, TenDoanhNghiep: 'VNPAY',
+    LinkLogo: 'assets/logos/vnpay.svg',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 3, HanNop: '2027-04-20', TrangThai: 'DANG_TUYEN', LuotXem: 893, NgayTao: '2026-12-18',
+    KyNang: ['SQL', 'Linux']
+  },
+  {
+    MaTin: 182, TieuDe: 'IT Operations & Service Desk Intern',
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology',
+    LinkLogo: 'assets/logos/vpbank.svg',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '4-5 triệu',
+    SoLuong: 4, HanNop: '2027-04-30', TrangThai: 'DANG_TUYEN', LuotXem: 966, NgayTao: '2026-12-10',
+    KyNang: ['Linux', 'SQL']
+  },
+  {
+    MaTin: 183, TieuDe: 'IT Helpdesk & Workplace Support Intern',
+    MaDoanhNghiep: 25, TenDoanhNghiep: 'One Mount Group',
+    LinkLogo: 'assets/logos/onemount.svg',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 5, HanNop: '2027-05-15', TrangThai: 'DANG_TUYEN', LuotXem: 1039, NgayTao: '2026-12-12',
+    KyNang: ['Linux', 'Git']
+  },
+  {
+    MaTin: 184, TieuDe: 'Thực tập sinh Hỗ trợ kỹ thuật & Vận hành SaaS',
+    MaDoanhNghiep: 38, TenDoanhNghiep: 'KiotViet (Citigo)',
+    LinkLogo: 'assets/logos/kiotviet.svg',
+    MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '3-5 triệu',
+    SoLuong: 6, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1112, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'JavaScript']
   }
 ];
 
@@ -968,7 +2308,7 @@ const THONG_BAO = [
 const THONG_KE = {
   TongSinhVien: 1250,
   TongDoanhNghiep: 40,
-  TinDangTuyen: 50,
+  TinDangTuyen: 184,
   TongDonUngTuyen: 3200,
   DonDat: 412,
   SinhVienDaCoNoiThucTap: 380
