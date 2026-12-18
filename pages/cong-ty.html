@@ -46,7 +46,7 @@
     <div class="company-grid" id="company-list"></div>
   </div>
 
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=4"></script>
   <script src="../css/js/common.js?v=8"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
   <script>
@@ -70,15 +70,36 @@
         const soTin = TIN_TUYEN_DUNG.filter(t => t.MaDoanhNghiep === dn.MaDoanhNghiep).length;
         const logo = dn.LinkLogo?.startsWith('assets/') ? `../${dn.LinkLogo}` : dn.LinkLogo;
         return `
-          <div class="company-card">
+          <div class="company-card" tabindex="0">
+            <div class="company-hover-popover" role="tooltip">
+              <div class="popover-head">
+                <img src="${logo}" alt="${dn.TenDoanhNghiep}">
+                <div>
+                  <strong>${dn.TenDoanhNghiep}</strong>
+                  <span class="popover-tag">${dn.LinhVucChinh || 'Công nghệ thông tin'}</span>
+                </div>
+              </div>
+              <p class="popover-desc">${dn.MoTa || 'Doanh nghiệp công nghệ đối tác thực tập của sinh viên HUTECH.'}</p>
+              <div class="popover-meta">
+                <span><i class="fas fa-location-dot"></i> ${dn.DiaChi || (tinh ? tinh.TenTinhThanh : '')}</span>
+                <span><i class="fas fa-users"></i> Quy mô: ${dn.QuyMo} nhân sự · ${soTin} tin tuyển</span>
+              </div>
+              <div class="popover-links">
+                ${dn.LinkWebsite ? `<a href="${dn.LinkWebsite}" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Website</a>` : ''}
+                ${dn.LinkFanpage ? `<a href="${dn.LinkFanpage}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i> Fanpage</a>` : ''}
+              </div>
+            </div>
             <img src="${logo}" class="company-logo" alt="${dn.TenDoanhNghiep}">
             <h3>${dn.TenDoanhNghiep}</h3>
             <p><i class="fas fa-map-marker-alt"></i> ${tinh ? tinh.TenTinhThanh : ''}</p>
             <p><i class="fas fa-users"></i> Quy mô: ${dn.QuyMo}</p>
             <p class="so-tin">${soTin} tin đang tuyển</p>
-            <div style="display:grid;gap:8px;margin-top:12px;">
-              <a href="viec-lam.html?company=${dn.MaDoanhNghiep}" class="btn btn-outline" style="width:100%;justify-content:center;">Xem việc làm</a>
-              ${dn.LinkFanpage ? `<a href="${dn.LinkFanpage}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fab fa-facebook"></i> Fanpage công ty</a>` : ''}
+            <div class="company-actions">
+              <a href="viec-lam.html?company=${dn.MaDoanhNghiep}" class="btn btn-outline">Xem việc làm</a>
+              <div class="company-social-row">
+                ${dn.LinkFanpage ? `<a href="${dn.LinkFanpage}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fab fa-facebook"></i> Fanpage</a>` : ''}
+                ${dn.LinkWebsite ? `<a href="${dn.LinkWebsite}" target="_blank" rel="noopener noreferrer" class="btn btn-website"><i class="fas fa-globe"></i> Website</a>` : ''}
+              </div>
             </div>
           </div>`;
       }).join('') : '<div class="empty-state"><i class="fas fa-building"></i><h3>Không tìm thấy công ty</h3><p>Hãy thử tên hoặc địa điểm khác.</p></div>';
@@ -99,17 +120,97 @@
       gap: 16px;
     }
     .company-card {
+      position: relative;
       background: white; border: 1px solid var(--border); border-radius: var(--radius);
       padding: 20px; text-align: center; transition: .2s;
+      overflow: visible !important;
     }
-    .company-card:hover { box-shadow: var(--shadow-lg); border-color: var(--primary); }
+    .company-card:hover, .company-card:focus-within {
+      box-shadow: var(--shadow-lg); border-color: var(--primary); z-index: 150;
+    }
     .company-logo {
       width: 64px; height: 64px; border-radius: 12px; margin: 0 auto 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border); object-fit: contain; padding: 4px; background: #fff;
     }
     .company-card h3 { font-size: 16px; margin-bottom: 8px; color: var(--secondary); }
     .company-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
     .so-tin { color: var(--primary) !important; font-weight: 600; margin-top: 8px !important; }
+    .company-actions { position: relative; z-index: 5; display: grid; gap: 8px; margin-top: 12px; }
+    .company-actions .btn { width: 100%; justify-content: center; cursor: pointer; }
+    .company-social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .company-social-row .btn { padding: 8px 10px; font-size: 13px; }
+    .btn-website {
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+    }
+    .btn-website:hover { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+
+    .company-hover-popover {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 8px);
+      transform: translateX(-50%) translateY(-6px);
+      width: min(310px, 86vw);
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.97);
+      color: #f8fafc;
+      text-align: left;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 200;
+    }
+    .company-hover-popover::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -12px;
+      height: 14px;
+    }
+    .company-hover-popover::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      transform: translateX(-50%);
+      border: 7px solid transparent;
+      border-bottom-color: rgba(15, 23, 42, 0.97);
+    }
+    .company-card:hover .company-hover-popover,
+    .company-card:focus-within .company-hover-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .popover-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .popover-head img {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: contain;
+      background: #ffffff; padding: 3px; flex-shrink: 0;
+    }
+    .popover-head strong { display: block; font-size: 14px; color: #ffffff; line-height: 1.2; }
+    .popover-tag {
+      display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600;
+      color: #6ee7b7;
+    }
+    .popover-desc {
+      font-size: 12.5px !important; line-height: 1.5; color: #cbd5e1 !important;
+      margin: 0 0 10px !important;
+    }
+    .popover-meta { display: grid; gap: 4px; font-size: 11.5px; color: #94a3b8; margin-bottom: 10px; }
+    .popover-meta i { color: #38bdf8; width: 14px; }
+    .popover-links { display: flex; gap: 8px; }
+    .popover-links a {
+      flex: 1; text-align: center; padding: 6px 8px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; color: #ffffff;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.15s ease;
+    }
+    .popover-links a:hover { background: #059669; border-color: #059669; }
   </style>
 </body>
 </html>

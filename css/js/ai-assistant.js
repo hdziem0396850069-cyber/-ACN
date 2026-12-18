@@ -125,21 +125,23 @@
   }
 
   const COVER_LETTER_STYLES = [
-    { id: 'formal', label: 'Trang trọng & Chuyên nghiệp' },
-    { id: 'energetic', label: 'Nhiệt huyết & Chủ động' },
-    { id: 'concise', label: 'Súc tích & Trọng tâm kỹ năng' },
-    { id: 'growth', label: 'Kể chuyện & Định hướng phát triển' }
+    { id: 'formal', label: 'Trang trọng & Chuẩn doanh nghiệp' },
+    { id: 'concise', label: 'Súc tích dạng gạch đầu dòng' },
+    { id: 'energetic', label: 'Nhiệt huyết & Chủ động (Tech/Startup)' },
+    { id: 'impact', label: 'Tập trung dự án & Năng lực thực chiến' },
+    { id: 'growth', label: 'Kể chuyện & Định hướng phát triển' },
+    { id: 'quick_pitch', label: 'Ngắn gọn gửi nhanh cho HR' }
   ];
 
   function polishStudentIdea(rawIdea) {
     const cleaned = String(rawIdea || '').replace(/\r\n/g, '\n').trim();
     if (!cleaned) return { text: '', points: [] };
     const points = cleaned
-      .split(/\n+|;+/)
-      .map(part => part.replace(/^[-•*\d.)\s]+/, '').trim())
+      .split(/\n+|;+|(?<=[.!?])\s+/)
+      .map(part => part.replace(/^[-•*\d.)\s]+/, '').replace(/[.]+$/, '').trim())
       .filter(Boolean);
     const normalized = points
-      .map(item => item.charAt(0).toUpperCase() + item.slice(1).replace(/[.]+$/, ''))
+      .map(item => item.charAt(0).toUpperCase() + item.slice(1))
       .join('. ');
     return {
       text: normalized ? `${normalized}.` : '',
@@ -152,64 +154,94 @@
     const major = profile.major || 'Công nghệ thông tin';
     const fit = computeJobFit(job, profile);
     const topSkills = (fit.matched.length ? fit.matched : normalizeSkills(profile.skills)).slice(0, 4).join(', ') || 'lập trình và làm việc nhóm';
+    const missingSkills = (fit.missing || []).slice(0, 2).join(', ');
     const { text: polishedIdea, points: ideaPoints } = polishStudentIdea(options.idea);
-    const variantIndex = Number.isInteger(options.variantIndex) ? ((options.variantIndex % COVER_LETTER_STYLES.length) + COVER_LETTER_STYLES.length) % COVER_LETTER_STYLES.length : 0;
+    const variantIndex = Number.isInteger(options.variantIndex)
+      ? ((options.variantIndex % COVER_LETTER_STYLES.length) + COVER_LETTER_STYLES.length) % COVER_LETTER_STYLES.length
+      : 0;
     const style = COVER_LETTER_STYLES[variantIndex];
 
     const defaultProjectLine = profile.projects
       ? `Trong quá trình học tập tại HUTECH, em đã trực tiếp tham gia xây dựng dự án "${profile.projects}", qua đó rèn luyện tư duy giải quyết vấn đề và quy trình làm việc nhóm.`
       : 'Trong quá trình học tập tại HUTECH, em đã tích cực thực hiện nhiều đồ án thực hành, rèn luyện tư duy giải quyết vấn đề và kỹ năng làm việc nhóm.';
 
-    if (style.id === 'energetic') {
-      const ideaBlock = polishedIdea
-        ? `Đặc biệt, với định hướng và kinh nghiệm cá nhân của mình: ${polishedIdea} Em rất hào hứng nếu được áp dụng những điểm mạnh này vào các dự án thực tế tại ${job.TenDoanhNghiep}.`
-        : defaultProjectLine;
-      return `Thân gửi Anh/Chị Bộ phận Tuyển dụng – ${job.TenDoanhNghiep},\n\n` +
-        `Em là ${name} (${major} – ĐH Công nghệ TP.HCM HUTECH). Ngay khi thấy tin tuyển dụng vị trí ${job.TieuDe} của ${job.TenDoanhNghiep}, em đã muốn gửi hồ sơ ngay vì đây chính là môi trường thực tế mà em đang tìm kiếm.\n\n` +
-        `${ideaBlock}\n\n` +
-        `Bên cạnh đó, nền tảng về ${topSkills} giúp em tự tin có thể bắt nhịp nhanh với công việc, chủ động học hỏi từ anh/chị mentor và đóng góp tối đa cho nhóm.\n\n` +
-        `Rất mong sớm nhận được lịch hẹn phỏng vấn từ Anh/Chị để em có thể chia sẻ thêm về sự chuẩn bị của mình!\n\n` +
+    if (style.id === 'concise') {
+      const bullets = [];
+      bullets.push(`• Học vấn & Kỹ năng: Sinh viên ngành ${major} (HUTECH), thành thạo ${topSkills}.`);
+      if (ideaPoints.length) {
+        ideaPoints.forEach((pt, idx) => {
+          bullets.push(`• Điểm nổi bật #${idx + 1}: ${pt.charAt(0).toUpperCase() + pt.slice(1)}.`);
+        });
+      } else if (profile.projects) {
+        bullets.push(`• Dự án đã thực hiện: ${profile.projects}.`);
+      }
+      bullets.push(`• Mục tiêu tại ${job.TenDoanhNghiep}: Nhanh chóng hòa nhập nhóm và hoàn thành tốt nhiệm vụ vị trí ${job.TieuDe}.`);
+
+      return `Tiêu đề: Ứng tuyển ${job.TieuDe} - ${name}\n\n` +
+        `Kính gửi Anh/Chị Tuyển dụng ${job.TenDoanhNghiep},\n\n` +
+        `Em xin gửi hồ sơ ứng tuyển vị trí ${job.TieuDe}. Dưới đây là tóm tắt nhanh về sự phù hợp của em:\n` +
+        `${bullets.join('\n')}\n\n` +
+        `Rất mong nhận được cơ hội trao đổi thêm trong buổi phỏng vấn.\n` +
         `Trân trọng,\n${name}`;
     }
 
-    if (style.id === 'concise') {
-      const bullets = [];
-      bullets.push(`- Nền tảng chuyên môn: Sinh viên ngành ${major} (HUTECH), thế mạnh về ${topSkills}.`);
-      if (ideaPoints.length) {
-        ideaPoints.forEach(pt => {
-          bullets.push(`- Điểm nhấn cá nhân: ${pt.charAt(0).toUpperCase() + pt.slice(1).replace(/[.]+$/, '')}.`);
-        });
-      } else if (profile.projects) {
-        bullets.push(`- Kinh nghiệm thực hành: Đã tham gia dự án "${profile.projects}".`);
-      }
-      bullets.push(`- Mục tiêu thực tập: Nhanh chóng thích nghi quy trình, hoàn thành tốt nhiệm vụ của vị trí ${job.TieuDe}.`);
+    if (style.id === 'energetic') {
+      const ideaBlock = polishedIdea
+        ? `Điều em tự hào nhất muốn chia sẻ ngay với anh/chị là: ${polishedIdea} Em rất mong được mang tinh thần chủ động này vào các dự án thực tế tại ${job.TenDoanhNghiep}.`
+        : defaultProjectLine;
+      return `Chào Anh/Chị team Tuyển dụng ${job.TenDoanhNghiep},\n\n` +
+        `Em là ${name} (${major} – HUTECH). Ngay khi đọc mô tả vị trí ${job.TieuDe}, em thấy đây chính xác là môi trường công nghệ năng động mà em muốn thử sức!\n\n` +
+        `${ideaBlock}\n\n` +
+        `Với nền tảng ${topSkills}${missingSkills ? ` cùng tinh thần sẵn sàng trau dồi thêm ${missingSkills}` : ''}, em tin mình sẽ bắt nhịp nhanh cùng anh/chị mentor và tạo ra giá trị thực tế cho nhóm.\n\n` +
+        `Hy vọng sớm được gặp Anh/Chị trong buổi phỏng vấn gần nhất!\n\n` +
+        `Thân mến,\n${name}`;
+    }
 
-      return `Kính gửi Bộ phận Tuyển dụng ${job.TenDoanhNghiep},\n\n` +
-        `Em là ${name}, sinh viên ngành ${major} tại HUTECH, xin phép ứng tuyển vị trí ${job.TieuDe}.\n\n` +
-        `Tóm tắt sự phù hợp của em dành cho quý công ty:\n` +
-        `${bullets.join('\n')}\n\n` +
-        `Cảm ơn Anh/Chị đã dành thời gian xem xét hồ sơ. Em rất mong có cơ hội trao đổi trực tiếp trong buổi phỏng vấn.\n\n` +
+    if (style.id === 'impact') {
+      const ideaSection = ideaPoints.length
+        ? ideaPoints.map(pt => `  - ${pt.charAt(0).toUpperCase() + pt.slice(1)}`).join('\n')
+        : `  - ${defaultProjectLine}`;
+      return `Kính gửi Ban Tuyển dụng – ${job.TenDoanhNghiep},\n\n` +
+        `Em là ${name}, sinh viên ngành ${major} (HUTECH), ứng tuyển vị trí ${job.TieuDe}.\n\n` +
+        `1) NĂNG LỰC & KINH NGHIỆM THỰC HÀNH:\n${ideaSection}\n\n` +
+        `2) KỸ NĂNG KHỚP VỚI YÊU CẦU VỊ TRÍ:\n` +
+        `  - Công nghệ sẵn sàng áp dụng: ${topSkills}.\n` +
+        `  - Thái độ làm việc: Chủ động, trách nhiệm, tuân thủ tiến độ nhóm.\n\n` +
+        `3) CAM KẾT THỰC TẬP:\n` +
+        `  - Sẵn sàng tiếp thu góp ý, hoàn thành tốt các task được giao và đồng hành lâu dài nếu có cơ hội.\n\n` +
+        `Em xin cảm ơn Anh/Chị đã xem xét hồ sơ và rất mong sớm nhận được phản hồi.\n\n` +
         `Trân trọng,\n${name}`;
     }
 
     if (style.id === 'growth') {
       const ideaParagraph = polishedIdea
-        ? `Điều thôi thúc em ứng tuyển vào ${job.TenDoanhNghiep} chính là những trải nghiệm và mục tiêu mà em đang theo đuổi: ${polishedIdea} Em tin rằng văn hóa kỹ thuật và các bài toán thực tế tại quý công ty sẽ là bước đệm quan trọng để em biến những ý tưởng đó thành sản phẩm hoàn chỉnh.`
+        ? `Hành trình chuẩn bị của em cho vị trí này bắt đầu từ những trải nghiệm thực tế: ${polishedIdea} Em tin rằng các bài toán kỹ thuật tại ${job.TenDoanhNghiep} sẽ giúp em phát huy tối đa những gì đã tích lũy và trưởng thành nhanh chóng.`
         : `${defaultProjectLine} Em mong muốn tìm một môi trường chuyên nghiệp như ${job.TenDoanhNghiep} để tiếp tục thử thách bản thân và phát triển sâu hơn về chuyên môn.`;
 
       return `Kính gửi Quý Công ty ${job.TenDoanhNghiep},\n\n` +
-        `Em tên là ${name}, hiện đang theo học ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Là một sinh viên luôn tìm kiếm cơ hội cọ xát thực tế, em rất mong muốn được đồng hành cùng đội ngũ của ${job.TenDoanhNghiep} ở vị trí ${job.TieuDe}.\n\n` +
+        `Em tên là ${name}, sinh viên ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Là một người yêu thích công nghệ và luôn tìm kiếm cơ hội cọ xát thực tế, em rất mong muốn được đồng hành cùng đội ngũ của ${job.TenDoanhNghiep} ở vị trí ${job.TieuDe}.\n\n` +
         `${ideaParagraph}\n\n` +
-        `Cùng với kiến thức nền tảng về ${topSkills}, em cam kết giữ tinh thần cầu thị, trách nhiệm và sẵn sàng tiếp thu nhanh các công nghệ mới theo yêu cầu của dự án.\n\n` +
+        `Cùng với kiến thức nền tảng về ${topSkills}, em cam kết giữ tinh thần cầu thị, kỷ luật và sẵn sàng học hỏi nhanh các công nghệ mới của dự án.\n\n` +
         `Em xin chân thành cảm ơn và hy vọng được gặp Anh/Chị trong buổi phỏng vấn sắp tới.\n\n` +
         `Kính thư,\n${name}`;
     }
 
+    if (style.id === 'quick_pitch') {
+      const ideaLine = polishedIdea
+        ? `Điểm mạnh của em: ${polishedIdea}`
+        : `Em đã có kinh nghiệm làm đồ án thực tế với ${topSkills}.`;
+      return `Chào Anh/Chị ${job.TenDoanhNghiep},\n\n` +
+        `Em là ${name} (SV ${major} – HUTECH), gửi CV ứng tuyển nhanh vị trí ${job.TieuDe}.\n` +
+        `${ideaLine}\n` +
+        `Kỹ năng chính: ${topSkills}. Em có thể đi phỏng vấn và bắt đầu thực tập sớm theo lịch của quý công ty.\n\n` +
+        `Rất mong nhận được phản hồi từ Anh/Chị!\n${name}`;
+    }
+
     const formalIdea = polishedIdea
-      ? `Về năng lực và định hướng cá nhân, ${polishedIdea.charAt(0).toLowerCase() + polishedIdea.slice(1)}`
+      ? `Về năng lực và định hướng cá nhân: ${polishedIdea}`
       : defaultProjectLine;
     return `Kính gửi Bộ phận Tuyển dụng – ${job.TenDoanhNghiep},\n\n` +
-      `Em tên là ${name}, hiện là sinh viên ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Qua tìm hiểu trên cổng thông tin thực tập ANDIEM Intern, em rất ấn tượng với môi trường chuyên nghiệp tại ${job.TenDoanhNghiep} và mong muốn ứng tuyển vào vị trí ${job.TieuDe}.\n\n` +
+      `Em tên là ${name}, hiện là sinh viên ngành ${major} tại Trường Đại học Công nghệ TP.HCM (HUTECH). Qua tìm hiểu trên cổng thông tin thực tập ANDIEM Intern, em rất ấn tượng với môi trường chuyên nghiệp tại ${job.TenDoanhNghiep} và trân trọng gửi hồ sơ ứng tuyển vào vị trí ${job.TieuDe}.\n\n` +
       `Với nền tảng kiến thức về ${topSkills}, em tin mình có thể nhanh chóng hòa nhập và đóng góp tích cực cho đội ngũ. ${formalIdea}\n\n` +
       `Em rất mong có cơ hội được tham gia buổi phỏng vấn để trao đổi cụ thể hơn về định hướng phát triển và sự phù hợp của bản thân với quý công ty.\n\n` +
       `Trân trọng,\n${name}`;
@@ -608,6 +640,9 @@
     if (!sidebar || document.getElementById('aiJobFitBox')) return;
 
     const fit = computeJobFit(job);
+    let currentRole = null;
+    try { currentRole = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null')?.role || null; } catch { currentRole = null; }
+    if (currentRole && currentRole !== 'student') return;
     const box = document.createElement('div');
     box.id = 'aiJobFitBox';
     box.className = 'company-box ai-panel-card';
@@ -623,25 +658,36 @@
         ${fit.missing.length ? `<div class="ai-skill-row"><span>Nên bổ sung:</span> ${fit.missing.map(s => `<em class="ai-tag-miss">${escapeHTML(s)}</em>`).join('')}</div>` : ''}
       </div>
       <div class="ai-cover-idea-wrap" style="margin-top:12px;">
-        <label for="aiCoverIdeaInput" style="display:block;font-size:12px;font-weight:600;color:#344054;margin-bottom:6px;">
+        <label for="aiCoverIdeaInput" style="display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:6px;">
           Ý tưởng / nội dung bạn muốn đưa vào thư
         </label>
-        <textarea id="aiCoverIdeaInput" class="form-control" rows="3" placeholder="VD: Em đã làm đồ án IoT với ESP32, biết làm việc nhóm qua Git, muốn học hỏi thêm về C# và Linux..."></textarea>
+        <div class="ai-idea-chips">
+          <button type="button" class="ai-idea-chip" data-idea-chip="Em đã hoàn thành đồ án web thực tế tại HUTECH, biết làm việc nhóm qua Git.">+ Đồ án HUTECH</button>
+          <button type="button" class="ai-idea-chip" data-idea-chip="Em có thể thực tập full-time 3-4 tháng và sẵn sàng học hỏi công nghệ mới.">+ Thực tập 3-4 tháng</button>
+          <button type="button" class="ai-idea-chip" data-idea-chip="Em nắm vững nền tảng ${escapeHTML((job.KyNang || ['CNTT']).slice(0, 2).join(', '))} và mong muốn đóng góp vào dự án thực tế.">+ Kỹ năng khớp JD</button>
+        </div>
+        <textarea id="aiCoverIdeaInput" class="form-control" rows="4" placeholder="Nhập vài ý chính về dự án, kỹ năng hoặc mục tiêu của bạn..."></textarea>
       </div>
       <button type="button" id="aiGenerateCoverBtn" class="btn btn-primary" style="width:100%;margin-top:10px;">
-        <i class="fas fa-sparkles"></i> AI Hoàn thiện thư từ ý tưởng
+        <i class="fas fa-wand-magic-sparkles"></i> AI Hoàn thiện thư từ ý tưởng
       </button>
       <div id="aiCoverResult" class="ai-cover-result hidden">
-        <div id="aiCoverStyleBadge" style="font-size:11px;font-weight:600;color:#0f766e;margin-bottom:6px;"></div>
+        <div id="aiCoverStyleBadge" style="font-size:11.5px;font-weight:700;color:#047857;margin-bottom:6px;"></div>
         <textarea id="aiCoverText" class="form-control" rows="8"></textarea>
-        <button type="button" id="aiCopyCoverBtn" class="btn btn-outline" style="width:100%;margin-top:8px;">
-          <i class="fas fa-copy"></i> Sao chép thư
-        </button>
+        <div class="ai-cover-actions">
+          <button type="button" id="aiCopyCoverBtn" class="btn btn-outline">
+            <i class="fas fa-copy"></i> Sao chép thư
+          </button>
+          <button type="button" id="aiUseCoverApplyBtn" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i> Dùng để ứng tuyển
+          </button>
+        </div>
       </div>
     `;
     sidebar.prepend(box);
 
     let coverVariantIndex = -1;
+    let lastGeneratedLetter = '';
 
     document.getElementById('aiGenerateCoverBtn').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -661,28 +707,53 @@
       try {
         const profile = getStudentProfile();
         const ideaPrompt = studentIdea
-          ? `Ý tưởng và nội dung chính do sinh viên cung cấp (bắt buộc lồng ghép và viết lại cho mượt mà, hoàn chỉnh): "${studentIdea}".`
+          ? `Ý tưởng và nội dung chính do sinh viên cung cấp (BẮT BUỘC lồng ghép đầy đủ và viết lại mượt mà): "${studentIdea}".`
           : 'Sinh viên chưa nhập ý tưởng riêng, hãy dựa vào hồ sơ để viết hoàn chỉnh.';
         letter = await callGeminiIfConfigured(
-          `Viết thư ứng tuyển (Cover Letter) bằng tiếng Việt theo phong cách "${chosenStyle.label}" (khác biệt rõ rệt về cấu trúc và giọng văn so với các kiểu khác) cho sinh viên HUTECH (${profile.name || 'Sinh viên'}, ngành ${profile.major || 'CNTT'}, kỹ năng: ${normalizeSkills(profile.skills).join(', ')}) ứng tuyển vị trí "${job.TieuDe}" tại "${job.TenDoanhNghiep}". ${ideaPrompt}`
+          `Viết thư ứng tuyển (Cover Letter) bằng tiếng Việt theo phong cách #${coverVariantIndex + 1} "${chosenStyle.label}" (khác biệt hoàn toàn về bố cục, lời mở đầu và giọng văn so với các phiên bản trước) cho sinh viên HUTECH (${profile.name || 'Sinh viên'}, ngành ${profile.major || 'CNTT'}, kỹ năng: ${normalizeSkills(profile.skills).join(', ')}) ứng tuyển vị trí "${job.TieuDe}" tại "${job.TenDoanhNghiep}". ${ideaPrompt}`
         );
       } catch {}
 
-      if (!letter) {
-        await new Promise(r => setTimeout(r, 300));
+      if (!letter || letter.trim() === lastGeneratedLetter.trim()) {
+        await new Promise(r => setTimeout(r, 260));
         letter = buildLocalCoverLetter(job, getStudentProfile(), {
           idea: studentIdea,
           variantIndex: coverVariantIndex
         });
+        if (letter.trim() === lastGeneratedLetter.trim()) {
+          coverVariantIndex = (coverVariantIndex + 1) % COVER_LETTER_STYLES.length;
+          letter = buildLocalCoverLetter(job, getStudentProfile(), {
+            idea: studentIdea,
+            variantIndex: coverVariantIndex
+          });
+        }
       }
 
+      lastGeneratedLetter = letter;
+      const activeStyle = COVER_LETTER_STYLES[coverVariantIndex];
       if (styleBadge) {
-        styleBadge.innerHTML = `<i class="fas fa-palette"></i> Phong cách: ${escapeHTML(chosenStyle.label)}`;
+        styleBadge.innerHTML = `<i class="fas fa-palette"></i> Kiểu ${coverVariantIndex + 1}/${COVER_LETTER_STYLES.length}: ${escapeHTML(activeStyle.label)}`;
       }
       textarea.value = letter;
       resultWrap.classList.remove('hidden');
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-rotate-right"></i> Tạo lại thư kiểu khác';
+    });
+
+    box.querySelectorAll('[data-idea-chip]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const ideaInput = document.getElementById('aiCoverIdeaInput');
+        if (!ideaInput) return;
+        const current = ideaInput.value.trim();
+        const add = chip.dataset.ideaChip;
+        ideaInput.value = current ? `${current} ${add}` : add;
+        ideaInput.focus();
+      });
+    });
+
+    document.getElementById('aiUseCoverApplyBtn')?.addEventListener('click', () => {
+      const applyBtn = document.getElementById('applyJobBtn');
+      if (applyBtn) applyBtn.click();
     });
 
     document.getElementById('aiCopyCoverBtn').addEventListener('click', async (e) => {

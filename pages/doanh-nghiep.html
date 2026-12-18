@@ -76,23 +76,38 @@
       <tbody></tbody>
     </table>
 
-    <section class="dashboard-panel employer-candidates role-nav-anchor" id="employerCandidates">
+    <section class="dashboard-panel employer-interns role-nav-anchor" id="employerInternTracking">
       <div class="panel-toolbar">
-        <h2>Quản lý ứng viên</h2>
+        <div>
+          <h2><i class="fas fa-user-check"></i> Quản lý thực tập, theo dõi & đánh giá sinh viên</h2>
+          <p class="panel-subtitle">Theo dõi ngày/tháng thực tập, cập nhật tiến độ và chấm điểm đánh giá thực tập sinh (đồng bộ với Giảng viên).</p>
+        </div>
         <div class="candidate-tools">
-          <input id="employerCandidateSearch" class="form-control" type="search" placeholder="Tìm ứng viên hoặc vị trí">
-          <select id="employerCandidateStatus" class="form-control" aria-label="Lọc trạng thái ứng viên">
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="DA_NOP">Đã nộp</option><option value="DA_XEM">Đã xem</option>
-            <option value="PHONG_VAN">Phỏng vấn</option><option value="DAT">Đạt</option><option value="KHONG_DAT">Không đạt</option>
+          <input id="employerInternSearch" class="form-control" type="search" placeholder="Tìm sinh viên, MSSV, vị trí...">
+          <select id="employerInternFilter" class="form-control" aria-label="Lọc thực tập sinh">
+            <option value="ALL">Tất cả thực tập sinh</option>
+            <option value="ACTIVE">Đang thực tập</option>
+            <option value="DONE">Hoàn thành (100%)</option>
+            <option value="UNGRADED">Chưa đánh giá</option>
+            <option value="GRADED">Đã đánh giá</option>
           </select>
-          <button type="button" class="btn btn-outline" id="employerExportApplicants"><i class="fas fa-file-pdf"></i> Xuất PDF</button>
+          <button type="button" class="btn btn-outline" id="employerExportInternCsv"><i class="fas fa-file-csv"></i> Xuất CSV</button>
+          <button type="button" class="btn btn-primary" id="employerAddInternBtn"><i class="fas fa-plus"></i> Thêm thực tập sinh</button>
         </div>
       </div>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>Ứng viên</th><th>Vị trí</th><th>CV / Điểm AI</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-          <tbody id="employerCandidateTable"></tbody>
+          <thead>
+            <tr>
+              <th>Sinh viên</th>
+              <th>Công ty & Vị trí</th>
+              <th>Thời gian (Ngày/Tháng)</th>
+              <th>Tiến độ</th>
+              <th>Đánh giá DN</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="employerInternTable"></tbody>
         </table>
       </div>
     </section>
@@ -113,13 +128,39 @@
     .table tr:hover td { background: #fafafa; }
     .dashboard-panel{margin-top:24px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
     .panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}.panel-toolbar h2{font-size:18px;margin:0}
+    .panel-subtitle{margin:4px 0 0;color:var(--text-muted);font-size:13px}
     .candidate-tools{display:flex;flex-wrap:wrap;gap:8px}.candidate-tools .form-control{width:auto;min-width:170px}.table-wrap{overflow-x:auto}
     .table .btn{padding:6px 9px;font-size:12px;margin:2px}
-    @media(max-width:760px){.panel-toolbar{align-items:flex-start;flex-direction:column}.candidate-tools{width:100%}.candidate-tools .form-control{width:100%}}
+    .intern-progress-track{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:6px 0}
+    .intern-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#00b14f,#22c55e);border-radius:999px}
+    .intern-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+    .intern-pill.is-done{background:#dcfce7;color:#15803d}
+    .intern-pill.is-active{background:#dbeafe;color:#1d4ed8}
+    .intern-pill.is-warning{background:#fef3c7;color:#b45309}
+    .intern-date-badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11.5px;font-weight:600}
+    .ai-modal-tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px}
+    .ai-modal-tab{border:1px solid var(--border);background:#f8fafc;color:#475569;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .ai-modal-tab.active{background:#ecfdf5;border-color:#10b981;color:#047857}
+    .ai-kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+    .ai-kpi-strip>div{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:center}
+    .ai-kpi-strip strong{display:block;font-size:18px;color:#0f172a}
+    .ai-kpi-strip span{font-size:12px;color:#64748b}
+    .ai-filter-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .ai-filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+    .ai-pill{border:1px solid var(--border);background:#fff;color:#475569;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+    .ai-pill.active{background:#0f172a;border-color:#0f172a;color:#fff}
+    .ai-questions-box{margin:10px 0 12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:13px}
+    .ai-questions-box summary{cursor:pointer;font-weight:700;color:#1e293b}
+    .ai-questions-box ul{margin:8px 0 0 18px;padding:0;list-style:disc;color:#334155;display:grid;gap:4px}
+    .ai-scan-form{display:grid;gap:10px}
+    .ai-scan-form label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:4px}
+    .ai-scan-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+    .ai-scan-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+    @media(max-width:760px){.panel-toolbar{align-items:flex-start;flex-direction:column}.candidate-tools{width:100%}.candidate-tools .form-control{width:100%}.ai-kpi-strip{grid-template-columns:repeat(2,1fr)}.ai-scan-grid{grid-template-columns:1fr}}
   </style>
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=2"></script>
   <script src="../css/js/common.js?v=8"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=12"></script>
+  <script src="../css/js/portal.js?v=24"></script>
 </body>
 </html>

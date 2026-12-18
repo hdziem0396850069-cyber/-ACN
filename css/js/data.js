@@ -4,15 +4,35 @@
 
 const LINH_VUC = [
   { MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)' },
-  { MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile' },
+  { MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)' },
   { MaLinhVuc: 3, TenLinhVuc: 'Trí tuệ nhân tạo / Machine Learning' },
-  { MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst/Engineer)' },
-  { MaLinhVuc: 5, TenLinhVuc: 'Kiểm thử phần mềm (Tester/QA)' },
-  { MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud' },
-  { MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin' },
+  { MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst / Data Engineer)' },
+  { MaLinhVuc: 5, TenLinhVuc: 'Kiểm thử phần mềm (Tester / QA)' },
+  { MaLinhVuc: 6, TenLinhVuc: 'DevOps / Cloud Computing' },
+  { MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)' },
   { MaLinhVuc: 8, TenLinhVuc: 'Mạng / Hạ tầng / IT Support' },
-  { MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa' },
-  { MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án' }
+  { MaLinhVuc: 9, TenLinhVuc: 'Game / Đồ họa (Unity / Unreal)' },
+  { MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT' },
+  { MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design' },
+  { MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)' },
+  { MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer' },
+  { MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET' },
+  { MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot' },
+  { MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript' },
+  { MaLinhVuc: 17, TenLinhVuc: 'Lập trình Python / Django / FastAPI' },
+  { MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel' },
+  { MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)' },
+  { MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)' },
+  { MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)' },
+  { MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)' },
+  { MaLinhVuc: 23, TenLinhVuc: 'ERP / SAP / CRM Consultant' },
+  { MaLinhVuc: 24, TenLinhVuc: 'Kiến trúc hệ thống (System Architect)' },
+  { MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)' },
+  { MaLinhVuc: 26, TenLinhVuc: 'Kỹ sư độ tin cậy hệ thống (SRE)' },
+  { MaLinhVuc: 27, TenLinhVuc: 'Quản trị hệ thống Linux / Windows Server' },
+  { MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)' },
+  { MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices' },
+  { MaLinhVuc: 30, TenLinhVuc: 'IT Helpdesk / Quản trị vận hành' }
 ];
 
 const TINH_THANH = [
@@ -67,22 +87,134 @@ const NGANH = [
 ];
 
 const DOANH_NGHIEP = [
-  { MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software', LinkLogo: 'assets/logos/fpt.png', LinkFanpage: 'https://www.facebook.com/FPTCorporation', MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation', LinkLogo: 'assets/logos/vng.png', LinkFanpage: 'https://www.facebook.com/VNGCorporation', MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 3, TenDoanhNghiep: 'Tiki Corporation', LinkLogo: 'assets/logos/tiki.png', LinkFanpage: 'https://www.facebook.com/tiki.vn', MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam', LinkLogo: 'assets/logos/shopee.png', LinkFanpage: 'https://www.facebook.com/ShopeeVN', MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC', LinkLogo: 'assets/logos/misa.png', LinkFanpage: 'https://www.facebook.com/MISAJSC', MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global', LinkLogo: 'assets/logos/cmc.png', LinkFanpage: 'https://www.facebook.com/cmcglobal', MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions', LinkLogo: 'assets/logos/viettel.png', LinkFanpage: 'https://www.facebook.com/ViettelSolutions', MaTinhThanh: 5, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT', LinkLogo: 'assets/logos/vnpt.png', LinkFanpage: 'https://www.facebook.com/vnptgroup', MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 9, TenDoanhNghiep: 'Lazada Vietnam', LinkLogo: 'assets/logos/lazada.png', LinkFanpage: 'https://www.facebook.com/LazadaVietnam', MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 10, TenDoanhNghiep: 'KMS Technology', LinkLogo: 'assets/logos/kms.png', LinkFanpage: 'https://www.facebook.com/KMSTechnology', MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 11, TenDoanhNghiep: 'NashTech', LinkLogo: 'assets/logos/nashtech.png', LinkFanpage: 'https://www.facebook.com/NashTechVietnam', MaTinhThanh: 3, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 12, TenDoanhNghiep: 'Samsung SDS Vietnam', LinkLogo: 'assets/logos/samsung.png', LinkFanpage: 'https://www.facebook.com/SamsungSDS.Vietnam', MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 13, TenDoanhNghiep: 'Bosch Vietnam', LinkLogo: 'assets/logos/bosch.png', LinkFanpage: 'https://www.facebook.com/BoschVietnam', MaTinhThanh: 29, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 14, TenDoanhNghiep: 'Gameloft Vietnam', LinkLogo: 'assets/logos/gameloft.png', LinkFanpage: 'https://www.facebook.com/GameloftVietnam', MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 15, TenDoanhNghiep: 'VinBigdata', LinkLogo: 'assets/logos/vinbigdata.png', LinkFanpage: 'https://www.facebook.com/VinBigdata', MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET' },
-  { MaDoanhNghiep: 16, TenDoanhNghiep: 'SOTATEK', LinkLogo: 'assets/logos/sotatek.png', LinkFanpage: 'https://www.facebook.com/SotaTek', MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET' }
+  {
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software', LinkLogo: 'assets/logos/fpt.png',
+    LinkFanpage: 'https://www.facebook.com/FPTSoftware.tuyendung/', LinkWebsite: 'https://fptsoftware.com',
+    LinhVucChinh: 'Outsourcing, AI, Cloud & Chuyển đổi số',
+    DiaChi: 'Khu Công nghệ cao, TP. Thủ Đức, TP.HCM',
+    MoTa: 'Công ty phần mềm toàn cầu thuộc Tập đoàn FPT, chuyên cung cấp giải pháp chuyển đổi số, AI, Cloud và phát triển phần mềm cho khách hàng quốc tế.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 2, TenDoanhNghiep: 'VNG Corporation', LinkLogo: 'assets/logos/vng.png',
+    LinkFanpage: 'https://www.facebook.com/VNGCorporation.Page', LinkWebsite: 'https://www.vng.com.vn',
+    LinhVucChinh: 'Internet, Zalo, Game, Fintech & Cloud',
+    DiaChi: 'VNG Campus, KCX Tân Thuận, Quận 7, TP.HCM',
+    MoTa: 'Kỳ lân công nghệ hàng đầu Việt Nam sở hữu hệ sinh thái Zalo, ZaloPay, VNGGames và VNG Cloud, môi trường sáng tạo dành cho kỹ sư trẻ.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 3, TenDoanhNghiep: 'Tiki Corporation', LinkLogo: 'assets/logos/tiki.png',
+    LinkFanpage: 'https://www.facebook.com/tiki.vn', LinkWebsite: 'https://tiki.vn',
+    LinhVucChinh: 'Thương mại điện tử & Logistics công nghệ',
+    DiaChi: 'Tòa nhà Viettel, Quận 10, TP.HCM',
+    MoTa: 'Nền tảng thương mại điện tử nội địa nổi bật với dịch vụ giao nhanh TikiNOW, tập trung mạnh vào dữ liệu lớn, hệ thống đề xuất và ứng dụng di động.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam', LinkLogo: 'assets/logos/shopee.png',
+    LinkFanpage: 'https://www.facebook.com/ShopeeVN', LinkWebsite: 'https://careers.shopee.vn',
+    LinhVucChinh: 'E-Commerce, Data Analytics & Backend Scale',
+    DiaChi: 'Saigon Centre, Quận 1, TP.HCM',
+    MoTa: 'Sàn thương mại điện tử hàng đầu Đông Nam Á thuộc Sea Group, sở hữu hệ thống chịu tải cao, đội ngũ Data và Engineering chuyên sâu.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC', LinkLogo: 'assets/logos/misa.png',
+    LinkFanpage: 'https://www.facebook.com/MISAJSC', LinkWebsite: 'https://www.misa.vn',
+    LinhVucChinh: 'Phần mềm SaaS, Kế toán & Quản trị doanh nghiệp',
+    DiaChi: 'Tòa nhà Technosoft, Cầu Giấy, Hà Nội',
+    MoTa: 'Doanh nghiệp công nghệ Việt Nam tiên phong phát triển nền tảng quản trị doanh nghiệp hợp nhất MISA AMIS phục vụ hàng trăm nghìn tổ chức.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 6, TenDoanhNghiep: 'CMC Global', LinkLogo: 'assets/logos/cmc.png',
+    LinkFanpage: 'https://www.facebook.com/CMCGlobal2017', LinkWebsite: 'https://cmcglobal.com.vn',
+    LinhVucChinh: 'Phát triển phần mềm, AI & Cloud Services',
+    DiaChi: 'CMC Tower, Cầu Giấy, Hà Nội',
+    MoTa: 'Đơn vị cung cấp dịch vụ CNTT toàn cầu của Tập đoàn CMC, triển khai dự án phần mềm và trí tuệ nhân tạo cho thị trường Nhật Bản, Mỹ, châu Âu.',
+    MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions', LinkLogo: 'assets/logos/viettel.png',
+    LinkFanpage: 'https://www.facebook.com/Vietteltelecom/', LinkWebsite: 'https://solutions.viettel.vn',
+    LinhVucChinh: 'Chuyển đổi số, An ninh mạng & Hạ tầng Cloud',
+    DiaChi: 'Khu đô thị mới Cầu Giấy, Hà Nội / Hải Phòng',
+    MoTa: 'Tổng Công ty Giải pháp Doanh nghiệp Viettel, tiên phong xây dựng chính phủ số, đô thị thông minh, dữ liệu lớn và an toàn thông tin quốc gia.',
+    MaTinhThanh: 5, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 8, TenDoanhNghiep: 'VNPT IT', LinkLogo: 'assets/logos/vnpt.png',
+    LinkFanpage: 'https://www.facebook.com/VNPTITcareers/', LinkWebsite: 'https://vnptit.vn',
+    LinhVucChinh: 'Viễn thông, Cloud, IoT & Giải pháp Chính phủ số',
+    DiaChi: '57 Huỳnh Thúc Kháng, Đống Đa, Hà Nội',
+    MoTa: 'Công ty Công nghệ Thông tin VNPT trực thuộc Tập đoàn VNPT, chuyên nghiên cứu phát triển hệ sinh thái nền tảng số, hạ tầng cloud và bảo mật.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 9, TenDoanhNghiep: 'Lazada Vietnam', LinkLogo: 'assets/logos/lazada.png',
+    LinkFanpage: 'https://www.facebook.com/LazadaVietnam', LinkWebsite: 'https://www.lazada.vn',
+    LinhVucChinh: 'Thương mại điện tử & Nền tảng Frontend/Mobile',
+    DiaChi: 'Saigon Centre, Quận 1, TP.HCM',
+    MoTa: 'Thành viên Tập đoàn Alibaba tại Đông Nam Á, ứng dụng công nghệ tìm kiếm, AI và hạ tầng thương mại điện tử hiện đại.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 10, TenDoanhNghiep: 'KMS Technology', LinkLogo: 'assets/logos/kms.png',
+    LinkFanpage: 'https://www.facebook.com/kmstechnologyvietnam', LinkWebsite: 'https://kms-technology.com',
+    LinhVucChinh: 'Software Engineering, QA Automation & Product',
+    DiaChi: '123 Cộng Hòa, Tân Bình, TP.HCM',
+    MoTa: 'Công ty kỹ thuật phần mềm chuẩn Mỹ hàng đầu tại Việt Nam, nổi tiếng với văn hóa kỹ sư cởi mở, chương trình thực tập bài bản và sản phẩm Katalon.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 11, TenDoanhNghiep: 'NashTech', LinkLogo: 'assets/logos/nashtech.png',
+    LinkFanpage: 'https://www.facebook.com/NashTechVietnam', LinkWebsite: 'https://www.nashtechglobal.com',
+    LinhVucChinh: 'Phát triển phần mềm, QA Testing & Tư vấn CNTT',
+    DiaChi: 'Tòa nhà VietinBank, Hải Châu, Đà Nẵng',
+    MoTa: 'Doanh nghiệp công nghệ toàn cầu với hơn 20 năm kinh nghiệm phát triển phần mềm, kiểm thử và chuyển đổi số cho các tập đoàn đa quốc gia.',
+    MaTinhThanh: 3, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 12, TenDoanhNghiep: 'Samsung SDS Vietnam', LinkLogo: 'assets/logos/samsung.png',
+    LinkFanpage: 'https://www.facebook.com/SamsungElectronicsVietnam/', LinkWebsite: 'https://www.samsungsds.com',
+    LinhVucChinh: 'Data Engineering, Smart Factory & Cloud',
+    DiaChi: 'PVI Tower, Cầu Giấy, Hà Nội',
+    MoTa: 'Công ty giải pháp CNTT thuộc Tập đoàn Samsung, chuyên về nền tảng dữ liệu lớn, nhà máy thông minh, logistics số và bảo mật doanh nghiệp.',
+    MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 13, TenDoanhNghiep: 'Bosch Vietnam', LinkLogo: 'assets/logos/bosch.png',
+    LinkFanpage: 'https://www.facebook.com/BoschVietnam', LinkWebsite: 'https://www.bosch.com.vn',
+    LinhVucChinh: 'Embedded Software, Automotive & IoT',
+    DiaChi: 'eTown 2, Tân Bình, TP.HCM / KCN Long Thành, Đồng Nai',
+    MoTa: 'Trung tâm Phần mềm và Kỹ thuật Bosch (BGSW), dẫn đầu về lập trình nhúng, công nghệ ô tô thông minh, AIoT và giải pháp công nghiệp 4.0.',
+    MaTinhThanh: 29, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 14, TenDoanhNghiep: 'Gameloft Vietnam', LinkLogo: 'assets/logos/gameloft.png',
+    LinkFanpage: 'https://www.facebook.com/GameloftVietnam', LinkWebsite: 'https://www.gameloft.com',
+    LinhVucChinh: 'Game Development, Unity / C++ & Đồ họa 3D',
+    DiaChi: 'eTown 2, Tân Bình, TP.HCM',
+    MoTa: 'Studio phát triển game hàng đầu thế giới tại Việt Nam, sản xuất các tựa game đa nền tảng nổi tiếng như Asphalt, Minion Rush và Disney.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 15, TenDoanhNghiep: 'VinBigdata', LinkLogo: 'assets/logos/vinbigdata.png',
+    LinkFanpage: 'https://www.facebook.com/VinBigdata', LinkWebsite: 'https://vinbigdata.com',
+    LinhVucChinh: 'AI Research, NLP, Computer Vision & Big Data',
+    DiaChi: 'Khu đô thị Times City, Hai Bà Trưng, Hà Nội',
+    MoTa: 'Công ty công nghệ thuộc Tập đoàn Vingroup, chuyên nghiên cứu và ứng dụng AI tạo sinh (ViGPT), xử lý ngôn ngữ tự nhiên và thị giác máy tính.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 16, TenDoanhNghiep: 'SOTATEK', LinkLogo: 'assets/logos/sotatek.png',
+    LinkFanpage: 'https://www.facebook.com/SotaTek', LinkWebsite: 'https://www.sotatek.com',
+    LinhVucChinh: 'Fullstack Web, Blockchain/Web3 & AI Solutions',
+    DiaChi: 'CIC Tower, Cầu Giấy, Hà Nội',
+    MoTa: 'Tập đoàn công nghệ phát triển nhanh tại Việt Nam, chuyên cung cấp dịch vụ phát triển Web/Mobile, Blockchain, Web3 và giải pháp AI toàn cầu.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  }
 ];
 
 const TIN_TUYEN_DUNG = [
@@ -265,6 +397,86 @@ const TIN_TUYEN_DUNG = [
     HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '5-7 triệu',
     SoLuong: 5, HanNop: '2026-12-31', TrangThai: 'DANG_TUYEN', LuotXem: 980, NgayTao: '2026-10-19',
     KyNang: ['JavaScript', 'Node.js', 'ReactJS', 'Git']
+  },
+  {
+    MaTin: 19, TieuDe: 'Thực tập sinh UI/UX Designer',
+    MaDoanhNghiep: 4, TenDoanhNghiep: 'Shopee Vietnam',
+    LinkLogo: 'assets/logos/shopee.png',
+    MaLinhVuc: 11, TenLinhVuc: 'Thiết kế UI/UX & Product Design',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-01-15', TrangThai: 'DANG_TUYEN', LuotXem: 1120, NgayTao: '2026-10-20',
+    KyNang: ['Figma', 'UI/UX', 'Design System']
+  },
+  {
+    MaTin: 20, TieuDe: 'Intern Backend Node.js / TypeScript',
+    MaDoanhNghiep: 3, TenDoanhNghiep: 'Tiki Corporation',
+    LinkLogo: 'assets/logos/tiki.png',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-8 triệu',
+    SoLuong: 4, HanNop: '2027-01-18', TrangThai: 'DANG_TUYEN', LuotXem: 1090, NgayTao: '2026-10-21',
+    KyNang: ['Node.js', 'JavaScript', 'SQL', 'Git']
+  },
+  {
+    MaTin: 21, TieuDe: 'Thực tập sinh Cloud AWS / DevOps',
+    MaDoanhNghiep: 1, TenDoanhNghiep: 'FPT Software',
+    LinkLogo: 'assets/logos/fpt.png',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-01-20', TrangThai: 'DANG_TUYEN', LuotXem: 890, NgayTao: '2026-10-22',
+    KyNang: ['Docker', 'Linux', 'AWS', 'Git']
+  },
+  {
+    MaTin: 22, TieuDe: 'Thực tập sinh .NET / C# Backend',
+    MaDoanhNghiep: 5, TenDoanhNghiep: 'MISA JSC',
+    LinkLogo: 'assets/logos/misa.png',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 6, HanNop: '2027-01-22', TrangThai: 'DANG_TUYEN', LuotXem: 840, NgayTao: '2026-10-23',
+    KyNang: ['C#', 'ASP.NET', 'SQL', 'Git']
+  },
+  {
+    MaTin: 23, TieuDe: 'Intern Business Analyst (IT BA)',
+    MaDoanhNghiep: 10, TenDoanhNghiep: 'KMS Technology',
+    LinkLogo: 'assets/logos/kms.png',
+    MaLinhVuc: 10, TenLinhVuc: 'Business Analyst / Quản lý dự án IT',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-01-25', TrangThai: 'DANG_TUYEN', LuotXem: 960, NgayTao: '2026-10-24',
+    KyNang: ['SQL', 'Figma', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 24, TieuDe: 'Thực tập sinh Blockchain / Web3',
+    MaDoanhNghiep: 16, TenDoanhNghiep: 'SOTATEK',
+    LinkLogo: 'assets/logos/sotatek.png',
+    MaLinhVuc: 13, TenLinhVuc: 'Blockchain / Web3 Developer',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 2, HanNop: '2027-01-28', TrangThai: 'DANG_TUYEN', LuotXem: 1030, NgayTao: '2026-10-25',
+    KyNang: ['JavaScript', 'Node.js', 'Git']
+  },
+  {
+    MaTin: 25, TieuDe: 'Intern Hệ thống nhúng & IoT',
+    MaDoanhNghiep: 13, TenDoanhNghiep: 'Bosch Vietnam',
+    LinkLogo: 'assets/logos/bosch.png',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '7-9 triệu',
+    SoLuong: 4, HanNop: '2027-01-30', TrangThai: 'DANG_TUYEN', LuotXem: 910, NgayTao: '2026-10-26',
+    KyNang: ['Linux', 'Python', 'Git']
+  },
+  {
+    MaTin: 26, TieuDe: 'Thực tập sinh An ninh mạng (SOC)',
+    MaDoanhNghiep: 7, TenDoanhNghiep: 'Viettel Solutions',
+    LinkLogo: 'assets/logos/viettel.png',
+    MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 3, HanNop: '2027-02-02', TrangThai: 'DANG_TUYEN', LuotXem: 1180, NgayTao: '2026-10-27',
+    KyNang: ['Linux', 'Python', 'SQL']
   }
 ];
 

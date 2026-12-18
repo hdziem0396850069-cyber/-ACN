@@ -6,11 +6,41 @@
   <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=10">
+  <link rel="stylesheet" href="css/home.css?v=15">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body>
+<body class="home-page">
+  <div class="home-page-bg" aria-hidden="true">
+    <div class="home-page-bg-img"></div>
+    <div class="home-page-bg-veil"></div>
+  </div>
+
+  <div class="top-ticker" role="region" aria-label="Thông báo nổi bật">
+    <div class="top-ticker-track">
+      <div class="top-ticker-group">
+        <span class="ticker-item"><i class="fas fa-bolt"></i> HƠN 10.000+ VỊ TRÍ THỰC TẬP CNTT HỖ TRỢ <span class="ticker-pill">3 – 10 TRIỆU</span> <a href="pages/viec-lam.html">KHÁM PHÁ NGAY &rarr;</a></span>
+        <span class="ticker-sep" aria-hidden="true">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-wand-magic-sparkles"></i> AI PHÂN TÍCH CV &amp; TẠO THƯ ỨNG TUYỂN MIỄN PHÍ <a href="pages/chi-tiet-tin.html?id=1">THỬ NGAY &rarr;</a></span>
+        <span class="ticker-sep" aria-hidden="true">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-building"></i> 48+ ĐỐI TÁC CÔNG NGHỆ: FPT, VNG, SHOPEE, VIETTEL, BOSCH <a href="pages/cong-ty.html">XEM CÔNG TY &rarr;</a></span>
+        <span class="ticker-sep" aria-hidden="true">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-qrcode"></i> CẤP GIẤY XÁC NHẬN THỰC TẬP KÈM MÃ <span class="ticker-pill">QR HUTECH</span> <a href="pages/giay-xac-nhan.html">TÌM HIỂU &rarr;</a></span>
+        <span class="ticker-sep" aria-hidden="true">&bull;</span>
+      </div>
+      <div class="top-ticker-group" aria-hidden="true">
+        <span class="ticker-item"><i class="fas fa-bolt"></i> HƠN 10.000+ VỊ TRÍ THỰC TẬP CNTT HỖ TRỢ <span class="ticker-pill">3 – 10 TRIỆU</span> <a href="pages/viec-lam.html" tabindex="-1">KHÁM PHÁ NGAY &rarr;</a></span>
+        <span class="ticker-sep">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-wand-magic-sparkles"></i> AI PHÂN TÍCH CV &amp; TẠO THƯ ỨNG TUYỂN MIỄN PHÍ <a href="pages/chi-tiet-tin.html?id=1" tabindex="-1">THỬ NGAY &rarr;</a></span>
+        <span class="ticker-sep">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-building"></i> 48+ ĐỐI TÁC CÔNG NGHỆ: FPT, VNG, SHOPEE, VIETTEL, BOSCH <a href="pages/cong-ty.html" tabindex="-1">XEM CÔNG TY &rarr;</a></span>
+        <span class="ticker-sep">&bull;</span>
+        <span class="ticker-item"><i class="fas fa-qrcode"></i> CẤP GIẤY XÁC NHẬN THỰC TẬP KÈM MÃ <span class="ticker-pill">QR HUTECH</span> <a href="pages/giay-xac-nhan.html" tabindex="-1">TÌM HIỂU &rarr;</a></span>
+        <span class="ticker-sep">&bull;</span>
+      </div>
+    </div>
+  </div>
+
   <header class="header">
     <div class="container header-inner">
       <div class="brand-wrap">
@@ -54,6 +84,13 @@
   </header>
 
   <section class="hero">
+    <div class="hero-bg-wrap" aria-hidden="true">
+      <div class="hero-bg-image"></div>
+      <div class="hero-bg-overlay"></div>
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-grid-glow"></div>
+    </div>
     <div class="container hero-shell">
       <div class="hero-row">
         <div class="hero-copy">
@@ -66,8 +103,25 @@
           </div>
         </div>
         <div class="hero-side">
-          <div class="mini-portrait">
-            <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập ngành công nghệ thông tin đang lập trình">
+          <div class="hero-visual-stage">
+            <div class="hero-ring" aria-hidden="true"></div>
+            <div class="mini-portrait">
+              <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập ngành công nghệ thông tin đang lập trình">
+            </div>
+            <div class="hero-float-card hero-float-top" aria-hidden="true">
+              <span class="float-dot"></span>
+              <div>
+                <strong>10.000+</strong>
+                <span>Việc làm IT mới</span>
+              </div>
+            </div>
+            <div class="hero-float-card hero-float-bottom" aria-hidden="true">
+              <i class="fas fa-laptop-code"></i>
+              <div>
+                <strong>HUTECH</strong>
+                <span>Kết nối doanh nghiệp</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -108,25 +162,50 @@
 
   <section class="partners-strip" aria-label="Doanh nghiệp đồng hành">
     <div class="container partners-inner">
-      <span class="partners-label">Đối tác tuyển dụng tiêu biểu</span>
-      <div class="partners-marquee">
-        <div class="partners-logos partners-track">
-          <a href="pages/cong-ty.html" class="partner-pill" title="FPT Software"><img src="assets/logos/fpt.png" alt="FPT Software"><span>FPT Software</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="VNG Corporation"><img src="assets/logos/vng.png" alt="VNG Corporation"><span>VNG</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="Viettel Solutions"><img src="assets/logos/viettel.png" alt="Viettel Solutions"><span>Viettel</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="Shopee Vietnam"><img src="assets/logos/shopee.png" alt="Shopee Vietnam"><span>Shopee</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="Tiki Corporation"><img src="assets/logos/tiki.png" alt="Tiki Corporation"><span>Tiki</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="Bosch Vietnam"><img src="assets/logos/bosch.png" alt="Bosch Vietnam"><span>Bosch</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="KMS Technology"><img src="assets/logos/kms.png" alt="KMS Technology"><span>KMS Tech</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" title="MISA JSC"><img src="assets/logos/misa.png" alt="MISA JSC"><span>MISA</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/fpt.png" alt=""><span>FPT Software</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/vng.png" alt=""><span>VNG</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/viettel.png" alt=""><span>Viettel</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/shopee.png" alt=""><span>Shopee</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/tiki.png" alt=""><span>Tiki</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/bosch.png" alt=""><span>Bosch</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/kms.png" alt=""><span>KMS Tech</span></a>
-          <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/misa.png" alt=""><span>MISA</span></a>
+      <div class="partners-header">
+        <span class="partners-label"><i class="fas fa-handshake"></i> Đối tác tuyển dụng tiêu biểu</span>
+        <p class="partners-sub">Hơn 48+ doanh nghiệp công nghệ hàng đầu đồng hành cùng sinh viên HUTECH</p>
+      </div>
+      <div class="partners-rows">
+        <div class="partners-marquee">
+          <div class="partners-logos partners-track">
+            <a href="pages/cong-ty.html" class="partner-pill" title="FPT Software"><img src="assets/logos/fpt.png" alt="FPT Software"><span>FPT Software</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="VNG Corporation"><img src="assets/logos/vng.png" alt="VNG Corporation"><span>VNG Corporation</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Viettel Solutions"><img src="assets/logos/viettel.png" alt="Viettel Solutions"><span>Viettel Solutions</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Shopee Vietnam"><img src="assets/logos/shopee.png" alt="Shopee Vietnam"><span>Shopee Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Tiki Corporation"><img src="assets/logos/tiki.png" alt="Tiki Corporation"><span>Tiki Corporation</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Bosch Vietnam"><img src="assets/logos/bosch.png" alt="Bosch Vietnam"><span>Bosch Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="KMS Technology"><img src="assets/logos/kms.png" alt="KMS Technology"><span>KMS Technology</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="MISA JSC"><img src="assets/logos/misa.png" alt="MISA JSC"><span>MISA JSC</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/fpt.png" alt=""><span>FPT Software</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/vng.png" alt=""><span>VNG Corporation</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/viettel.png" alt=""><span>Viettel Solutions</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/shopee.png" alt=""><span>Shopee Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/tiki.png" alt=""><span>Tiki Corporation</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/bosch.png" alt=""><span>Bosch Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/kms.png" alt=""><span>KMS Technology</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/misa.png" alt=""><span>MISA JSC</span></a>
+          </div>
+        </div>
+        <div class="partners-marquee">
+          <div class="partners-logos partners-track partners-track--reverse">
+            <a href="pages/cong-ty.html" class="partner-pill" title="CMC Global"><img src="assets/logos/cmc.png" alt="CMC Global"><span>CMC Global</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="VNPT IT"><img src="assets/logos/vnpt.png" alt="VNPT IT"><span>VNPT IT</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Lazada Vietnam"><img src="assets/logos/lazada.png" alt="Lazada Vietnam"><span>Lazada Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="NashTech"><img src="assets/logos/nashtech.png" alt="NashTech"><span>NashTech</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Samsung SDS Vietnam"><img src="assets/logos/samsung.png" alt="Samsung SDS Vietnam"><span>Samsung SDS</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="Gameloft Vietnam"><img src="assets/logos/gameloft.png" alt="Gameloft Vietnam"><span>Gameloft</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="VinBigdata"><img src="assets/logos/vinbigdata.png" alt="VinBigdata"><span>VinBigdata</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" title="SOTATEK"><img src="assets/logos/sotatek.png" alt="SOTATEK"><span>SOTATEK</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/cmc.png" alt=""><span>CMC Global</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/vnpt.png" alt=""><span>VNPT IT</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/lazada.png" alt=""><span>Lazada Vietnam</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/nashtech.png" alt=""><span>NashTech</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/samsung.png" alt=""><span>Samsung SDS</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/gameloft.png" alt=""><span>Gameloft</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/vinbigdata.png" alt=""><span>VinBigdata</span></a>
+            <a href="pages/cong-ty.html" class="partner-pill" aria-hidden="true" tabindex="-1"><img src="assets/logos/sotatek.png" alt=""><span>SOTATEK</span></a>
+          </div>
         </div>
       </div>
     </div>
@@ -141,10 +220,10 @@
           <p>Chọn hướng đi phù hợp với chuyên môn của bạn</p>
         </div>
         <ul id="linh-vuc-list"></ul>
-        <div class="pager">
-          <span>1/5</span>
-          <button class="btn-page"><i class="fas fa-chevron-left"></i></button>
-          <button class="btn-page"><i class="fas fa-chevron-right"></i></button>
+        <div class="pager" id="linhVucPager">
+          <span id="linhVucPageInfo">1/5</span>
+          <button type="button" class="btn-page" id="linhVucPrev" aria-label="Trang trước"><i class="fas fa-chevron-left"></i></button>
+          <button type="button" class="btn-page" id="linhVucNext" aria-label="Trang sau"><i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
 
@@ -273,13 +352,52 @@
     </div>
   </section>
 
+  <section class="section handbook-section" aria-labelledby="handbookTitle">
+    <div class="container">
+      <div class="handbook-header">
+        <h2 id="handbookTitle">Cẩm Nang Nghề Nghiệp</h2>
+      </div>
+      <div class="handbook-grid">
+        <article class="handbook-card" tabindex="0" data-handbook-id="event">
+          <img src="assets/handbook-career-day.jpg" alt="HUTECH IT Career Day 2026">
+          <div class="handbook-overlay">
+            <span class="handbook-cat">SỰ KIỆN NGHỀ NGHIỆP</span>
+            <h3>HUTECH IT Career Day 2026 Kết Nối Hơn 2.500 Cơ Hội Việc Làm và Thực Tập</h3>
+          </div>
+        </article>
+        <article class="handbook-card" tabindex="0" data-handbook-id="cv">
+          <img src="assets/handbook-cv-ai.jpg" alt="Bí kíp viết CV IT ấn tượng">
+          <div class="handbook-overlay">
+            <span class="handbook-cat">BÍ KÍP CV IT</span>
+            <h3>Cách Viết CV Thực Tập Sinh IT Chuẩn ATS Vượt Qua Vòng Lọc Hồ Sơ AI</h3>
+          </div>
+        </article>
+        <article class="handbook-card" tabindex="0" data-handbook-id="interview">
+          <img src="assets/handbook-tech-interview.jpg" alt="Phỏng vấn kỹ thuật IT">
+          <div class="handbook-overlay">
+            <span class="handbook-cat">PHỎNG VẤN KỸ THUẬT</span>
+            <h3>Top 10 Câu Hỏi Phỏng Vấn Frontend, Backend &amp; QA Thường Gặp Nhất 2026</h3>
+          </div>
+        </article>
+        <article class="handbook-card" tabindex="0" data-handbook-id="wiki">
+          <img src="assets/handbook-qr-cert.jpg" alt="Wiki Career thực tập HUTECH">
+          <div class="handbook-overlay">
+            <span class="handbook-cat">WIKI CAREER</span>
+            <h3>Hướng Dẫn Quy Trình Thực Tập, Chấm Điểm &amp; Nhận Giấy Xác Nhận Mã QR</h3>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <footer class="footer">
-    <div class="container footer-grid">
+    <div class="container footer-grid footer-grid--extended">
       <div>
         <div class="logo">
           <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
           <span class="logo-text">ANDIEM <strong>Intern</strong></span>
         </div>
+        <p style="margin-top:12px;">Nền tảng kết nối thực tập CNTT HUTECH với hơn 48+ doanh nghiệp công nghệ hàng đầu.</p>
       </div>
       <div>
         <h4>Dành cho sinh viên</h4>
@@ -295,7 +413,7 @@
         <ul>
           <li><a href="pages/doanh-nghiep.html">Đăng tin tuyển dụng</a></li>
           <li><a href="pages/doanh-nghiep.html">Tìm ứng viên</a></li>
-          <li><a href="pages/ung-tuyen.html">Quản lý đơn</a></li>
+          <li><a href="pages/danh-gia-thuc-tap.html">Đánh giá thực tập</a></li>
         </ul>
       </div>
       <div>
@@ -303,16 +421,57 @@
         <p><i class="fas fa-envelope"></i> intern@hutech.edu.vn</p>
         <p><i class="fas fa-map-marker-alt"></i> Khoa CNTT - HUTECH</p>
       </div>
+      <div class="footer-app-col">
+        <h4>TÌM KIẾM MỌI LÚC MỌI NƠI</h4>
+        <div class="store-badges">
+          <a href="https://apps.apple.com" target="_blank" rel="noopener noreferrer" class="store-badge" aria-label="Download on the App Store">
+            <i class="fab fa-apple"></i>
+            <div><small>Download on the</small><strong>App Store</strong></div>
+          </a>
+          <a href="https://play.google.com" target="_blank" rel="noopener noreferrer" class="store-badge" aria-label="Get it on Google Play">
+            <i class="fab fa-google-play"></i>
+            <div><small>GET IT ON</small><strong>Google Play</strong></div>
+          </a>
+        </div>
+        <h4 class="footer-connect-title">KẾT NỐI VỚI ANDIEM INTERN</h4>
+        <div class="footer-socials">
+          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
     </div>
     <div class="footer-bottom">
     </div>
   </footer>
 
-  <div class="floating-rail">
-    <button class="rail-item active" data-page="pages/yeu-thich.html" title="Tin đã lưu"><i class="fas fa-heart"></i></button>
-    <button class="rail-item" data-page="pages/dang-tin.html" title="Đăng tin"><i class="fas fa-user-plus"></i></button>
-    <button class="rail-item" data-page="pages/chat.html" title="Chat hỗ trợ"><i class="fas fa-comments"></i></button>
-    <button class="rail-item" data-page="pages/ho-tro.html" title="Hỗ trợ"><i class="fas fa-headset"></i></button>
+  <div class="floating-rail" aria-label="Tiện ích nhanh">
+    <button type="button" class="rail-item active" data-rail-tool="saved" data-page="pages/yeu-thich.html" title="Tin đã lưu" aria-label="Tin đã lưu">
+      <i class="fas fa-heart"></i>
+      <span class="rail-badge hidden" id="railSavedBadge">0</span>
+    </button>
+    <button type="button" class="rail-item" data-rail-tool="post" data-page="pages/dang-tin.html" title="Đăng tin nhanh" aria-label="Đăng tin nhanh"><i class="fas fa-user-plus"></i></button>
+    <button type="button" class="rail-item" data-rail-tool="chat" data-page="pages/chat.html" title="Chat hỗ trợ" aria-label="Chat hỗ trợ"><i class="fas fa-comments"></i></button>
+    <button type="button" class="rail-item" data-rail-tool="support" data-page="pages/ho-tro.html" title="Trung tâm hỗ trợ" aria-label="Trung tâm hỗ trợ"><i class="fas fa-headset"></i></button>
+  </div>
+
+  <div class="rail-drawer-backdrop hidden" id="railDrawerBackdrop">
+    <aside class="rail-drawer" id="railDrawer" role="dialog" aria-modal="true" aria-labelledby="railDrawerTitle">
+      <div class="rail-drawer-header">
+        <div>
+          <span class="rail-drawer-kicker" id="railDrawerKicker">TIỆN ÍCH NHANH</span>
+          <h3 id="railDrawerTitle">Tin đã lưu</h3>
+        </div>
+        <button type="button" class="rail-drawer-close" id="railDrawerClose" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="rail-drawer-tabs" role="tablist">
+        <button type="button" class="rail-drawer-tab" data-rail-switch="saved"><i class="fas fa-heart"></i> Đã lưu</button>
+        <button type="button" class="rail-drawer-tab" data-rail-switch="post"><i class="fas fa-user-plus"></i> Đăng tin</button>
+        <button type="button" class="rail-drawer-tab" data-rail-switch="chat"><i class="fas fa-comments"></i> Chat</button>
+        <button type="button" class="rail-drawer-tab" data-rail-switch="support"><i class="fas fa-headset"></i> Hỗ trợ</button>
+      </div>
+      <div class="rail-drawer-body" id="railDrawerBody"></div>
+    </aside>
   </div>
 
   <div class="auth-modal hidden" id="authModal">
@@ -417,10 +576,10 @@
     </div>
   </div>
 
-  <script src="css/js/data.js"></script>
+  <script src="css/js/data.js?v=2"></script>
   <script src="css/js/common.js?v=8"></script>
   <script src="css/js/ai-assistant.js?v=3"></script>
-  <script src="css/js/home.js?v=2"></script>
+  <script src="css/js/home.js?v=6"></script>
   <script>
     const AUTH_KEY = 'HUTECH IT_user';
     const ROLE_TEXT = {
@@ -795,21 +954,7 @@
       });
     });
 
-    document.querySelectorAll('.rail-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetPage = btn.dataset.page;
-        const user = getAuthUser();
-
-        if ((targetPage === 'pages/dang-tin.html' || targetPage === 'pages/chat.html') && !user) {
-          openAuthModal(targetPage === 'pages/dang-tin.html' ? 'register' : 'login', targetPage === 'pages/dang-tin.html' ? 'employer' : 'student');
-          return;
-        }
-
-        if (targetPage) {
-          window.location.href = targetPage;
-        }
-      });
-    });
+    // Floating rail interactive tools are handled in css/js/home.js
 
     roleButtons.forEach((button) => {
       button.addEventListener('click', () => {

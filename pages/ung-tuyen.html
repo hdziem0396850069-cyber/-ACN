@@ -60,7 +60,18 @@
 
     <section class="application-list-section" aria-label="Danh sách đơn ứng tuyển">
       <div class="application-list-heading">
-        <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc</a>
+        <div class="application-tools-left">
+          <input id="appSearchInput" class="form-control" type="search" placeholder="Tìm theo vị trí, công ty, mã đơn...">
+          <select id="appSortSelect" class="form-control" aria-label="Sắp xếp đơn ứng tuyển">
+            <option value="newest">Mới nhất</option>
+            <option value="score">Điểm AI cao nhất</option>
+            <option value="company">Theo công ty (A-Z)</option>
+          </select>
+        </div>
+        <div class="application-tools-right">
+          <button type="button" class="btn btn-outline" id="quickApplyBtn"><i class="fas fa-paper-plane"></i> Nộp đơn nhanh</button>
+          <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc</a>
+        </div>
       </div>
 
       <div class="tabs application-tabs" role="tablist" aria-label="Lọc đơn theo trạng thái">
@@ -76,10 +87,10 @@
     </section>
   </main>
 
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=2"></script>
   <script src="../css/js/common.js?v=8"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=12"></script>
+  <script src="../css/js/portal.js?v=22"></script>
   <style>
     .applications-page { padding: 28px 16px 56px; }
     .application-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
@@ -92,8 +103,20 @@
     .application-stat div span { color: #64748b; font-size: 13px; }
     .application-stat strong { color: #0f172a; font-size: 24px; line-height: 1.1; }
     .application-list-section { padding: 24px; border: 1px solid #e8edf2; border-radius: 20px; background: #fff; box-shadow: 0 8px 26px rgba(15, 23, 42, .04); }
-    .application-list-heading { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-bottom: 20px; }
+    .application-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .application-tools-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
+    .application-tools-left input { flex: 1; min-width: 180px; }
+    .application-tools-left select { width: auto; min-width: 165px; }
+    .application-tools-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .application-list-heading .btn { flex: 0 0 auto; }
+    .app-timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e2e8f0; }
+    .app-step { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+    .app-step i { font-size: 12px; }
+    .app-step.is-done { color: #059669; }
+    .app-step.is-current { color: #1d4ed8; }
+    .app-step.is-fail { color: #dc2626; }
+    .app-extra-note { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12.5px; color: #334155; }
+    .app-extra-note strong { color: #0f172a; }
     .application-tabs { display: flex; max-width: 100%; gap: 5px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: thin; }
     .application-tabs .tab { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; white-space: nowrap; }
     .application-tabs [data-status-count] { display: inline-grid; min-width: 20px; height: 20px; padding: 0 5px; place-items: center; border-radius: 10px; background: #e2e8f0; color: #475569; font-size: 11px; font-weight: 700; }

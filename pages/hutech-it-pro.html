@@ -23,12 +23,18 @@
     </div>
   </header>
 
-  <main class="container" style="padding:40px 16px;">
-    <section style="max-width:1100px;margin:auto;">
-      <div class="form-card" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:28px;box-shadow:var(--shadow);">
-        <span class="badge-status dang-tuyen">Tài khoản giảng viên</span>
-        <h1 style="margin:16px 0 8px;">Cổng theo dõi giảng viên</h1>
-        <p style="margin-top:12px;"><i class="fas fa-envelope"></i> <span id="lecturerAccountEmail"></span></p>
+  <main class="container lecturer-main">
+    <section class="lecturer-shell">
+      <div class="lecturer-hero">
+        <div class="lecturer-hero-copy">
+          <span class="lecturer-hero-badge"><i class="fas fa-chalkboard-user"></i> Tài khoản giảng viên hướng dẫn</span>
+          <h1>Cổng theo dõi & đánh giá sinh viên</h1>
+          <p class="lecturer-hero-email"><i class="fas fa-envelope"></i> <span id="lecturerAccountEmail"></span></p>
+        </div>
+        <div class="lecturer-hero-actions">
+          <button type="button" class="btn btn-primary" id="lecturerHeroCreateReport"><i class="fas fa-plus"></i> Tạo đợt báo cáo</button>
+          <button type="button" class="btn btn-outline lecturer-hero-btn-light" id="lecturerHeroExport"><i class="fas fa-file-csv"></i> Xuất CSV</button>
+        </div>
       </div>
 
       <div class="lecturer-tabs" aria-label="Chức năng giảng viên">
@@ -50,13 +56,62 @@
         <div class="lecturer-grid">
           <div class="dashboard-panel"><h2>Tiến độ thực tập</h2><div id="lecturerProgressChart" class="progress-chart"></div></div>
           <div class="dashboard-panel lecturer-chat-panel">
-            <h2><i class="fas fa-comments"></i> Chat với sinh viên</h2>
+            <div class="lecturer-chat-head">
+              <h2><i class="fas fa-comments"></i> Chat với sinh viên</h2>
+              <button type="button" class="btn btn-outline btn-chat-clear" id="lecturerChatClearBtn" title="Xóa lịch sử trò chuyện"><i class="fas fa-trash-can"></i></button>
+            </div>
             <select id="lecturerStudentChatSelect" class="form-control" aria-label="Chọn sinh viên"></select>
+            <div class="lecturer-chat-peer" id="lecturerChatPeerInfo"></div>
             <div id="lecturerStudentChatMessages" class="lecturer-chat-messages" role="log" aria-live="polite"></div>
+            <div class="lecturer-chat-quick" aria-label="Tin nhắn mẫu nhanh">
+              <button type="button" class="chat-quick-chip" data-chat-template="Em nhớ nộp báo cáo tiến độ tuần này trước 17:00 thứ Sáu nhé.">Nhắc nộp báo cáo</button>
+              <button type="button" class="chat-quick-chip" data-chat-template="Thầy/Cô hẹn em trao đổi ngắn 15 phút về tiến độ thực tập vào ngày mai nhé.">Hẹn trao đổi</button>
+              <button type="button" class="chat-quick-chip" data-chat-template="Tiến độ thực tập của em rất tốt, tiếp tục phát huy nhé!">Khen tiến độ</button>
+            </div>
+            <label class="lecturer-chat-gmail-opt">
+              <input type="checkbox" id="lecturerChatAlsoGmail">
+              <span>Gửi kèm thông báo về Gmail của sinh viên</span>
+            </label>
             <form id="lecturerStudentChatForm" class="lecturer-chat-form">
               <input id="lecturerStudentChatInput" class="form-control" type="text" placeholder="Nhập tin nhắn cho sinh viên..." autocomplete="off">
               <button class="btn btn-primary" type="submit" aria-label="Gửi tin nhắn"><i class="fas fa-paper-plane"></i></button>
             </form>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="lecturerTrackingPanel" style="margin-top:20px;">
+          <div class="panel-toolbar tracking-toolbar">
+            <div>
+              <h2><i class="fas fa-clipboard-check"></i> Danh sách theo dõi sinh viên thực tập</h2>
+              <p class="tracking-subtitle">Theo dõi thời gian thực tập theo ngày/tháng, doanh nghiệp tiếp nhận và tiến độ hoàn thành của từng sinh viên.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="lecturerAddTrackingBtn"><i class="fas fa-plus"></i> Thêm sinh viên thực tập</button>
+          </div>
+
+          <div class="tracking-filters">
+            <input id="lecturerTrackingSearch" class="form-control" type="search" placeholder="Tìm sinh viên, MSSV, vị trí...">
+            <select id="lecturerTrackingMonth" class="form-control" aria-label="Lọc theo tháng thực tập">
+              <option value="">Tất cả tháng thực tập</option>
+            </select>
+            <select id="lecturerTrackingCompany" class="form-control" aria-label="Lọc theo công ty">
+              <option value="">Tất cả công ty</option>
+            </select>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sinh viên</th>
+                  <th>Công ty & Vị trí</th>
+                  <th>Thời gian thực tập (Ngày/Tháng)</th>
+                  <th>Tiến độ</th>
+                  <th>Đánh giá DN / GV</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="lecturerTrackingTable"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -75,20 +130,82 @@
           <button class="btn btn-outline" id="lecturerExportCsv"><i class="fas fa-download"></i> Xuất CSV</button>
         </div>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th><th>Phê duyệt</th></tr></thead><tbody id="lecturerApplicationTable"></tbody></table></div>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
+          <div class="panel-toolbar">
+            <div>
+              <h2><i class="fas fa-qrcode"></i> Mã QR & Giấy xác nhận hoàn thành thực tập</h2>
+              <p class="tracking-subtitle">Chấm điểm đánh giá giảng viên và xem mã QR xác nhận kết quả thực tập do Admin cấp.</p>
+            </div>
+            <button type="button" class="btn btn-outline" id="lecturerQrRefresh"><i class="fas fa-rotate"></i> Làm mới</button>
+          </div>
+          <p id="lecturerQrStatus" style="margin:0 0 12px;font-size:13px;color:#047857;" hidden></p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sinh viên</th><th>Doanh nghiệp / Thời gian</th><th>Trạng thái</th><th>Điểm DN & GV</th><th>Mã QR & Đánh giá</th></tr></thead>
+              <tbody id="lecturerQrTable"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <div id="lecturerReports" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
-        <div class="panel-toolbar">
-          <h2>Báo cáo & thông báo chung</h2>
-          <button class="btn btn-primary" id="lecturerSendNotice"><i class="fas fa-bullhorn"></i> Đăng thông báo cho tất cả sinh viên</button>
+        <div class="panel-toolbar report-toolbar">
+          <div>
+            <h2><i class="fas fa-file-signature"></i> Báo cáo & thông báo chung</h2>
+            <p class="tracking-subtitle">Quản lý thông báo chung gửi sinh viên, chấm điểm báo cáo thực tập và gửi kết quả qua Gmail.</p>
+          </div>
+          <div class="report-toolbar-actions">
+            <button type="button" class="btn btn-outline" id="lecturerCreateReportBtn"><i class="fas fa-plus"></i> Tạo báo cáo</button>
+            <button type="button" class="btn btn-outline" id="lecturerExportReportsCsv"><i class="fas fa-file-csv"></i> Xuất bảng điểm</button>
+            <button type="button" class="btn btn-primary" id="lecturerSendNotice"><i class="fas fa-bullhorn"></i> Đăng thông báo chung</button>
+          </div>
         </div>
+
+        <div class="report-section-label"><i class="fas fa-bullhorn"></i> Thông báo chung tới sinh viên</div>
         <div id="lecturerPublicAnnouncements" class="public-announcement-list"></div>
+
+        <div class="report-section-label"><i class="fas fa-clipboard-list"></i> Danh sách báo cáo thực tập</div>
+        <div class="report-filters">
+          <input id="lecturerReportSearch" class="form-control" type="search" placeholder="Tìm theo tên báo cáo, sinh viên...">
+          <select id="lecturerReportStatus" class="form-control" aria-label="Lọc trạng thái báo cáo">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="CHO_DUYET">Chờ duyệt</option>
+            <option value="CHINH_SUA">Cần chỉnh sửa</option>
+            <option value="DA_DUYET">Đã duyệt & chấm điểm</option>
+          </select>
+        </div>
         <div id="lecturerReportList" class="report-list"></div>
       </div>
     </section>
   </main>
 
   <style>
+    .lecturer-main { padding: 28px 16px 56px; }
+    .lecturer-shell { max-width: 1140px; margin: auto; }
+    .lecturer-hero {
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+      padding: 28px 30px; border-radius: 22px; color: #ffffff;
+      background:
+        radial-gradient(ellipse 65% 80% at 15% 10%, rgba(16, 185, 129, 0.28), transparent 60%),
+        radial-gradient(ellipse 50% 70% at 88% 15%, rgba(56, 189, 248, 0.22), transparent 55%),
+        linear-gradient(135deg, #0b1220 0%, #11223a 55%, #0d2b2e 100%);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lecturer-hero-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0; font-size: 12px; font-weight: 700;
+    }
+    .lecturer-hero h1 { margin: 12px 0 6px; font-size: clamp(22px, 2.8vw, 30px); color: #ffffff; }
+    .lecturer-hero-email { margin: 0; color: #cbd5e1; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+    .lecturer-hero-email i { color: #34d399; }
+    .lecturer-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .lecturer-hero-btn-light {
+      background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); color: #ffffff;
+    }
+    .lecturer-hero-btn-light:hover { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
     .dashboard-panel {
       background:#fff;border:1px solid var(--border);border-radius:18px;
       padding:22px;box-shadow:var(--shadow);overflow-x:auto;
@@ -97,9 +214,41 @@
     .data-table th,.data-table td { padding:12px 14px;text-align:left;border-bottom:1px solid var(--border); }
     .data-table td small { display:block;margin-top:3px;color:#64748b;font-size:12px; }
     .data-table th { background:#f8fafc;color:#475467; }
-    .lecturer-tabs{display:flex;gap:8px;overflow-x:auto;margin-top:20px;border-bottom:1px solid var(--border)}
-    .lecturer-tab{border:0;border-bottom:3px solid transparent;background:none;padding:12px 14px;color:#64748b;font-weight:700;cursor:pointer;white-space:nowrap}
-    .lecturer-tab.active{border-bottom-color:var(--primary);color:var(--primary)}
+    .lecturer-tabs{
+      display:flex;gap:8px;overflow-x:auto;margin-top:20px;padding:6px;
+      background:#ffffff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);
+    }
+    .lecturer-tab{
+      border:1px solid transparent;background:transparent;padding:10px 16px;border-radius:10px;
+      color:#475569;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;
+      display:inline-flex;align-items:center;gap:7px;transition:all 0.18s ease;
+    }
+    .lecturer-tab:hover{background:#f8fafc;color:#0f172a}
+    .lecturer-tab.active{background:#ecfdf5;border-color:rgba(16,185,129,0.35);color:#047857}
+    .report-toolbar{align-items:flex-start}
+    .report-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .report-section-label{
+      display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+      text-transform:uppercase;letter-spacing:0.06em;color:#475569;margin:16px 0 10px;
+    }
+    .report-section-label i{color:var(--primary)}
+    .report-filters{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-bottom:14px}
+    .report-item{
+      border:1px solid var(--border);border-left:4px solid #cbd5e1;border-radius:14px;
+      padding:15px 16px;background:#ffffff;transition:box-shadow 0.18s ease,transform 0.18s ease;
+    }
+    .report-item:hover{box-shadow:0 8px 20px rgba(15,23,42,0.06);transform:translateY(-1px)}
+    .report-item.is-pending{border-left-color:#f59e0b}
+    .report-item.is-revision{border-left-color:#ea580c;background:#fffbf5}
+    .report-item.is-approved{border-left-color:#10b981;background:#f8fefb}
+    .report-score-pill{
+      display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
+      background:#dcfce7;color:#15803d;font-size:12px;font-weight:800;
+    }
+    .public-announcement-item{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+      border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:12px;padding:13px 15px;background:#eff6ff;
+    }
     .lecturer-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
     .lecturer-grid h2,.dashboard-panel h2{font-size:17px;margin-bottom:14px}
     .panel-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
@@ -109,17 +258,66 @@
     .progress-track{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress-track span{display:block;height:100%;background:linear-gradient(90deg,#00b14f,#22c55e);border-radius:999px}
     .announcement-list,.report-list{display:grid;gap:10px}.announcement-item,.report-item{border:1px solid var(--border);border-radius:10px;padding:12px}.announcement-item small,.report-item small{display:block;color:#64748b;margin-top:4px}
     .report-item{display:flex;justify-content:space-between;align-items:center;gap:12px}.report-item-actions{display:flex;gap:6px;flex-shrink:0}.report-item-actions .btn{padding:6px 9px;font-size:12px}
-    .lecturer-chat-panel{display:flex;flex-direction:column}.lecturer-chat-panel h2{margin-bottom:10px}.lecturer-chat-panel select{margin-bottom:10px;font-size:13px}
-    .lecturer-chat-messages{display:flex;flex-direction:column;gap:8px;height:230px;overflow-y:auto;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px}
-    .lecturer-chat-message{max-width:82%;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.45;word-break:break-word}.lecturer-chat-message.user{align-self:flex-end;background:#dcfce7}.lecturer-chat-message.student{align-self:flex-start;background:#eef2ff}.lecturer-chat-message small{display:block;margin-top:3px;font-size:10px;color:#64748b;text-align:right}
-    .lecturer-chat-form{display:flex;gap:8px;margin-top:10px}.lecturer-chat-form input{flex:1}.lecturer-chat-form button{width:42px;padding:0}
-    .public-announcement-list{display:grid;gap:10px;margin-bottom:16px}.public-announcement-item{border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:10px;padding:12px;background:#eff6ff}.public-announcement-item strong{display:block;margin-bottom:4px}.public-announcement-item small{display:block;color:#64748b;margin-top:6px}.public-announcement-label{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;background:#2563eb;color:#fff;font-size:10px;font-weight:700}
-    @media(max-width:760px){.lecturer-grid{grid-template-columns:1fr}.panel-toolbar{align-items:flex-start;flex-direction:column}.panel-toolbar .form-control{max-width:none;width:100%}.report-item{align-items:flex-start;flex-direction:column}}
+    .lecturer-chat-panel{display:flex;flex-direction:column}
+    .lecturer-chat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+    .lecturer-chat-head h2{margin:0;display:inline-flex;align-items:center;gap:8px}
+    .lecturer-chat-head h2 i{color:var(--primary)}
+    .btn-chat-clear{padding:6px 10px;font-size:12px}
+    .lecturer-chat-panel select{margin-bottom:8px;font-size:13px}
+    .lecturer-chat-peer{
+      display:flex;align-items:center;gap:10px;padding:8px 11px;margin-bottom:8px;
+      border-radius:11px;background:#f8fafc;border:1px solid var(--border);font-size:12.5px;
+    }
+    .lecturer-chat-avatar{
+      width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#059669,#10b981);
+      color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;flex-shrink:0;
+    }
+    .lecturer-chat-peer strong{display:block;color:#0f172a;font-size:13px;line-height:1.2}
+    .lecturer-chat-peer span{color:#64748b;font-size:11.5px;word-break:break-all}
+    .lecturer-chat-messages{
+      display:flex;flex-direction:column;gap:8px;height:215px;overflow-y:auto;padding:12px;
+      background:#f8fafc;border:1px solid var(--border);border-radius:12px;
+    }
+    .lecturer-chat-message{max-width:84%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.45;word-break:break-word;box-shadow:0 1px 4px rgba(15,23,42,0.05)}
+    .lecturer-chat-message.user{align-self:flex-end;background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;border-bottom-right-radius:4px}
+    .lecturer-chat-message.student{align-self:flex-start;background:#ffffff;border:1px solid var(--border);color:#1e293b;border-bottom-left-radius:4px}
+    .lecturer-chat-message small{display:block;margin-top:4px;font-size:10px;opacity:0.78;text-align:right}
+    .lecturer-chat-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+    .chat-quick-chip{
+      border:1px solid rgba(16,185,129,0.3);background:#ecfdf5;color:#047857;
+      padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer;transition:all 0.15s ease;
+    }
+    .chat-quick-chip:hover{background:#059669;color:#ffffff;border-color:#059669}
+    .lecturer-chat-gmail-opt{
+      display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#475569;cursor:pointer;user-select:none;
+    }
+    .lecturer-chat-form{display:flex;gap:8px;margin-top:8px}.lecturer-chat-form input{flex:1}.lecturer-chat-form button{width:44px;padding:0;flex-shrink:0}
+    .public-announcement-list{display:grid;gap:10px;margin-bottom:16px}.public-announcement-item strong{display:block;margin-bottom:4px}.public-announcement-item small{display:block;color:#64748b;margin-top:6px}.public-announcement-label{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;background:#2563eb;color:#fff;font-size:10px;font-weight:700}
+    .tracking-toolbar{align-items:flex-start}
+    .tracking-subtitle{margin:4px 0 0;color:#64748b;font-size:13px}
+    .tracking-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:14px}
+    .tracking-progress-cell{min-width:170px}
+    .tracking-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:6px;gap:8px}
+    .tracking-progress-head strong{color:#0f172a}
+    .tracking-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+    .tracking-pill.is-done{background:#dcfce7;color:#15803d}
+    .tracking-pill.is-active{background:#dbeafe;color:#1d4ed8}
+    .tracking-pill.is-warning{background:#fef3c7;color:#b45309}
+    .tracking-date-badge{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:11.5px;font-weight:600}
+    .tracking-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1200}
+    .tracking-modal{width:min(520px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,0.28)}
+    .tracking-modal h3{margin:0 0 14px;font-size:18px}
+    .tracking-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .tracking-modal-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .tracking-modal-field label{font-size:13px;font-weight:600;color:#334155}
+    .tracking-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    @media(max-width:760px){.lecturer-grid{grid-template-columns:1fr}.tracking-filters,.tracking-modal-grid{grid-template-columns:1fr}.panel-toolbar{align-items:flex-start;flex-direction:column}.panel-toolbar .form-control{max-width:none;width:100%}.report-item{align-items:flex-start;flex-direction:column}}
   </style>
 
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=2"></script>
   <script src="../css/js/common.js?v=8"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=12"></script>
+  <script src="../css/js/portal.js?v=25"></script>
+  <script src="../css/js/certificates.js?v=2"></script>
 </body>
 </html>

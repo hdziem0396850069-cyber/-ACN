@@ -17,47 +17,85 @@
     </div>
   </header>
   <main class="container certificate-page">
-    <div class="page-header"><h1>Đánh giá thực tập</h1></div>
+    <div class="eval-hero">
+      <div>
+        <span class="eval-hero-kicker"><i class="fas fa-building"></i> CỔNG ĐÁNH GIÁ THỰC TẬP</span>
+        <h1>Danh sách sinh viên thực tập & Đánh giá</h1>
+        <p>Theo dõi sinh viên thực tập, chấm điểm theo thang 10, nhập nhận xét và gửi kết quả trực tiếp tới sinh viên.</p>
+      </div>
+      <div class="eval-hero-stats">
+        <div><strong id="evalStatTotal">0</strong><span>Tổng SV</span></div>
+        <div><strong id="evalStatCompleted">0</strong><span>Hoàn thành</span></div>
+        <div><strong id="evalStatUngraded">0</strong><span>Chưa đánh giá</span></div>
+        <div><strong id="evalStatGraded">0</strong><span>Đã đánh giá</span></div>
+      </div>
+    </div>
+
     <p id="evaluationStatus" class="certificate-status" role="status" aria-live="polite" hidden></p>
-    <div id="assignedInternships" class="evaluation-list"><p>Đang tải kỳ thực tập...</p></div>
+
+    <section class="eval-panel">
+      <div class="eval-toolbar">
+        <input id="evalSearchInput" class="form-control" type="search" placeholder="Tìm theo tên sinh viên, MSSV, email, công ty...">
+        <select id="evalFilterSelect" class="form-control" aria-label="Lọc danh sách sinh viên">
+          <option value="ALL">Tất cả sinh viên</option>
+          <option value="COMPLETED">Đã hoàn thành thực tập</option>
+          <option value="IN_PROGRESS">Đang thực tập</option>
+          <option value="UNGRADED">Chưa đánh giá</option>
+          <option value="GRADED">Đã đánh giá</option>
+        </select>
+      </div>
+      <div id="assignedInternships" class="evaluation-list"><p>Đang tải danh sách sinh viên thực tập...</p></div>
+    </section>
   </main>
   <style>
-    .certificate-page{padding:36px 16px 56px}.certificate-page .page-header{margin-bottom:24px}
-    .evaluation-list{display:grid;gap:18px;max-width:1080px;margin:0 auto}
-    .evaluation-card{padding:26px;background:#fff;border:1px solid #e8edf2;border-radius:20px;box-shadow:0 12px 32px rgba(16,24,40,.07)}
-    .evaluation-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-    .evaluation-card h2{margin:0 0 6px;font-size:21px;color:#172b4d}
-    .evaluation-card .evaluation-student-number{margin:0;color:#667085;font-size:14px}
-    .evaluation-status-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:#ecfdf3;color:#027a48;font-size:13px;font-weight:700;white-space:nowrap}
-    .evaluation-status-badge.in-progress{background:#fffaeb;color:#b54708}
-    .evaluation-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0;padding:16px;border:1px solid #edf1f5;border-radius:14px;background:#f8fafc}
-    .evaluation-detail{display:grid;gap:5px;min-width:0}
-    .evaluation-detail span,.evaluation-current span{color:#667085;font-size:13px}
-    .evaluation-detail strong{color:#344054;font-size:15px;overflow-wrap:anywhere}
-    .evaluation-current{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:12px 14px;border-radius:12px;background:#f0f9ff;color:#175cd3}
-    .evaluation-current strong{font-size:16px}
-    .evaluation-current span:last-child{margin-left:auto}
-    .evaluation-card form{display:grid;grid-template-columns:minmax(170px,220px) minmax(0,1fr);align-items:start;gap:16px;margin:0}
-    .evaluation-card form label{display:grid;gap:8px;color:#344054;font-size:14px;font-weight:600}
-    .evaluation-card form .form-control{width:100%;margin:0;border:1px solid #d0d5dd;border-radius:12px;background:#fff}
-    .evaluation-card form input.form-control{height:48px}
-    .evaluation-card textarea{min-height:120px;resize:vertical}
-    .evaluation-form-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
-    .evaluation-form-actions .btn{min-width:168px;min-height:46px;border-radius:12px}
-    .certificate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#ecfdf3;color:#067647}
+    .certificate-page{padding:28px 16px 56px;max-width:1160px;margin:0 auto}
+    .eval-hero{
+      display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+      padding:26px 28px;border-radius:20px;color:#fff;margin-bottom:20px;
+      background:
+        radial-gradient(ellipse 60% 80% at 15% 15%, rgba(16,185,129,0.28), transparent 60%),
+        linear-gradient(135deg, #0b1220 0%, #11223a 60%, #0d2b2e 100%);
+      box-shadow:0 18px 40px rgba(15,23,42,0.14);
+    }
+    .eval-hero-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.35);color:#a7f3d0;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+    .eval-hero h1{margin:10px 0 6px;font-size:clamp(22px,2.8vw,28px);color:#fff}
+    .eval-hero p{margin:0;color:#cbd5e1;font-size:14px;max-width:560px}
+    .eval-hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .eval-hero-stats>div{background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:12px 14px;text-align:center;min-width:88px}
+    .eval-hero-stats strong{display:block;font-size:22px;color:#fff;line-height:1.1}
+    .eval-hero-stats span{font-size:11.5px;color:#cbd5e1}
+    .eval-panel{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:22px;box-shadow:0 10px 28px rgba(15,23,42,0.06)}
+    .eval-toolbar{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:18px}
+    .eval-table-wrap{overflow-x:auto}
+    .eval-table{width:100%;border-collapse:collapse;font-size:14px}
+    .eval-table th,.eval-table td{padding:14px 12px;text-align:left;border-bottom:1px solid #eef2f6;vertical-align:middle}
+    .eval-table th{background:#f8fafc;color:#475569;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    .eval-table tr:hover td{background:#f8fafc}
+    .eval-table td small{display:block;margin-top:3px;color:#64748b;font-size:12px}
+    .eval-email-line{color:#0369a1 !important;word-break:break-all}
+    .evaluation-status-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;white-space:nowrap}
+    .evaluation-status-badge.in-progress{background:#fef3c7;color:#b45309}
+    .eval-score-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:13px;font-weight:800}
+    .eval-actions-cell{display:flex;gap:6px;flex-wrap:wrap}
+    .eval-actions-cell .btn{padding:7px 11px;font-size:12.5px}
+    .certificate-status{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#ecfdf3;color:#067647;font-size:14px;font-weight:600}
     .certificate-status.error{background:#fef3f2;color:#b42318}
-    @media(max-width:700px){
-      .certificate-page{padding:24px 12px 40px}.evaluation-card{padding:18px;border-radius:16px}
-      .evaluation-card-header{align-items:flex-start}.evaluation-card h2{font-size:19px}
-      .evaluation-details{grid-template-columns:1fr;margin:18px 0;padding:14px}
-      .evaluation-card form{grid-template-columns:1fr}
-      .evaluation-form-actions{grid-column:auto}
-      .evaluation-form-actions .btn{width:100%}
+    .eval-modal-backdrop{position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+    .eval-modal{width:min(540px,100%);background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,0.28)}
+    .eval-modal h3{margin:0 0 4px;font-size:19px;color:#0f172a}
+    .eval-modal-sub{margin:0 0 16px;font-size:13px;color:#64748b}
+    .eval-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .eval-modal-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .eval-modal-field label{font-size:13px;font-weight:700;color:#334155}
+    .eval-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    @media(max-width:760px){
+      .eval-hero-stats{grid-template-columns:repeat(2,1fr);width:100%}
+      .eval-toolbar,.eval-modal-grid{grid-template-columns:1fr}
     }
   </style>
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=4"></script>
   <script src="../css/js/common.js?v=8"></script>
-  <script src="../css/js/portal.js?v=12"></script>
-  <script src="../css/js/certificates.js?v=1"></script>
+  <script src="../css/js/portal.js?v=25"></script>
+  <script src="../css/js/certificates.js?v=5"></script>
 </body>
 </html>

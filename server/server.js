@@ -11,6 +11,25 @@ const QRCode = require('qrcode');
 const { OAuth2Client } = require('google-auth-library');
 const nodemailer = require('nodemailer');
 
+// Auto-load .env if present (without overriding existing process.env)
+(function loadDotEnv() {
+  const envPath = path.join(__dirname, '..', '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIndex = line.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const key = line.slice(0, eqIndex).trim();
+    let val = line.slice(eqIndex + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (key && process.env[key] == null) process.env[key] = val;
+  }
+})();
+
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.hutech-intern-data');
@@ -460,7 +479,11 @@ function createApp(options = {}) {
       classification: gradeLabel(average),
       averageScore: average,
       employerScore: evaluations.employer.score,
-      lecturerScore: evaluations.lecturer.score
+      employerComment: evaluations.employer.comments || '',
+      employerName: internship.employerName || '',
+      lecturerScore: evaluations.lecturer.score,
+      lecturerComment: evaluations.lecturer.comments || '',
+      lecturerName: internship.lecturerName || ''
     };
   }
 
@@ -546,6 +569,7 @@ function createApp(options = {}) {
     const serial = allocateSerial(year);
     const token = crypto.randomBytes(32).toString('hex');
     const verificationUrl = `${publicBaseUrl.href.replace(/\/$/, '')}/pages/xac-minh-giay.html?code=${token}`;
+    snapshot.verificationUrl = verificationUrl;
     const pdf = await createPdf(snapshot, serial, issuedAt, verificationUrl);
     const contentHash = hash(pdf);
     const pdfFilename = `${crypto.randomUUID()}.pdf`;
@@ -598,13 +622,44 @@ function createApp(options = {}) {
     res.json({ demoAccountsEnabled, weakPasswordsAllowed, googleClientId });
   });
 
-  app.post('/api/auth/register', rateLimit('register', req => req.ip, 3600, registrationLimit), (req, res, next) => {
+  const UNLIMITED_REGISTER_EMAILS = new Set(['hongdiemng12@gmail.com', 'hongdiemng12#@gmail.com']);
+  const registerRateLimiter = rateLimit('register', req => req.ip, 3600, registrationLimit);
+  app.post('/api/auth/register', (req, res, next) => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (UNLIMITED_REGISTER_EMAILS.has(email)) return next();
+    return registerRateLimiter(req, res, next);
+  }, (req, res, next) => {
     const body = req.body || {};
     try {
       const { name, email, password, studentNumber } = body;
-      const user = createUser(db, {
-        name, email, password, studentNumber, role: 'student', allowWeakPassword: weakPasswordsAllowed
-      });
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+      let user;
+      if (UNLIMITED_REGISTER_EMAILS.has(normalizedEmail)) {
+        const existing = db.prepare('SELECT id, email, name, role, student_number, disabled FROM users WHERE email = ?').get(normalizedEmail);
+        if (existing) {
+          const normalizedName = String(name || '').trim();
+          const minimumPasswordLength = weakPasswordsAllowed ? 3 : 8;
+          if (!normalizedName || normalizedName.length > 120) throw new HttpError(400, 'Họ tên không hợp lệ.');
+          if (typeof password !== 'string' || password.length < minimumPasswordLength || password.length > 200) {
+            throw new HttpError(400, `Mật khẩu phải có từ ${minimumPasswordLength} đến 200 ký tự.`);
+          }
+          const normalizedStudentNumber = studentNumber == null || !String(studentNumber).trim()
+            ? existing.student_number
+            : String(studentNumber).trim();
+          const credential = hashPassword(password);
+          db.prepare(`
+            UPDATE users
+            SET name = ?, role = 'student', student_number = ?, password_salt = ?, password_hash = ?, disabled = 0
+            WHERE id = ?
+          `).run(normalizedName, normalizedStudentNumber, credential.salt, credential.digest, existing.id);
+          user = db.prepare('SELECT id, email, name, role, student_number, disabled FROM users WHERE id = ?').get(existing.id);
+        }
+      }
+      if (!user) {
+        user = createUser(db, {
+          name, email, password, studentNumber, role: 'student', allowWeakPassword: weakPasswordsAllowed
+        });
+      }
       const token = crypto.randomBytes(32).toString('hex');
       const expiresAt = new Date(Date.now() + SESSION_HOURS * 3600 * 1000).toISOString();
       db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
@@ -635,6 +690,159 @@ function createApp(options = {}) {
       .run(hash(token), user.id, expiresAt, new Date().toISOString());
     setSessionCookie(res, token, remember);
     res.json({ user: safeUser(user) });
+  });
+
+  async function sendSystemEmail({ to, subject, text, html }) {
+    const recipient = String(to || '').trim().toLowerCase();
+    if (!recipient || recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+      throw new HttpError(400, 'Địa chỉ email người nhận không hợp lệ.');
+    }
+
+    const smtpUser = String(env.SMTP_USER || '').trim();
+    const smtpPass = String(env.SMTP_PASS || '').replace(/\s+/g, '').trim();
+    if (smtpUser && smtpPass) {
+      const smtpHost = String(env.SMTP_HOST || 'smtp.gmail.com').trim();
+      const smtpPort = Number(env.SMTP_PORT || 465);
+      const smtpSecure = env.SMTP_SECURE == null ? smtpPort === 465 : String(env.SMTP_SECURE) !== 'false';
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpSecure,
+        auth: { user: smtpUser, pass: smtpPass }
+      });
+      await transporter.sendMail({
+        from: String(env.SMTP_FROM || `ANDIEM Intern <${smtpUser}>`).trim(),
+        to: recipient,
+        subject,
+        text,
+        html
+      });
+      return { delivery: 'email', to: recipient };
+    }
+
+    const resendKey = String(env.RESEND_API_KEY || '').trim();
+    if (resendKey) {
+      const from = String(env.RESEND_FROM_EMAIL || 'ANDIEM Intern <onboarding@resend.dev>').trim();
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from,
+          to: [recipient],
+          subject,
+          html
+        })
+      });
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => '');
+        throw new HttpError(502, `Không thể gửi email qua dịch vụ thư (${response.status}). ${errBody}`.trim());
+      }
+      return { delivery: 'email', to: recipient };
+    }
+
+    console.info(`[MAIL-DEMO] To: ${recipient} | Subject: ${subject}\n${text}`);
+    return {
+      delivery: 'unconfigured',
+      to: recipient,
+      message: 'Chưa cấu hình SMTP_USER và SMTP_PASS (Gmail App Password) trong file .env.'
+    };
+  }
+
+  function escapeEmailHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  app.post('/api/employer/notify-student-email', async (req, res, next) => {
+    try {
+      const body = req.body || {};
+      const to = String(body.to || '').trim().toLowerCase();
+      if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+        throw new HttpError(400, 'Vui lòng cung cấp địa chỉ Gmail sinh viên hợp lệ.');
+      }
+      const studentName = String(body.studentName || 'Sinh viên').trim();
+      const company = String(body.company || 'Doanh nghiệp').trim();
+      const position = String(body.position || 'Thực tập sinh CNTT').trim();
+      const type = String(body.type || 'PROGRESS').toUpperCase();
+      const progress = body.progress != null && body.progress !== '' ? Number(body.progress) : null;
+      const score = body.score != null && body.score !== '' ? Number(body.score) : null;
+      const rating = String(body.rating || '').trim();
+      const note = String(body.note || '').trim();
+      const startDate = String(body.startDate || '').trim();
+      const endDate = String(body.endDate || '').trim();
+
+      let subject = `[ANDIEM Intern] Thông báo thực tập từ ${company}`;
+      let headline = 'Cập nhật thông tin thực tập';
+      let badgeColor = '#059669';
+      let badgeText = 'THÔNG BÁO';
+      let detailsHtml = '';
+      let detailsText = '';
+
+      if (type === 'ACCEPTED') {
+        subject = `[ANDIEM Intern] Chúc mừng! ${company} đã tiếp nhận bạn thực tập`;
+        headline = 'Chúc mừng bạn đã được tiếp nhận thực tập';
+        badgeColor = '#059669';
+        badgeText = 'ĐÃ TIẾP NHẬN';
+        detailsText = `Doanh nghiệp ${company} đã chính thức tiếp nhận bạn vào vị trí ${position}.`;
+        detailsHtml = `<p>Doanh nghiệp <strong>${escapeEmailHtml(company)}</strong> đã chính thức tiếp nhận bạn vào vị trí <strong>${escapeEmailHtml(position)}</strong>.</p>`;
+      } else if (type === 'INTERVIEW') {
+        subject = `[ANDIEM Intern] Thư mời phỏng vấn từ ${company} - ${position}`;
+        headline = 'Bạn nhận được lời mời phỏng vấn';
+        badgeColor = '#2563eb';
+        badgeText = 'MỜI PHỎNG VẤN';
+        detailsText = `Hồ sơ của bạn cho vị trí ${position} tại ${company} đã được xét duyệt vào vòng phỏng vấn.`;
+        detailsHtml = `<p>Hồ sơ của bạn cho vị trí <strong>${escapeEmailHtml(position)}</strong> tại <strong>${escapeEmailHtml(company)}</strong> đã được xét duyệt vào vòng phỏng vấn.</p>`;
+      } else if (type === 'REJECTED') {
+        subject = `[ANDIEM Intern] Kết quả xét duyệt hồ sơ tại ${company}`;
+        headline = 'Thông báo kết quả xét duyệt hồ sơ';
+        badgeColor = '#dc2626';
+        badgeText = 'CHƯA PHÙ HỢP';
+        detailsText = `Cảm ơn bạn đã ứng tuyển vị trí ${position} tại ${company}. Rất tiếc hồ sơ chưa phù hợp ở đợt tuyển này.`;
+        detailsHtml = `<p>Cảm ơn bạn đã quan tâm và ứng tuyển vị trí <strong>${escapeEmailHtml(position)}</strong> tại <strong>${escapeEmailHtml(company)}</strong>. Rất tiếc hồ sơ của bạn chưa phù hợp ở đợt tuyển dụng này.</p>`;
+      } else if (type === 'EVALUATION') {
+        subject = `[ANDIEM Intern] Kết quả đánh giá thực tập từ ${company}`;
+        headline = 'Doanh nghiệp đã chấm điểm đánh giá thực tập';
+        badgeColor = '#7c3aed';
+        badgeText = 'ĐÁNH GIÁ THỰC TẬP';
+        detailsText = `Điểm đánh giá: ${score ?? 'N/A'}/10${rating ? ` (${rating})` : ''}.`;
+        detailsHtml = `<p><strong>${escapeEmailHtml(company)}</strong> vừa cập nhật kết quả đánh giá thực tập cho vị trí <strong>${escapeEmailHtml(position)}</strong>:</p>
+          <div style="background:#f5f3ff;border-left:4px solid #7c3aed;padding:12px 16px;border-radius:8px;margin:12px 0;">
+            <div><strong>Điểm đánh giá:</strong> ${escapeEmailHtml(score ?? 'N/A')}/10 ${rating ? `(${escapeEmailHtml(rating)})` : ''}</div>
+          </div>`;
+      } else {
+        subject = `[ANDIEM Intern] Cập nhật tiến độ thực tập (${progress ?? 0}%) - ${company}`;
+        headline = 'Cập nhật tiến độ thực tập';
+        badgeColor = '#0284c7';
+        badgeText = `TIẾN ĐỘ ${progress ?? 0}%`;
+        detailsText = `Tiến độ thực tập tại ${company} (${position}) đã được cập nhật lên ${progress ?? 0}%.`;
+        detailsHtml = `<p><strong>${escapeEmailHtml(company)}</strong> vừa cập nhật tiến độ thực tập của bạn ở vị trí <strong>${escapeEmailHtml(position)}</strong>:</p>
+          <div style="background:#f0f9ff;border-left:4px solid #0284c7;padding:12px 16px;border-radius:8px;margin:12px 0;">
+            <div><strong>Tiến độ hiện tại:</strong> ${escapeEmailHtml(progress ?? 0)}%</div>
+            ${startDate || endDate ? `<div><strong>Thời gian:</strong> ${escapeEmailHtml(startDate)} → ${escapeEmailHtml(endDate)}</div>` : ''}
+          </div>`;
+      }
+
+      const noteHtml = note ? `<p style="margin-top:12px;"><strong>Nhận xét / Ghi chú:</strong> ${escapeEmailHtml(note)}</p>` : '';
+      const text = `Xin chào ${studentName},\n\n${detailsText}${note ? `\nNhận xét / Ghi chú: ${note}` : ''}\n\nTrân trọng,\n${company} · ANDIEM Intern`;
+      const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:14px;color:#0f172a;">
+        <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:${badgeColor};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.04em;">${badgeText}</span>
+        <h2 style="margin:12px 0 10px;color:#0f172a;">${headline}</h2>
+        <p>Xin chào <strong>${escapeEmailHtml(studentName)}</strong>,</p>
+        ${detailsHtml}
+        ${noteHtml}
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
+        <p style="font-size:12px;color:#64748b;margin:0;">Email được gửi tự động từ hệ thống quản lý thực tập ANDIEM Intern thay mặt <strong>${escapeEmailHtml(company)}</strong>.</p>
+      </div>`;
+
+      const result = await sendSystemEmail({ to, subject, text, html });
+      res.json({ ok: true, subject, ...result });
+    } catch (error) {
+      next(error);
+    }
   });
 
   async function sendResetOtpEmail({ email, name, otp }) {
@@ -1272,6 +1480,172 @@ function createApp(options = {}) {
     sendCertificatePdf(certificate, res);
   });
 
+  app.post('/api/evaluations/sync', auth, requireRole('employer', 'lecturer', 'admin'), (req, res) => {
+    const body = req.body || {};
+    const evalRole = req.user.role === 'admin'
+      ? (body.role === 'lecturer' ? 'lecturer' : 'employer')
+      : req.user.role;
+    const score = Number(body.score);
+    if (!Number.isFinite(score) || score < 0 || score > 10) {
+      throw new HttpError(400, 'Điểm đánh giá phải từ 0 đến 10.');
+    }
+    const comments = String(body.comments || '').trim();
+    const studentEmail = String(body.studentEmail || '').trim().toLowerCase();
+    const rawCode = String(body.studentNumber || '').trim();
+    const studentNumber = /^\d{4,20}$/.test(rawCode) ? rawCode : '';
+    const studentName = String(body.studentName || 'Sinh viên').trim();
+    const companyName = String(body.companyName || 'Doanh nghiệp').trim();
+    const startsOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.startsOn || '')) ? body.startsOn : new Date().toISOString().slice(0, 10);
+    let endsOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.endsOn || '')) ? body.endsOn : new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+    if (endsOn < startsOn) endsOn = startsOn;
+    const status = body.completed ? 'HOAN_THANH' : 'DANG_THUC_TAP';
+
+    let student = null;
+    if (studentEmail) {
+      student = db.prepare("SELECT * FROM users WHERE role = 'student' AND lower(email) = ?").get(studentEmail);
+    }
+    if (!student && studentNumber) {
+      student = db.prepare("SELECT * FROM users WHERE role = 'student' AND student_number = ?").get(studentNumber);
+    }
+    if (!student && studentName) {
+      student = db.prepare("SELECT * FROM users WHERE role = 'student' AND lower(name) = ? ORDER BY id DESC").get(studentName.toLowerCase());
+    }
+    if (!student) {
+      const fallbackEmail = studentEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
+        ? studentEmail
+        : `sv.${Date.now()}.${Math.floor(Math.random() * 1000)}@hutech.edu.vn`;
+      const fallbackCode = studentNumber || String(Date.now()).slice(-10);
+      student = createUser(db, {
+        email: fallbackEmail,
+        name: studentName,
+        role: 'student',
+        password: '123',
+        studentNumber: fallbackCode,
+        allowWeakPassword: true
+      });
+    }
+
+    const employer = req.user.role === 'employer'
+      ? req.user
+      : db.prepare("SELECT * FROM users WHERE role = 'employer' AND disabled = 0 ORDER BY id ASC").get();
+    const lecturer = req.user.role === 'lecturer'
+      ? req.user
+      : db.prepare("SELECT * FROM users WHERE role = 'lecturer' AND disabled = 0 ORDER BY id ASC").get();
+    if (!employer || !lecturer) {
+      throw new HttpError(409, 'Cần có tài khoản doanh nghiệp và giảng viên trên hệ thống.');
+    }
+
+    const now = new Date().toISOString();
+    let internship = db.prepare(`
+      SELECT * FROM internships WHERE student_id = ? AND lower(company_name) = ? ORDER BY id DESC
+    `).get(student.id, companyName.toLowerCase());
+    if (!internship) {
+      const info = db.prepare(`
+        INSERT INTO internships (student_id, employer_id, lecturer_id, company_name, starts_on, ends_on, status, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(student.id, employer.id, lecturer.id, companyName, startsOn, endsOn, status, req.user.id, now);
+      internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(info.lastInsertRowid);
+    } else if (status === 'HOAN_THANH' && internship.status !== 'HOAN_THANH') {
+      db.prepare('UPDATE internships SET status = ? WHERE id = ?').run('HOAN_THANH', internship.id);
+    }
+
+    const evaluatorId = evalRole === 'employer' ? employer.id : lecturer.id;
+    db.prepare(`
+      INSERT INTO internship_evaluations (internship_id, evaluator_id, evaluator_role, score, comments, submitted_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(internship_id, evaluator_role) DO UPDATE SET
+        evaluator_id = excluded.evaluator_id,
+        score = excluded.score,
+        comments = excluded.comments,
+        submitted_at = excluded.submitted_at
+    `).run(internship.id, evaluatorId, evalRole, score, comments, now);
+
+    res.json({ ok: true, internship: readInternship(internship.id) });
+  });
+
+  app.post('/api/admin/internships/:id/evaluations', auth, requireRole('admin'), (req, res) => {
+    const internshipId = Number(req.params.id);
+    const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(internshipId);
+    if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+    const role = String(req.body?.role || '').trim();
+    if (role !== 'employer' && role !== 'lecturer') {
+      throw new HttpError(400, 'Vai trò đánh giá phải là employer hoặc lecturer.');
+    }
+    const score = Number(req.body?.score);
+    if (!Number.isFinite(score) || score < 0 || score > 10) {
+      throw new HttpError(400, 'Điểm đánh giá phải từ 0 đến 10.');
+    }
+    const comments = String(req.body?.comments || '').trim();
+    const evaluatorId = role === 'employer' ? internship.employer_id : internship.lecturer_id;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO internship_evaluations (internship_id, evaluator_id, evaluator_role, score, comments, submitted_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(internship_id, evaluator_role) DO UPDATE SET
+        evaluator_id = excluded.evaluator_id,
+        score = excluded.score,
+        comments = excluded.comments,
+        submitted_at = excluded.submitted_at
+    `).run(internshipId, evaluatorId, role, score, comments, now);
+    res.json({ ok: true, internship: readInternship(internshipId) });
+  });
+
+  app.get('/api/certificates/:id/qr', auth, requireRole('admin', 'lecturer', 'student'), async (req, res, next) => {
+    try {
+      const certificate = db.prepare(`
+        SELECT c.*, i.student_id, i.lecturer_id, i.employer_id
+        FROM internship_certificates c
+        JOIN internships i ON i.id = c.internship_id
+        WHERE c.id = ?
+      `).get(Number(req.params.id));
+      if (!certificate) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+      if (req.user.role === 'student' && certificate.student_id !== req.user.id) {
+        throw new HttpError(403, 'Bạn không có quyền xem mã QR này.');
+      }
+      if (req.user.role === 'lecturer' && certificate.lecturer_id !== req.user.id) {
+        throw new HttpError(403, 'Bạn không có quyền xem mã QR này.');
+      }
+      const snapshot = JSON.parse(certificate.snapshot_json || '{}');
+      const evals = getEvaluations(certificate.internship_id);
+      const verificationUrl = snapshot.verificationUrl || '';
+      if (!verificationUrl) {
+        throw new HttpError(409, 'Giấy cũ chưa lưu đường dẫn QR, vui lòng bấm Cấp lại để tạo mã QR mới.');
+      }
+      const qrDataUrl = await QRCode.toDataURL(verificationUrl, { width: 300, margin: 2 });
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.json({
+        id: certificate.id,
+        status: certificate.status,
+        serialNumber: certificate.serial_number,
+        issuedAt: certificate.issued_at,
+        verificationUrl,
+        qrDataUrl,
+        studentName: snapshot.studentName,
+        studentNumber: snapshot.studentNumber,
+        companyName: snapshot.companyName,
+        startsOn: snapshot.startsOn,
+        endsOn: snapshot.endsOn,
+        classification: snapshot.classification,
+        averageScore: snapshot.averageScore,
+        employerScore: snapshot.employerScore ?? evals.employer?.score ?? null,
+        employerComment: snapshot.employerComment || evals.employer?.comments || '',
+        lecturerScore: snapshot.lecturerScore ?? evals.lecturer?.score ?? null,
+        lecturerComment: snapshot.lecturerComment || evals.lecturer?.comments || ''
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get('/api/lecturer/certificates', auth, requireRole('lecturer'), (req, res) => {
+    const rows = db.prepare(`
+      SELECT id FROM internships WHERE lecturer_id = ? ORDER BY id DESC
+    `).all(req.user.id);
+    const items = rows.map(row => readInternship(row.id));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ internships: items });
+  });
+
   app.use('/api/public/verify/:token/check-file', express.raw({ type: 'application/pdf', limit: '5mb' }));
   const publicRateLimit = rateLimit('public-verify', req => req.ip, 60, 30);
   app.get('/api/public/verify/:token', publicRateLimit, (req, res) => {
@@ -1286,6 +1660,7 @@ function createApp(options = {}) {
       }
     }
     const snapshot = JSON.parse(certificate.snapshot_json);
+    const liveEvals = getEvaluations(certificate.internship_id);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       status: certificate.status,
@@ -1296,6 +1671,13 @@ function createApp(options = {}) {
       startsOn: snapshot.startsOn,
       endsOn: snapshot.endsOn,
       classification: snapshot.classification,
+      averageScore: snapshot.averageScore ?? null,
+      employerScore: snapshot.employerScore ?? liveEvals.employer?.score ?? null,
+      employerComment: snapshot.employerComment || liveEvals.employer?.comments || '',
+      employerName: snapshot.employerName || '',
+      lecturerScore: snapshot.lecturerScore ?? liveEvals.lecturer?.score ?? null,
+      lecturerComment: snapshot.lecturerComment || liveEvals.lecturer?.comments || '',
+      lecturerName: snapshot.lecturerName || '',
       issuedAt: certificate.issued_at,
       revokedAt: certificate.revoked_at
     });

@@ -31,14 +31,24 @@
 
   <div class="container" style="padding:24px 16px;" id="detail-container"></div>
 
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=4"></script>
   <script src="../css/js/common.js?v=8"></script>
-  <script src="../css/js/ai-assistant.js?v=3"></script>
+  <script src="../css/js/ai-assistant.js?v=6"></script>
   <script>
     const id = +(getQueryParam('id') || 1);
     const job = getAllPortalJobs().find(j => j.MaTin === id) || TIN_TUYEN_DUNG[0];
     const isSaved = getSavedJobIds().includes(job.MaTin);
     const jobLogo = job.LinkLogo?.startsWith('assets/') ? `../${job.LinkLogo}` : job.LinkLogo;
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch { currentUser = null; }
+    const userRole = currentUser?.role || null;
+    const isNonStudentRole = userRole && userRole !== 'student';
+    const rolePortalMap = {
+      lecturer: { label: 'Giảng viên', href: 'hutech-it-pro.html', btn: 'Về cổng Giảng viên' },
+      employer: { label: 'Doanh nghiệp', href: 'doanh-nghiep.html', btn: 'Về Dashboard Doanh nghiệp' },
+      admin: { label: 'Quản trị viên', href: 'admin.html', btn: 'Về trang Quản trị' }
+    };
+    const roleInfo = rolePortalMap[userRole] || null;
 
     document.getElementById('detail-container').innerHTML = `
       <div class="detail-layout">
@@ -100,12 +110,19 @@
             <p><i class="fas fa-users"></i> Số lượng: <strong>${Number(job.SoLuong)}</strong></p>
             <p><i class="far fa-calendar-times"></i> Hạn nộp: <strong>${escapeHTML(formatDate(job.HanNop))}</strong></p>
             <p><i class="fas fa-eye"></i> Lượt xem: <strong>${Number(job.LuotXem)}</strong></p>
-            <button id="applyJobBtn" data-job-id="${Number(job.MaTin)}" class="btn btn-primary" style="width:100%;margin-top:16px;">
-              <i class="fas fa-paper-plane"></i> Ứng tuyển ngay
-            </button>
-            <button class="btn btn-outline ${isSaved ? 'saved' : ''}" style="width:100%;margin-top:8px;" aria-pressed="${isSaved}" onclick="toggleSave(this, ${Number(job.MaTin)})">
-              <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i> <span data-save-label>${isSaved ? 'Đã lưu' : 'Lưu tin'}</span>
-            </button>
+            ${isNonStudentRole
+              ? `<div style="margin-top:14px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);font-size:13px;color:#475569;">
+                   <i class="fas fa-circle-info" style="color:#059669;"></i> Bạn đang xem tin ở chế độ <strong>${escapeHTML(roleInfo?.label || 'Quản lý')}</strong> (chức năng ứng tuyển chỉ dành cho Sinh viên).
+                 </div>
+                 <a href="${roleInfo?.href || '../index.html'}" class="btn btn-primary" style="width:100%;margin-top:10px;justify-content:center;">
+                   <i class="fas fa-arrow-left"></i> ${escapeHTML(roleInfo?.btn || 'Quay lại')}
+                 </a>`
+              : `<button id="applyJobBtn" data-job-id="${Number(job.MaTin)}" class="btn btn-primary" style="width:100%;margin-top:16px;">
+                   <i class="fas fa-paper-plane"></i> Ứng tuyển ngay
+                 </button>
+                 <button class="btn btn-outline ${isSaved ? 'saved' : ''}" style="width:100%;margin-top:8px;" aria-pressed="${isSaved}" onclick="toggleSave(this, ${Number(job.MaTin)})">
+                   <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i> <span data-save-label>${isSaved ? 'Đã lưu' : 'Lưu tin'}</span>
+                 </button>`}
           </div>
           <div class="company-box">
             <h4>Về công ty</h4>
@@ -117,9 +134,9 @@
       </div>
     `;
   </script>
-  <script src="../css/js/portal.js?v=12"></script>
+  <script src="../css/js/portal.js?v=26"></script>
   <style>
-    .detail-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+    .detail-layout { display: grid; grid-template-columns: 1fr 350px; gap: 24px; align-items: start; }
     .detail-main { background: white; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; }
     .detail-header { display: flex; gap: 16px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
     .detail-header h1 { font-size: 22px; color: var(--secondary); }
@@ -136,7 +153,39 @@
     }
     .apply-box p { font-size: 14px; margin-bottom: 8px; }
     .company-box h4 { font-size: 14px; color: var(--text-muted); }
-    @media (max-width: 768px) { .detail-layout { grid-template-columns: 1fr; } }
+    #aiJobFitBox textarea.form-control {
+      width: 100%;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #1e293b;
+      resize: vertical;
+    }
+    #aiJobFitBox textarea.form-control:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .ai-idea-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .ai-idea-chip {
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: #ecfdf5;
+      color: #047857;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-idea-chip:hover { background: #059669; color: #ffffff; border-color: #059669; }
+    .ai-cover-result { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+    .ai-cover-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .ai-cover-actions .btn { padding: 8px 10px; font-size: 12.5px; justify-content: center; }
+    @media (max-width: 900px) { .detail-layout { grid-template-columns: 1fr; } }
   </style>
 </body>
 </html>
