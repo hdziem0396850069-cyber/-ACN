@@ -1,10 +1,31 @@
 ﻿const LINH_VUC_PER_PAGE = 6;
+const HOME_JOBS_LIMIT = 12;
 let currentLinhVucPage = 1;
+
+function pickDiverseHomeJobs(jobs, limit = HOME_JOBS_LIMIT) {
+  const seen = new Set();
+  const primary = [];
+  const rest = [];
+  for (const job of jobs) {
+    if (!seen.has(job.MaDoanhNghiep)) {
+      seen.add(job.MaDoanhNghiep);
+      primary.push(job);
+    } else {
+      rest.push(job);
+    }
+  }
+  return [...primary, ...rest].slice(0, limit);
+}
+
+function getFeaturedHomeJobs() {
+  const jobs = [...getAllPortalJobs()].sort((a, b) => (b.LuotXem || 0) - (a.LuotXem || 0));
+  return pickDiverseHomeJobs(jobs);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initLinhVucPager();
   renderLinhVuc();
-  renderJobs(getAllPortalJobs().slice(0, 6));
+  renderJobs(getFeaturedHomeJobs());
   renderStats();
   initFloatingRailTools();
   initHandbookCards();
@@ -79,13 +100,15 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     const type = tab.dataset.tab;
-    let jobs = getAllPortalJobs();
+    let jobs = [...getAllPortalJobs()];
     if (type === 'moi-nhat') {
       jobs.sort((a, b) => new Date(b.NgayTao) - new Date(a.NgayTao));
     } else if (type === 'luong-cao') {
-      jobs = jobs.filter(j => j.CoLuong);
+      jobs = jobs.filter(j => j.CoLuong).sort((a, b) => (b.LuotXem || 0) - (a.LuotXem || 0));
+    } else {
+      jobs.sort((a, b) => (b.LuotXem || 0) - (a.LuotXem || 0));
     }
-    renderJobs(jobs.slice(0, 6));
+    renderJobs(pickDiverseHomeJobs(jobs));
   });
 });
 
@@ -94,7 +117,7 @@ document.querySelectorAll('.filter-chips .chip').forEach(chip => {
     document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     const text = chip.textContent.trim();
-    let jobs = getAllPortalJobs();
+    let jobs = [...getAllPortalJobs()].sort((a, b) => (b.LuotXem || 0) - (a.LuotXem || 0));
     if (text !== 'Tất cả') {
       if (text === 'Remote') {
         jobs = jobs.filter(j => j.HinhThucLamViec === 'TU_XA');
@@ -102,7 +125,7 @@ document.querySelectorAll('.filter-chips .chip').forEach(chip => {
         jobs = jobs.filter(j => j.TenTinhThanh.includes(text.replace('TP. ', '')));
       }
     }
-    renderJobs(jobs.slice(0, 6));
+    renderJobs(pickDiverseHomeJobs(jobs));
   });
 });
 

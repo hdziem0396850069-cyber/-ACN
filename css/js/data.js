@@ -214,6 +214,198 @@ const DOANH_NGHIEP = [
     DiaChi: 'CIC Tower, Cầu Giấy, Hà Nội',
     MoTa: 'Tập đoàn công nghệ phát triển nhanh tại Việt Nam, chuyên cung cấp dịch vụ phát triển Web/Mobile, Blockchain, Web3 và giải pháp AI toàn cầu.',
     MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)', LinkLogo: 'assets/logos/momo.svg',
+    LinkFanpage: 'https://www.facebook.com/vimomo', LinkWebsite: 'https://momo.vn',
+    LinhVucChinh: 'Fintech, Siêu ứng dụng thanh toán & AI',
+    DiaChi: 'Tòa nhà Phú Mỹ Hưng, Quận 7, TP.HCM',
+    MoTa: 'Siêu ứng dụng tài chính hàng đầu Việt Nam phục vụ hơn 30 triệu người dùng, tiên phong ứng dụng AI, Big Data và kiến trúc Microservices quy mô lớn.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 18, TenDoanhNghiep: 'ZaloPay (ZION)', LinkLogo: 'assets/logos/zalopay.svg',
+    LinkFanpage: 'https://www.facebook.com/ZaloPay', LinkWebsite: 'https://zalopay.vn',
+    LinhVucChinh: 'Ví điện tử, Thanh toán số & Core Fintech',
+    DiaChi: 'VNG Campus, KCX Tân Thuận, Quận 7, TP.HCM',
+    MoTa: 'Nền tảng thanh toán số thuộc hệ sinh thái VNG, chuyên xử lý giao dịch thời gian thực tốc độ cao, bảo mật tài chính và tích hợp ngân hàng mở.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam', LinkLogo: 'assets/logos/grab.svg',
+    LinkFanpage: 'https://www.facebook.com/GrabVN', LinkWebsite: 'https://grab.careers',
+    LinhVucChinh: 'Siêu ứng dụng, Bản đồ số, AI & Data Platform',
+    DiaChi: 'Mapletree Business Centre, Quận 7, TP.HCM',
+    MoTa: 'Trung tâm R&D của siêu ứng dụng hàng đầu Đông Nam Á tại Việt Nam, tập trung vào định tuyến thời gian thực, Machine Learning và hạ tầng dữ liệu lớn.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 20, TenDoanhNghiep: 'Be Group', LinkLogo: 'assets/logos/begroup.svg',
+    LinkFanpage: 'https://www.facebook.com/begroupvn', LinkWebsite: 'https://be.com.vn',
+    LinhVucChinh: 'Nền tảng gọi xe, Giao vận & Dịch vụ tài chính',
+    DiaChi: 'Tòa nhà SaiGon Finance Center, Quận 1, TP.HCM',
+    MoTa: 'Công ty công nghệ Việt phát triển siêu ứng dụng đa dịch vụ Be, mạnh về kỹ thuật Backend phân tán, tối ưu bản đồ và phân tích dữ liệu vận hành.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 21, TenDoanhNghiep: 'VNPAY', LinkLogo: 'assets/logos/vnpay.svg',
+    LinkFanpage: 'https://www.facebook.com/VNPAY.Jsc', LinkWebsite: 'https://vnpay.vn',
+    LinhVucChinh: 'Hạ tầng thanh toán QR, Mobile Banking & Fintech',
+    DiaChi: '22 Láng Hạ, Đống Đa, Hà Nội',
+    MoTa: 'Đơn vị dẫn đầu lĩnh vực thanh toán điện tử tại Việt Nam với hệ sinh thái VNPAY-QR và giải pháp Mobile Banking cho hơn 40 ngân hàng.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions', LinkLogo: 'assets/logos/tma.svg',
+    LinkFanpage: 'https://www.facebook.com/TMASolutions', LinkWebsite: 'https://www.tmasolutions.vn',
+    LinhVucChinh: 'Outsourcing, Viễn thông, IoT & AI/Data',
+    DiaChi: 'Công viên Phần mềm Quang Trung, Quận 12, TP.HCM',
+    MoTa: 'Một trong những công ty phần mềm lớn nhất Việt Nam với hơn 25 năm kinh nghiệm, có trung tâm đào tạo thực tập sinh IT quy mô lớn mỗi năm.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 23, TenDoanhNghiep: 'Katalon', LinkLogo: 'assets/logos/katalon.svg',
+    LinkFanpage: 'https://www.facebook.com/KatalonPlatform', LinkWebsite: 'https://katalon.com',
+    LinhVucChinh: 'Automation Testing Platform & AI QA',
+    DiaChi: '123 Cộng Hòa, Tân Bình, TP.HCM',
+    MoTa: 'Công ty phát triển sản phẩm kiểm thử tự động hàng đầu thế giới được tin dùng bởi hơn 30.000 doanh nghiệp toàn cầu, ứng dụng sâu AI vào QA.',
+    MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 24, TenDoanhNghiep: 'Cốc Cốc', LinkLogo: 'assets/logos/coccoc.svg',
+    LinkFanpage: 'https://www.facebook.com/CocCocTrinhDuyet', LinkWebsite: 'https://coccoc.com',
+    LinhVucChinh: 'Trình duyệt, Công cụ tìm kiếm, AI & Big Data',
+    DiaChi: 'Tòa nhà HITTC, Cầu Giấy, Hà Nội',
+    MoTa: 'Nền tảng trình duyệt và công cụ tìm kiếm Make in Vietnam với hàng chục triệu người dùng, chú trọng xử lý ngôn ngữ tiếng Việt và hệ thống phân tán.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 25, TenDoanhNghiep: 'One Mount Group', LinkLogo: 'assets/logos/onemount.svg',
+    LinkFanpage: 'https://www.facebook.com/onemountgroup', LinkWebsite: 'https://onemount.com',
+    LinhVucChinh: 'Hệ sinh thái công nghệ bán lẻ, Tài chính & PropTech',
+    DiaChi: 'Tòa nhà TechnoPark, Gia Lâm, Hà Nội',
+    MoTa: 'Tập đoàn công nghệ xây dựng hệ sinh thái số lớn nhất Việt Nam gồm VinShop, VinID và OneHousing với hạ tầng Cloud và Data hiện đại.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital', LinkLogo: 'assets/logos/techcombank.svg',
+    LinkFanpage: 'https://www.facebook.com/Techcombank', LinkWebsite: 'https://techcombank.com',
+    LinhVucChinh: 'Ngân hàng số, Cloud AWS, Data & Core Banking',
+    DiaChi: '6 Quang Trung, Hoàn Kiếm, Hà Nội',
+    MoTa: 'Khối Công nghệ và Dữ liệu của Techcombank, tiên phong chuyển đổi Cloud-first, xây dựng ngân hàng số thế hệ mới và nền tảng phân tích dữ liệu thời gian thực.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)', LinkLogo: 'assets/logos/mbbank.svg',
+    LinkFanpage: 'https://www.facebook.com/VietnamMBBank', LinkWebsite: 'https://www.mbbank.com.vn',
+    LinhVucChinh: 'Ngân hàng số, Microservices, AI & An ninh mạng',
+    DiaChi: '18 Lê Văn Lương, Cầu Giấy, Hà Nội',
+    MoTa: 'Doanh nghiệp số dẫn đầu ngành tài chính Việt Nam với App MBBank hơn 25 triệu khách hàng, vận hành hệ thống microservices và bảo mật chuẩn quốc tế.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology', LinkLogo: 'assets/logos/vpbank.svg',
+    LinkFanpage: 'https://www.facebook.com/VPBank', LinkWebsite: 'https://www.vpbank.com.vn',
+    LinhVucChinh: 'Digital Banking, DevOps, Data Science & Mobile',
+    DiaChi: '89 Láng Hạ, Đống Đa, Hà Nội',
+    MoTa: 'Trung tâm công nghệ của VPBank tập trung xây dựng nền tảng ngân hàng số VPBank NEO, tự động hóa DevOps và ứng dụng AI trong quản trị rủi ro.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 29, TenDoanhNghiep: 'ACB Digital', LinkLogo: 'assets/logos/acb.svg',
+    LinkFanpage: 'https://www.facebook.com/NganHangACB', LinkWebsite: 'https://acb.com.vn',
+    LinhVucChinh: 'Ngân hàng số, FinTech & Phát triển ứng dụng',
+    DiaChi: '442 Nguyễn Thị Minh Khai, Quận 3, TP.HCM',
+    MoTa: 'Đơn vị công nghệ số của Ngân hàng Á Châu (ACB), phát triển hệ sinh thái ACB ONE, tự động hóa quy trình và trải nghiệm tài chính thông minh.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft', LinkLogo: 'assets/logos/rikkeisoft.svg',
+    LinkFanpage: 'https://www.facebook.com/rikkeisoft', LinkWebsite: 'https://rikkeisoft.com',
+    LinhVucChinh: 'Phát triển phần mềm, AI, Cloud & Thị trường Nhật Bản',
+    DiaChi: 'Tòa nhà Sông Đà, Nam Từ Liêm, Hà Nội',
+    MoTa: 'Doanh nghiệp CNTT hàng đầu Việt Nam hợp tác sâu rộng với thị trường Nhật Bản và quốc tế, có chương trình đào tạo thực tập sinh Rikkei Academy bài bản.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 31, TenDoanhNghiep: 'NAPAS', LinkLogo: 'assets/logos/napas.svg',
+    LinkFanpage: 'https://www.facebook.com/napas.com.vn', LinkWebsite: 'https://napas.com.vn',
+    LinhVucChinh: 'Hạ tầng thanh toán liên ngân hàng & Bảo mật Core',
+    DiaChi: 'Tòa nhà Pacific Place, Hoàn Kiếm, Hà Nội',
+    MoTa: 'Công ty Cổ phần Thanh toán Quốc gia Việt Nam vận hành mạng lưới chuyển mạch tài chính VietQR và thanh toán nhanh 24/7 trên toàn quốc.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)', LinkLogo: 'assets/logos/sunasterisk.svg',
+    LinkFanpage: 'https://www.facebook.com/SunAsteriskVietnam', LinkWebsite: 'https://sun-asterisk.vn',
+    LinhVucChinh: 'Digital Creative Studio, Web/Mobile & Product Design',
+    DiaChi: 'Tòa nhà Keangnam, Nam Từ Liêm, Hà Nội',
+    MoTa: 'Digital Creative Studio Nhật Bản tại Việt Nam nổi tiếng với văn hóa kỹ sư sáng tạo, chương trình thực tập Web/Mobile và thiết kế sản phẩm chuyên nghiệp.',
+    MaTinhThanh: 2, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia', LinkLogo: 'assets/logos/nfq.svg',
+    LinkFanpage: 'https://www.facebook.com/nfq.asia', LinkWebsite: 'https://www.nfq.com',
+    LinhVucChinh: 'Kỹ thuật phần mềm châu Âu, PHP/Node.js, Cloud & QA',
+    DiaChi: 'Tòa nhà Deutsches Haus, Quận 1, TP.HCM',
+    MoTa: 'Tập đoàn công nghệ đến từ Đức chuyên xây dựng đội ngũ kỹ sư phần mềm chuẩn châu Âu cho các startup và doanh nghiệp thương mại điện tử toàn cầu.',
+    MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam', LinkLogo: 'assets/logos/nab.svg',
+    LinkFanpage: 'https://www.facebook.com/NABInnovationCentreVietnam', LinkWebsite: 'https://www.nab.com.au',
+    LinhVucChinh: 'Công nghệ ngân hàng toàn cầu, Cloud, React & Java',
+    DiaChi: 'Tòa nhà Etown Central, Quận 4, TP.HCM',
+    MoTa: 'Trung tâm Đổi mới Sáng tạo của Ngân hàng Quốc gia Úc (NAB) tại Việt Nam, nổi bật với chương trình StarCamp dành cho sinh viên công nghệ xuất sắc.',
+    MaTinhThanh: 1, QuyMo: '1000+', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 35, TenDoanhNghiep: 'Axon Active Vietnam', LinkLogo: 'assets/logos/axonactive.svg',
+    LinkFanpage: 'https://www.facebook.com/AxonActiveVietnam', LinkWebsite: 'https://www.axonactive.com',
+    LinhVucChinh: 'Phát triển phần mềm Agile, Java/.NET & Data',
+    DiaChi: 'Tòa nhà Toyota Cần Thơ, Ninh Kiều, Cần Thơ',
+    MoTa: 'Công ty phần mềm Thụy Sĩ tiên phong áp dụng quy trình Agile/Scrum chuẩn quốc tế với các văn phòng phát triển tại TP.HCM, Đà Nẵng và Cần Thơ.',
+    MaTinhThanh: 4, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 36, TenDoanhNghiep: 'Haravan', LinkLogo: 'assets/logos/haravan.svg',
+    LinkFanpage: 'https://www.facebook.com/haravan.official', LinkWebsite: 'https://www.haravan.com',
+    LinhVucChinh: 'Nền tảng thương mại điện tử Omnichannel & SaaS',
+    DiaChi: 'Tòa nhà Flemington, Quận 11, TP.HCM',
+    MoTa: 'Công ty công nghệ cung cấp giải pháp bán hàng đa kênh Omnichannel và Social Commerce cho hơn 50.000 doanh nghiệp bán lẻ tại Việt Nam.',
+    MaTinhThanh: 1, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn', LinkLogo: 'assets/logos/basevn.svg',
+    LinkFanpage: 'https://www.facebook.com/base.vn', LinkWebsite: 'https://base.vn',
+    LinhVucChinh: 'Nền tảng SaaS quản trị doanh nghiệp & Tự động hóa',
+    DiaChi: 'Tòa nhà Autumn, Đống Đa, Hà Nội',
+    MoTa: 'Nền tảng SaaS quản trị doanh nghiệp phổ biến nhất Việt Nam thuộc hệ sinh thái FPT, tập trung vào kiến trúc web hiệu năng cao và tự động hóa quy trình.',
+    MaTinhThanh: 2, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 38, TenDoanhNghiep: 'KiotViet (Citigo)', LinkLogo: 'assets/logos/kiotviet.svg',
+    LinkFanpage: 'https://www.facebook.com/kiotviet', LinkWebsite: 'https://www.kiotviet.vn',
+    LinhVucChinh: 'Phần mềm quản lý bán hàng SaaS, Mobile & POS',
+    DiaChi: 'Tòa nhà 1B Yết Kiêu, Hoàn Kiếm, Hà Nội',
+    MoTa: 'Phần mềm quản lý bán hàng phổ biến nhất cho doanh nghiệp vừa và nhỏ tại Việt Nam với hơn 250.000 cửa hàng đang vận hành mỗi ngày.',
+    MaTinhThanh: 2, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 39, TenDoanhNghiep: 'DEK Technologies (Endava)', LinkLogo: 'assets/logos/dek.svg',
+    LinkFanpage: 'https://www.facebook.com/DEKTechnologiesVietnam', LinkWebsite: 'https://www.endava.com',
+    LinhVucChinh: 'Viễn thông 5G, Embedded Linux, C++ & Cloud',
+    DiaChi: '121/137 Lê Lợi, Quận 1, TP.HCM',
+    MoTa: 'Trung tâm kỹ thuật phần mềm quốc tế thuộc Endava, chuyên phát triển hệ thống viễn thông 5G, phần mềm nhúng thời gian thực và giải pháp Cloud-native.',
+    MaTinhThanh: 1, QuyMo: '500-1000', TrangThaiDuyet: 'DA_DUYET'
+  },
+  {
+    MaDoanhNghiep: 40, TenDoanhNghiep: 'Orient Software', LinkLogo: 'assets/logos/orient.svg',
+    LinkFanpage: 'https://www.facebook.com/OrientSoftware', LinkWebsite: 'https://www.orientsoftware.com',
+    LinhVucChinh: 'Phát triển phần mềm, .NET/React, AI & QA',
+    DiaChi: 'Tòa nhà F.Home, Hải Châu, Đà Nẵng',
+    MoTa: 'Công ty phát triển phần mềm quốc tế có trụ sở tại TP.HCM, Đà Nẵng và Hà Nội, chuyên về .NET, ReactJS, AI/Data và kiểm thử tự động.',
+    MaTinhThanh: 3, QuyMo: '200-500', TrangThaiDuyet: 'DA_DUYET'
   }
 ];
 
@@ -477,6 +669,246 @@ const TIN_TUYEN_DUNG = [
     HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
     SoLuong: 3, HanNop: '2027-02-02', TrangThai: 'DANG_TUYEN', LuotXem: 1180, NgayTao: '2026-10-27',
     KyNang: ['Linux', 'Python', 'SQL']
+  },
+  {
+    MaTin: 27, TieuDe: 'Thực tập sinh Backend Java Microservices',
+    MaDoanhNghiep: 17, TenDoanhNghiep: 'MoMo (M_Service)',
+    LinkLogo: 'assets/logos/momo.svg',
+    MaLinhVuc: 29, TenLinhVuc: 'Lập trình Backend Microservices',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 5, HanNop: '2027-02-28', TrangThai: 'DANG_TUYEN', LuotXem: 1640, NgayTao: '2026-12-10',
+    KyNang: ['Java', 'Spring Boot', 'SQL', 'Docker']
+  },
+  {
+    MaTin: 28, TieuDe: 'Intern Mobile Android / Kotlin',
+    MaDoanhNghiep: 18, TenDoanhNghiep: 'ZaloPay (ZION)',
+    LinkLogo: 'assets/logos/zalopay.svg',
+    MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 3, HanNop: '2027-02-25', TrangThai: 'DANG_TUYEN', LuotXem: 1320, NgayTao: '2026-12-11',
+    KyNang: ['Kotlin / Android', 'Java', 'Git']
+  },
+  {
+    MaTin: 29, TieuDe: 'Data Science & AI Intern',
+    MaDoanhNghiep: 19, TenDoanhNghiep: 'Grab Vietnam',
+    LinkLogo: 'assets/logos/grab.svg',
+    MaLinhVuc: 21, TenLinhVuc: 'Khoa học dữ liệu (Data Science)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '8-10 triệu',
+    SoLuong: 4, HanNop: '2027-03-10', TrangThai: 'DANG_TUYEN', LuotXem: 1890, NgayTao: '2026-12-12',
+    KyNang: ['Python', 'Machine Learning', 'SQL']
+  },
+  {
+    MaTin: 30, TieuDe: 'Thực tập sinh Backend Node.js / Go',
+    MaDoanhNghiep: 20, TenDoanhNghiep: 'Be Group',
+    LinkLogo: 'assets/logos/begroup.svg',
+    MaLinhVuc: 16, TenLinhVuc: 'Lập trình Node.js / TypeScript',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-02-20', TrangThai: 'DANG_TUYEN', LuotXem: 1120, NgayTao: '2026-12-12',
+    KyNang: ['Node.js', 'JavaScript', 'SQL', 'Docker']
+  },
+  {
+    MaTin: 31, TieuDe: 'Thực tập sinh Java Fintech & Payment',
+    MaDoanhNghiep: 21, TenDoanhNghiep: 'VNPAY',
+    LinkLogo: 'assets/logos/vnpay.svg',
+    MaLinhVuc: 15, TenLinhVuc: 'Lập trình Java / Spring Boot',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-03-05', TrangThai: 'DANG_TUYEN', LuotXem: 1290, NgayTao: '2026-12-13',
+    KyNang: ['Java', 'Spring Boot', 'SQL', 'Git']
+  },
+  {
+    MaTin: 32, TieuDe: 'Thực tập sinh Fullstack Java / ReactJS',
+    MaDoanhNghiep: 22, TenDoanhNghiep: 'TMA Solutions',
+    LinkLogo: 'assets/logos/tma.svg',
+    MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 10, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 1410, NgayTao: '2026-12-13',
+    KyNang: ['Java', 'ReactJS', 'JavaScript', 'Git']
+  },
+  {
+    MaTin: 33, TieuDe: 'Automation QA Engineer Intern',
+    MaDoanhNghiep: 23, TenDoanhNghiep: 'Katalon',
+    LinkLogo: 'assets/logos/katalon.svg',
+    MaLinhVuc: 25, TenLinhVuc: 'Tự động hóa kiểm thử (Automation QA)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-01', TrangThai: 'DANG_TUYEN', LuotXem: 1350, NgayTao: '2026-12-14',
+    KyNang: ['Selenium', 'Java', 'Manual Testing', 'Git']
+  },
+  {
+    MaTin: 34, TieuDe: 'Intern NLP & Search Engine (Python)',
+    MaDoanhNghiep: 24, TenDoanhNghiep: 'Cốc Cốc',
+    LinkLogo: 'assets/logos/coccoc.svg',
+    MaLinhVuc: 22, TenLinhVuc: 'Thị giác máy tính & NLP (Computer Vision)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 5, CoLuong: true, MucHoTro: '6-9 triệu',
+    SoLuong: 3, HanNop: '2027-03-12', TrangThai: 'DANG_TUYEN', LuotXem: 1180, NgayTao: '2026-12-14',
+    KyNang: ['Python', 'Machine Learning', 'Linux']
+  },
+  {
+    MaTin: 35, TieuDe: 'Data Analyst Intern (SQL & Power BI)',
+    MaDoanhNghiep: 25, TenDoanhNghiep: 'One Mount Group',
+    LinkLogo: 'assets/logos/onemount.svg',
+    MaLinhVuc: 4, TenLinhVuc: 'Dữ liệu (Data Analyst / Data Engineer)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-08', TrangThai: 'DANG_TUYEN', LuotXem: 1210, NgayTao: '2026-12-14',
+    KyNang: ['SQL', 'Power BI', 'Python']
+  },
+  {
+    MaTin: 36, TieuDe: 'Cloud & DevOps Intern (AWS)',
+    MaDoanhNghiep: 26, TenDoanhNghiep: 'Techcombank Digital',
+    LinkLogo: 'assets/logos/techcombank.svg',
+    MaLinhVuc: 20, TenLinhVuc: 'Kỹ sư Cloud (AWS / Azure / GCP)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 6, CoLuong: true, MucHoTro: '7-9 triệu',
+    SoLuong: 5, HanNop: '2027-03-20', TrangThai: 'DANG_TUYEN', LuotXem: 1580, NgayTao: '2026-12-15',
+    KyNang: ['Docker', 'Linux', 'Python', 'Git']
+  },
+  {
+    MaTin: 37, TieuDe: 'Thực tập sinh Cyber Security / Pentest',
+    MaDoanhNghiep: 27, TenDoanhNghiep: 'MB Bank (Khối Số)',
+    LinkLogo: 'assets/logos/mbbank.svg',
+    MaLinhVuc: 7, TenLinhVuc: 'An toàn thông tin (Cyber Security)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-18', TrangThai: 'DANG_TUYEN', LuotXem: 1420, NgayTao: '2026-12-15',
+    KyNang: ['Linux', 'Python', 'SQL']
+  },
+  {
+    MaTin: 38, TieuDe: 'Mobile Flutter Intern (Digital Banking)',
+    MaDoanhNghiep: 28, TenDoanhNghiep: 'VPBank Technology',
+    LinkLogo: 'assets/logos/vpbank.svg',
+    MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 4, HanNop: '2027-03-22', TrangThai: 'DANG_TUYEN', LuotXem: 1260, NgayTao: '2026-12-15',
+    KyNang: ['Flutter', 'Git', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 39, TieuDe: 'Thực tập sinh Frontend React / TypeScript',
+    MaDoanhNghiep: 29, TenDoanhNghiep: 'ACB Digital',
+    LinkLogo: 'assets/logos/acb.svg',
+    MaLinhVuc: 28, TenLinhVuc: 'Lập trình Frontend (React / Vue / Angular)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1310, NgayTao: '2026-12-16',
+    KyNang: ['ReactJS', 'JavaScript', 'Figma', 'Git']
+  },
+  {
+    MaTin: 40, TieuDe: 'Thực tập sinh AI / Computer Vision',
+    MaDoanhNghiep: 30, TenDoanhNghiep: 'Rikkeisoft',
+    LinkLogo: 'assets/logos/rikkeisoft.svg',
+    MaLinhVuc: 3, TenLinhVuc: 'Trí tuệ nhân tạo / Machine Learning',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 6, HanNop: '2027-03-28', TrangThai: 'DANG_TUYEN', LuotXem: 1190, NgayTao: '2026-12-16',
+    KyNang: ['Python', 'Machine Learning', 'Git']
+  },
+  {
+    MaTin: 41, TieuDe: 'Intern Quản trị CSDL & Hạ tầng thanh toán',
+    MaDoanhNghiep: 31, TenDoanhNghiep: 'NAPAS',
+    LinkLogo: 'assets/logos/napas.svg',
+    MaLinhVuc: 19, TenLinhVuc: 'Quản trị cơ sở dữ liệu (DBA / SQL)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 3, HanNop: '2027-03-15', TrangThai: 'DANG_TUYEN', LuotXem: 920, NgayTao: '2026-12-16',
+    KyNang: ['SQL', 'Linux', 'Java']
+  },
+  {
+    MaTin: 42, TieuDe: 'Thực tập sinh Web PHP / Laravel & UI/UX',
+    MaDoanhNghiep: 32, TenDoanhNghiep: 'Sun* Inc. (Sun Asterisk)',
+    LinkLogo: 'assets/logos/sunasterisk.svg',
+    MaLinhVuc: 18, TenLinhVuc: 'Lập trình PHP / Laravel',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 8, HanNop: '2027-03-30', TrangThai: 'DANG_TUYEN', LuotXem: 1380, NgayTao: '2026-12-16',
+    KyNang: ['PHP / Laravel', 'JavaScript', 'SQL', 'Git']
+  },
+  {
+    MaTin: 43, TieuDe: 'Backend PHP / Node.js Intern (Remote)',
+    MaDoanhNghiep: 33, TenDoanhNghiep: 'NFQ Asia',
+    LinkLogo: 'assets/logos/nfq.svg',
+    MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '6-8 triệu',
+    SoLuong: 3, HanNop: '2027-03-25', TrangThai: 'DANG_TUYEN', LuotXem: 1140, NgayTao: '2026-12-17',
+    KyNang: ['PHP / Laravel', 'Node.js', 'Docker', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 44, TieuDe: 'StarCamp Software Engineer Intern (React/Java)',
+    MaDoanhNghiep: 34, TenDoanhNghiep: 'NAB Innovation Centre Vietnam',
+    LinkLogo: 'assets/logos/nab.svg',
+    MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '8-10 triệu',
+    SoLuong: 10, HanNop: '2027-04-05', TrangThai: 'DANG_TUYEN', LuotXem: 2150, NgayTao: '2026-12-17',
+    KyNang: ['ReactJS', 'Java', 'Spring Boot', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 45, TieuDe: 'Agile Software Developer Intern (.NET / Java)',
+    MaDoanhNghiep: 35, TenDoanhNghiep: 'Axon Active Vietnam',
+    LinkLogo: 'assets/logos/axonactive.svg',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 4, TenTinhThanh: 'Cần Thơ',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-03-28', TrangThai: 'DANG_TUYEN', LuotXem: 1050, NgayTao: '2026-12-17',
+    KyNang: ['C#', 'ASP.NET', 'Java', 'Git']
+  },
+  {
+    MaTin: 46, TieuDe: 'Thực tập sinh Fullstack E-Commerce (.NET/React)',
+    MaDoanhNghiep: 36, TenDoanhNghiep: 'Haravan',
+    LinkLogo: 'assets/logos/haravan.svg',
+    MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 3, CoLuong: true, MucHoTro: '4-6 triệu',
+    SoLuong: 5, HanNop: '2027-03-20', TrangThai: 'DANG_TUYEN', LuotXem: 970, NgayTao: '2026-12-17',
+    KyNang: ['C#', 'ReactJS', 'SQL', 'Git']
+  },
+  {
+    MaTin: 47, TieuDe: 'Product & SaaS Web Developer Intern',
+    MaDoanhNghiep: 37, TenDoanhNghiep: 'Base.vn',
+    LinkLogo: 'assets/logos/basevn.svg',
+    MaLinhVuc: 1, TenLinhVuc: 'Lập trình Web (Frontend/Backend/Fullstack)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-03-30', TrangThai: 'DANG_TUYEN', LuotXem: 1080, NgayTao: '2026-12-18',
+    KyNang: ['JavaScript', 'Node.js', 'SQL', 'Git']
+  },
+  {
+    MaTin: 48, TieuDe: 'Thực tập sinh Mobile iOS / Flutter (POS)',
+    MaDoanhNghiep: 38, TenDoanhNghiep: 'KiotViet (Citigo)',
+    LinkLogo: 'assets/logos/kiotviet.svg',
+    MaLinhVuc: 2, TenLinhVuc: 'Lập trình Mobile (iOS / Android / Flutter)',
+    MaTinhThanh: 2, TenTinhThanh: 'Hà Nội',
+    HinhThucLamViec: 'TAI_CHO', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 4, HanNop: '2027-04-02', TrangThai: 'DANG_TUYEN', LuotXem: 1120, NgayTao: '2026-12-18',
+    KyNang: ['Swift / iOS', 'Flutter', 'Git']
+  },
+  {
+    MaTin: 49, TieuDe: 'Embedded Linux & 5G Telecom Intern',
+    MaDoanhNghiep: 39, TenDoanhNghiep: 'DEK Technologies (Endava)',
+    LinkLogo: 'assets/logos/dek.svg',
+    MaLinhVuc: 12, TenLinhVuc: 'Hệ thống nhúng & IoT (Embedded)',
+    MaTinhThanh: 1, TenTinhThanh: 'TP. Hồ Chí Minh',
+    HinhThucLamViec: 'KET_HOP', ThoiGianThang: 6, CoLuong: true, MucHoTro: '7-9 triệu',
+    SoLuong: 4, HanNop: '2027-04-10', TrangThai: 'DANG_TUYEN', LuotXem: 1240, NgayTao: '2026-12-18',
+    KyNang: ['Linux', 'Python', 'Docker', 'Tiếng Anh giao tiếp']
+  },
+  {
+    MaTin: 50, TieuDe: 'Fullstack .NET / ReactJS Intern (Đà Nẵng)',
+    MaDoanhNghiep: 40, TenDoanhNghiep: 'Orient Software',
+    LinkLogo: 'assets/logos/orient.svg',
+    MaLinhVuc: 14, TenLinhVuc: 'Lập trình .NET / C# / ASP.NET',
+    MaTinhThanh: 3, TenTinhThanh: 'Đà Nẵng',
+    HinhThucLamViec: 'TU_XA', ThoiGianThang: 4, CoLuong: true, MucHoTro: '5-7 triệu',
+    SoLuong: 5, HanNop: '2027-04-12', TrangThai: 'DANG_TUYEN', LuotXem: 1340, NgayTao: '2026-12-18',
+    KyNang: ['C#', 'ASP.NET', 'ReactJS', 'Tiếng Anh giao tiếp']
   }
 ];
 
@@ -495,8 +927,8 @@ const THONG_BAO = [
 
 const THONG_KE = {
   TongSinhVien: 1250,
-  TongDoanhNghiep: 48,
-  TinDangTuyen: 86,
+  TongDoanhNghiep: 40,
+  TinDangTuyen: 50,
   TongDonUngTuyen: 3200,
   DonDat: 412,
   SinhVienDaCoNoiThucTap: 380
