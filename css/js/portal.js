@@ -1549,8 +1549,7 @@
           <td>${evalHtml}</td>
           <td>
             <button type="button" class="btn btn-outline" data-emp-intern-progress="${escapeHtml(item.id)}"><i class="fas fa-tasks"></i> Tiến độ</button>
-            <button type="button" class="btn btn-primary" data-emp-intern-eval="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Đánh giá</button>
-            <button type="button" class="btn btn-outline" data-emp-intern-send="${escapeHtml(item.id)}"><i class="fas fa-paper-plane"></i> Gửi Gmail</button>
+            <button type="button" class="btn btn-primary" data-emp-intern-eval="${escapeHtml(item.id)}"><i class="fas fa-paper-plane"></i> Chấm & Gửi về GV</button>
           </td>
         </tr>`;
       }).join('') : '<tr><td colspan="6">Không có thực tập sinh nào phù hợp với bộ lọc.</td></tr>';
@@ -1693,43 +1692,14 @@
         return;
       }
 
-      const sendBtn = event.target.closest('[data-emp-intern-send]');
-      if (sendBtn) {
-        const list = readInternTracking();
-        const record = list.find(item => item.id === sendBtn.dataset.empInternSend);
-        if (!record) return;
-        const recipient = resolveStudentEmail(record);
-        const hasScore = record.employerScore != null && record.employerScore !== '';
-        const originalHtml = sendBtn.innerHTML;
-        sendBtn.disabled = true;
-        sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...';
-        sendStudentGmailNotification({
-          to: recipient,
-          studentName: record.studentName || 'Sinh viên',
-          company: record.company || 'Doanh nghiệp',
-          position: record.position || 'Thực tập sinh CNTT',
-          type: hasScore ? 'EVALUATION' : 'PROGRESS',
-          progress: Number(record.progress) || 0,
-          score: hasScore ? Number(record.employerScore) : null,
-          rating: record.employerRating || '',
-          startDate: formatInternDate(record.startDate),
-          endDate: formatInternDate(record.endDate),
-          note: hasScore ? (record.employerComment || record.note || '') : (record.note || '')
-        }).finally(() => {
-          sendBtn.disabled = false;
-          sendBtn.innerHTML = originalHtml;
-        });
-        return;
-      }
-
       const evalBtn = event.target.closest('[data-emp-intern-eval]');
       if (evalBtn) {
         const list = readInternTracking();
         const record = list.find(item => item.id === evalBtn.dataset.empInternEval);
         if (!record) return;
-        openForm(`Đánh giá thực tập sinh: ${record.studentName}`, [
-          { name: 'studentEmail', label: 'Gmail sinh viên (gửi kết quả đánh giá)', type: 'email', required: false, value: record.studentEmail || 'hongdiemng12@gmail.com' },
-          { name: 'score', label: 'Điểm đánh giá (0-10)', type: 'number', value: record.employerScore ?? '' },
+        openForm(`Chấm điểm & Gửi về Giảng viên: ${record.studentName}`, [
+          { name: 'studentEmail', label: 'Email sinh viên', type: 'email', required: false, value: record.studentEmail || 'hongdiemng12@gmail.com' },
+          { name: 'score', label: 'Điểm đánh giá của Doanh nghiệp (0-10)', type: 'number', value: record.employerScore ?? '' },
           {
             name: 'rating',
             label: 'Xếp loại',
@@ -1743,7 +1713,7 @@
               { value: 'Cần cố gắng', label: 'Cần cố gắng' }
             ]
           },
-          { name: 'comment', label: 'Nhận xét của doanh nghiệp', type: 'textarea', required: false, value: record.employerComment || '' }
+          { name: 'comment', label: 'Nhận xét của doanh nghiệp (gửi về Giảng viên)', type: 'textarea', required: false, value: record.employerComment || '' }
         ], async values => {
           const score = Math.max(0, Math.min(10, Number(values.score)));
           if (!Number.isFinite(score)) {
@@ -1751,25 +1721,32 @@
             return;
           }
           const studentEmail = (values.studentEmail || '').trim();
+          const comments = (values.comment || '').trim();
           const updated = list.map(item => item.id === record.id
-            ? { ...item, studentEmail, employerScore: score, employerRating: values.rating, employerComment: (values.comment || '').trim() }
+            ? { ...item, studentEmail, progress: 100, employerScore: score, employerRating: values.rating, employerComment: comments }
             : item);
           write(empTrackingKey, updated);
           renderEmployerInterns();
-          addNotification('Doanh nghiệp đã đánh giá thực tập sinh', `${record.studentName}: ${score}/10 (${values.rating})`);
-          toast(`Đã lưu đánh giá ${score}/10 (${values.rating}) cho ${record.studentName}.`);
-          if (studentEmail) {
-            await sendStudentGmailNotification({
-              to: studentEmail,
-              studentName: record.studentName,
-              company: record.company || 'Doanh nghiệp',
-              position: record.position || 'Thực tập sinh CNTT',
-              type: 'EVALUATION',
-              score,
-              rating: values.rating,
-              note: (values.comment || '').trim()
+          try {
+            await fetch('/api/evaluations/sync', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                studentName: record.studentName,
+                studentNumber: record.studentCode,
+                studentEmail,
+                companyName: record.company || 'Doanh nghiệp',
+                startsOn: record.startDate,
+                endsOn: record.endDate,
+                completed: true,
+                score,
+                comments
+              })
             });
-          }
+          } catch { /* fallback to local storage */ }
+          addNotification('Doanh nghiệp đã gửi đánh giá về Giảng viên', `${record.studentName}: ${score}/10 (${values.rating})`);
+          toast(`Đã chấm ${score}/10 (${values.rating}) và gửi kết quả đánh giá về Giảng viên hướng dẫn.`);
         });
       }
     });
@@ -3112,7 +3089,6 @@
           <td>
             <button type="button" class="btn btn-outline" data-tracking-edit="${escapeHtml(item.id)}"><i class="fas fa-pen"></i> Cập nhật</button>
             <button type="button" class="btn btn-primary" data-tracking-grade="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Đánh giá</button>
-            <button type="button" class="btn btn-outline" data-tracking-send="${escapeHtml(item.id)}"><i class="fas fa-paper-plane"></i> Gửi Gmail</button>
             <button type="button" class="btn btn-outline" data-tracking-delete="${escapeHtml(item.id)}" aria-label="Xóa"><i class="fas fa-trash"></i></button>
           </td>
         </tr>`;
@@ -3228,47 +3204,39 @@
         if (!record) return;
         openForm(`Đánh giá giảng viên: ${record.studentName}`, [
           { name: 'score', label: 'Điểm giảng viên (0-10)', type: 'number', value: record.lecturerScore ?? '' },
-          { name: 'comment', label: 'Nhận xét đánh giá', type: 'textarea', required: false, value: record.lecturerComment || '' }
-        ], values => {
+          { name: 'comment', label: 'Nhận xét đánh giá của giảng viên', type: 'textarea', required: false, value: record.lecturerComment || '' }
+        ], async values => {
           const score = Math.max(0, Math.min(10, Number(values.score)));
           if (!Number.isFinite(score)) {
             toast('Điểm không hợp lệ (0-10).', 'error');
             return;
           }
+          const comments = (values.comment || '').trim();
           trackingList = trackingList.map(item => item.id === record.id
-            ? { ...item, lecturerScore: score, lecturerComment: (values.comment || '').trim() }
+            ? { ...item, lecturerScore: score, lecturerComment: comments }
             : item);
           write(trackingKey, trackingList);
           renderTrackingTable();
+          try {
+            await fetch('/api/evaluations/sync', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                studentName: record.studentName,
+                studentNumber: record.studentCode,
+                studentEmail: resolveStudentEmail(record),
+                companyName: record.company || 'Doanh nghiệp',
+                startsOn: record.startDate,
+                endsOn: record.endDate,
+                completed: Number(record.progress) >= 100,
+                score,
+                comments
+              })
+            });
+          } catch { /* ignore */ }
           addNotification('Giảng viên đã đánh giá thực tập', `${record.studentName}: ${score}/10`);
-          toast(`Đã lưu đánh giá ${score}/10 cho ${record.studentName}.`);
-        });
-        return;
-      }
-      const sendBtn = event.target.closest('[data-tracking-send]');
-      if (sendBtn) {
-        const record = trackingList.find(item => item.id === sendBtn.dataset.trackingSend);
-        if (!record) return;
-        const recipient = resolveStudentEmail(record);
-        const hasScore = record.lecturerScore != null && record.lecturerScore !== '';
-        const originalHtml = sendBtn.innerHTML;
-        sendBtn.disabled = true;
-        sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...';
-        sendStudentGmailNotification({
-          to: recipient,
-          studentName: record.studentName || 'Sinh viên',
-          company: record.company || 'Giảng viên HUTECH',
-          position: record.position || 'Thực tập sinh CNTT',
-          type: hasScore ? 'EVALUATION' : 'PROGRESS',
-          progress: Number(record.progress) || 0,
-          score: hasScore ? Number(record.lecturerScore) : (record.employerScore ?? null),
-          rating: record.employerRating || '',
-          startDate: formatVnDate(record.startDate),
-          endDate: formatVnDate(record.endDate),
-          note: record.lecturerComment || record.employerComment || record.note || ''
-        }).finally(() => {
-          sendBtn.disabled = false;
-          sendBtn.innerHTML = originalHtml;
+          toast(`Đã lưu đánh giá Giảng viên (${score}/10) cho ${record.studentName}. Vào tab "Quản lý thực tập" để tạo mã QR & gửi sinh viên.`);
         });
         return;
       }

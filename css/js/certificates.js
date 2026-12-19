@@ -104,7 +104,203 @@
     }).join('');
   }
 
+  function ensureWeeklyModalStyles() {
+    if ($('#weeklyModalDynamicStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'weeklyModalDynamicStyles';
+    style.textContent = `
+      .wk-modal-backdrop{position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+      .wk-modal-box{width:min(600px,100%);max-height:90vh;overflow-y:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,.28);position:relative}
+      .wk-modal-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:20px;cursor:pointer}
+      .wk-modal-box h3{margin:0 0 4px;font-size:19px;color:#0f172a}
+      .wk-modal-sub{margin:0 0 14px;font-size:13px;color:#64748b}
+      .wk-log-list{display:grid;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:16px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+      .wk-log-item{background:#fff;border:1px solid #e2e8f0;border-left:4px solid #10b981;border-radius:10px;padding:10px 12px;font-size:13px}
+      .wk-log-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+      .wk-log-head strong{color:#0f172a}
+      .wk-log-head span{font-size:11.5px;color:#047857;font-weight:700;background:#ecfdf5;padding:2px 8px;border-radius:999px}
+      .wk-log-item p{margin:0;color:#334155;line-height:1.45}
+      .wk-log-item small{display:block;margin-top:4px;color:#64748b;font-size:11.5px}
+      .wk-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+      .wk-field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+      .wk-field label{font-size:13px;font-weight:700;color:#334155}
+      .wk-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+      .student-weekly-box{margin:12px 0;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+      .student-weekly-box h4{margin:0 0 8px;font-size:13.5px;color:#0f172a}
+      .student-weekly-list{display:grid;gap:6px}
+      .student-weekly-item{background:#fff;border:1px solid #e2e8f0;border-left:3px solid #10b981;border-radius:8px;padding:8px 10px;font-size:12.5px}
+      .student-weekly-item strong{color:#0f172a}
+      .student-weekly-item p{margin:3px 0 0;color:#475569}
+      @media(max-width:560px){.wk-form-grid{grid-template-columns:1fr}}
+    `;
+    document.head.append(style);
+  }
+
+  function openWeeklyLogsModal(internship, onUpdated) {
+    ensureWeeklyModalStyles();
+    $('.wk-modal-backdrop')?.remove();
+    const logs = Array.isArray(internship.weeklyLogs) ? internship.weeklyLogs : [];
+    const nextWeek = logs.length ? Math.min(52, logs[logs.length - 1].weekNumber + 1) : 1;
+    const defaultPct = Math.min(100, Math.max(10, (internship.latestProgress || 0) + 15));
+    const backdrop = document.createElement('div');
+    backdrop.className = 'wk-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="wk-modal-box" role="dialog" aria-modal="true" aria-label="Theo dõi và nhận xét tiến độ hàng tuần">
+        <button type="button" class="wk-modal-close" aria-label="Đóng">&times;</button>
+        <h3>Nhận xét tiến độ hàng tuần: ${escapeHtml(internship.studentName)}</h3>
+        <p class="wk-modal-sub">${escapeHtml(internship.companyName)} · ${escapeHtml(internship.startsOn)} – ${escapeHtml(internship.endsOn)} · Trạng thái: <strong>${internship.status === 'HOAN_THANH' ? 'Đã kết thúc' : 'Đang thực tập'}</strong></p>
+        <div class="wk-log-list">
+          ${logs.length ? logs.map(log => `
+            <div class="wk-log-item">
+              <div class="wk-log-head">
+                <strong>Tuần ${escapeHtml(log.weekNumber)}</strong>
+                <span>Tiến độ: ${escapeHtml(log.progressPercent)}%</span>
+              </div>
+              <p>${escapeHtml(log.lecturerComment || 'Không có nhận xét thêm.')}</p>
+              <small>Cập nhật: ${formatDate(log.updatedAt)}</small>
+            </div>
+          `).join('') : '<p style="margin:4px 0;color:#64748b;font-size:13px;">Chưa có nhận xét tuần nào. Hãy nhập nhận xét đầu tiên bên dưới.</p>'}
+        </div>
+        <form id="weeklyLogModalForm" autocomplete="off">
+          <div class="wk-form-grid">
+            <div class="wk-field">
+              <label for="wkNumber">Tuần thứ (1 – 52)</label>
+              <input id="wkNumber" name="weekNumber" class="form-control" type="number" min="1" max="52" required value="${nextWeek}">
+            </div>
+            <div class="wk-field">
+              <label for="wkProgress">Tiến độ tích lũy (%)</label>
+              <input id="wkProgress" name="progressPercent" class="form-control" type="number" min="0" max="100" required value="${defaultPct}">
+            </div>
+          </div>
+          <div class="wk-field">
+            <label for="wkComment">Nhận xét của Giảng viên hướng dẫn</label>
+            <textarea id="wkComment" name="comment" class="form-control" rows="3" maxlength="1500" required placeholder="Nhận xét thái độ, tiến độ công việc, vấn đề cần khắc phục trong tuần..."></textarea>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#0f172a;cursor:pointer;">
+            <input type="checkbox" name="markCompleted" ${internship.status === 'HOAN_THANH' ? 'checked' : ''}>
+            <span><strong>Kết thúc kỳ thực tập</strong> (thông báo Doanh nghiệp chấm điểm & gửi đánh giá về cho Giảng viên)</span>
+          </label>
+          <div class="wk-actions">
+            <button type="button" class="btn btn-outline" id="wkCancelBtn">Đóng</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Lưu nhận xét tuần</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.append(backdrop);
+    const close = () => backdrop.remove();
+    $('.wk-modal-close', backdrop).addEventListener('click', close);
+    $('#wkCancelBtn', backdrop).addEventListener('click', close);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+    $('#weeklyLogModalForm', backdrop).addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const btn = f.querySelector('[type="submit"]');
+      btn.disabled = true;
+      try {
+        const res = await api(`/api/internships/${internship.id}/weekly-logs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            weekNumber: Number(f.weekNumber.value),
+            progressPercent: Number(f.progressPercent.value),
+            comment: f.comment.value.trim(),
+            markCompleted: Boolean(f.markCompleted.checked)
+          })
+        });
+        close();
+        if (typeof onUpdated === 'function') await onUpdated(res.internship);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function openLecturerCreateInternshipModal(onCreated) {
+    ensureWeeklyModalStyles();
+    const [studentsRes, employersRes] = await Promise.all([
+      api('/api/lecturer/users?role=student'),
+      api('/api/lecturer/users?role=employer')
+    ]);
+    const students = studentsRes.users || [];
+    const employers = employersRes.users || [];
+    $('.wk-modal-backdrop')?.remove();
+    const today = new Date().toISOString().slice(0, 10);
+    const endDefault = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+    const backdrop = document.createElement('div');
+    backdrop.className = 'wk-modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="wk-modal-box" role="dialog" aria-modal="true" aria-label="Tạo kỳ thực tập mới">
+        <button type="button" class="wk-modal-close" aria-label="Đóng">&times;</button>
+        <h3>Tạo kỳ thực tập theo dõi</h3>
+        <p class="wk-modal-sub">Phân công sinh viên và doanh nghiệp để theo dõi tiến độ hàng tuần, nhận đánh giá doanh nghiệp và cấp mã QR.</p>
+        <form id="lecCreateInternshipForm" autocomplete="off">
+          <div class="wk-field">
+            <label for="lecIntStudent">Sinh viên</label>
+            <select id="lecIntStudent" name="studentId" class="form-control" required>${roleOptions(students, true, true)}</select>
+          </div>
+          <div class="wk-field">
+            <label for="lecIntEmployer">Tài khoản doanh nghiệp đánh giá</label>
+            <select id="lecIntEmployer" name="employerId" class="form-control" required>${roleOptions(employers, false, true)}</select>
+          </div>
+          <div class="wk-field">
+            <label for="lecIntCompany">Tên doanh nghiệp</label>
+            <input id="lecIntCompany" name="companyName" class="form-control" type="text" maxlength="160" required placeholder="VD: FPT Software">
+          </div>
+          <div class="wk-form-grid">
+            <div class="wk-field">
+              <label for="lecIntStart">Ngày bắt đầu</label>
+              <input id="lecIntStart" name="startsOn" class="form-control" type="date" required value="${today}">
+            </div>
+            <div class="wk-field">
+              <label for="lecIntEnd">Ngày kết thúc</label>
+              <input id="lecIntEnd" name="endsOn" class="form-control" type="date" required value="${endDefault}">
+            </div>
+          </div>
+          <div class="wk-actions">
+            <button type="button" class="btn btn-outline" id="lecIntCancel">Hủy</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Tạo kỳ thực tập</button>
+          </div>
+        </form>
+      </div>
+    `;
+    document.body.append(backdrop);
+    const close = () => backdrop.remove();
+    $('.wk-modal-close', backdrop).addEventListener('click', close);
+    $('#lecIntCancel', backdrop).addEventListener('click', close);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+    $('#lecCreateInternshipForm', backdrop).addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const btn = f.querySelector('[type="submit"]');
+      btn.disabled = true;
+      try {
+        await api('/api/lecturer/internships', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentId: Number(f.studentId.value),
+            employerId: Number(f.employerId.value),
+            companyName: f.companyName.value.trim(),
+            startsOn: f.startsOn.value,
+            endsOn: f.endsOn.value,
+            status: 'DANG_THUC_TAP'
+          })
+        });
+        close();
+        if (typeof onCreated === 'function') await onCreated();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
   function renderStudentProgress(internships) {
+    ensureWeeklyModalStyles();
     const container = $('#studentInternshipProgress');
     if (!container) return;
     if (!internships.length) {
@@ -123,28 +319,63 @@
           <div class="empty-flow-step">
             <span class="empty-flow-icon" aria-hidden="true"><i class="fas fa-qrcode"></i></span>
             <span class="empty-flow-label">BƯỚC 03</span>
-            <strong>Admin cấp giấy kèm mã QR</strong>
+            <strong>Giảng viên cấp giấy kèm mã QR</strong>
           </div>
         </div>`;
       return;
     }
 
     const progressMessages = {
-      ISSUED: ['Giấy đã được cấp. Bạn có thể tải PDF trong mục “Giấy của tôi”.', 'complete'],
-      INTERNSHIP_IN_PROGRESS: ['Kỳ thực tập chưa được đánh dấu hoàn thành. Hãy tiếp tục thực tập theo kế hoạch; quản trị viên cập nhật trạng thái khi kết thúc.', ''],
-      WAITING_EMPLOYER_EVALUATION: ['Kỳ đã hoàn thành nhưng đang chờ doanh nghiệp gửi đánh giá.', ''],
-      WAITING_LECTURER_EVALUATION: ['Kỳ đã hoàn thành nhưng đang chờ giảng viên gửi đánh giá.', ''],
-      WAITING_ADMIN_ISSUE: ['Đã đủ điều kiện xét cấp. Quản trị viên cần kiểm tra và cấp giấy.', ''],
-      REISSUE_REQUIRED: ['Giấy trước đã bị thu hồi. Kỳ thực tập đủ điều kiện; quản trị viên cần cấp lại giấy mới.', 'revoked']
+      ISSUED: ['Bước 3 hoàn tất: Giảng viên đã cấp giấy kèm mã QR và gửi về tài khoản & email của bạn.', 'complete'],
+      INTERNSHIP_IN_PROGRESS: ['Bước 1: Đang thực tập. Giảng viên hướng dẫn theo dõi và nhận xét tiến độ hàng tuần cho đến khi hoàn thành kỳ thực tập.', ''],
+      WAITING_EMPLOYER_EVALUATION: ['Bước 2: Đã hoàn thành kỳ thực tập. Đang chờ doanh nghiệp chấm điểm và gửi đánh giá về cho giảng viên.', ''],
+      WAITING_LECTURER_EVALUATION: ['Bước 2: Doanh nghiệp đã gửi đánh giá về giảng viên. Đang chờ giảng viên chấm điểm và nhận xét.', ''],
+      WAITING_LECTURER_ISSUE: ['Bước 3: Đã đủ đánh giá doanh nghiệp và giảng viên. Đang chờ giảng viên cấp giấy kèm mã QR.', ''],
+      REISSUE_REQUIRED: ['Giấy trước đã bị thu hồi. Giảng viên hướng dẫn có thể cấp lại giấy mới kèm mã QR.', 'revoked']
     };
 
     container.innerHTML = internships.map(item => {
       const [message, messageClass] = progressMessages[item.progressStatus] || ['Đang cập nhật tiến độ.', ''];
+      const step1Done = item.status === 'HOAN_THANH';
+      const step2Done = Boolean(item.evaluations?.employer && item.evaluations?.lecturer);
+      const step3Done = item.certificate?.status === 'HIEU_LUC';
+      const stepsHtml = `
+        <div class="internship-empty" style="margin:12px 0;" aria-label="3 bước cấp giấy xác nhận">
+          <div class="empty-flow-step" style="${step1Done ? 'border-color:#10b981;background:#ecfdf5;' : ''}">
+            <span class="empty-flow-icon" aria-hidden="true"><i class="fas ${step1Done ? 'fa-check' : 'fa-briefcase'}"></i></span>
+            <span class="empty-flow-label">BƯỚC 01</span>
+            <strong>Hoàn thành kỳ thực tập</strong>
+          </div>
+          <div class="empty-flow-step" style="${step2Done ? 'border-color:#10b981;background:#ecfdf5;' : ''}">
+            <span class="empty-flow-icon" aria-hidden="true"><i class="fas ${step2Done ? 'fa-check' : 'fa-clipboard-check'}"></i></span>
+            <span class="empty-flow-label">BƯỚC 02</span>
+            <strong>Đủ đánh giá doanh nghiệp và giảng viên</strong>
+          </div>
+          <div class="empty-flow-step" style="${step3Done ? 'border-color:#10b981;background:#ecfdf5;' : ''}">
+            <span class="empty-flow-icon" aria-hidden="true"><i class="fas ${step3Done ? 'fa-check' : 'fa-qrcode'}"></i></span>
+            <span class="empty-flow-label">BƯỚC 03</span>
+            <strong>Giảng viên cấp giấy kèm mã QR</strong>
+          </div>
+        </div>`;
       const evaluationItem = (label, evaluation) => `
         <div class="evaluation-progress-item">
           <strong>${label}</strong>
           <span>${evaluation ? `Đã gửi · ${escapeHtml(evaluation.score)}/10 · ${formatDate(evaluation.submittedAt)}` : 'Chưa gửi đánh giá'}</span>
+          ${evaluation?.comments ? `<span style="color:#334155;margin-top:4px;">“${escapeHtml(evaluation.comments)}”</span>` : ''}
         </div>`;
+      const logs = Array.isArray(item.weeklyLogs) ? item.weeklyLogs : [];
+      const weeklyHtml = logs.length ? `
+        <div class="student-weekly-box">
+          <h4><i class="fas fa-calendar-week"></i> Nhận xét tiến độ hàng tuần của Giảng viên (${logs.length} tuần · Tiến độ hiện tại ${escapeHtml(item.latestProgress ?? 0)}%)</h4>
+          <div class="student-weekly-list">
+            ${logs.map(log => `
+              <div class="student-weekly-item">
+                <strong>Tuần ${escapeHtml(log.weekNumber)} · ${escapeHtml(log.progressPercent)}%</strong> <small style="color:#64748b;">(${formatDate(log.updatedAt)})</small>
+                <p>${escapeHtml(log.lecturerComment || 'Đã ghi nhận tiến độ tuần.')}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : '';
       const certificate = item.certificate
         ? `<p class="progress-card-meta">Giấy gần nhất: <strong>${escapeHtml(item.certificate.serialNumber)}</strong> · ${item.certificate.status === 'HIEU_LUC' ? 'Còn hiệu lực' : 'Đã thu hồi'}</p>`
         : '';
@@ -152,9 +383,11 @@
         <article class="internship-progress-card">
           <div class="progress-card-heading">
             <h3>${escapeHtml(item.companyName)}</h3>
-            <span class="progress-badge ${item.status === 'HOAN_THANH' ? 'done' : 'waiting'}">${item.status === 'HOAN_THANH' ? 'Đã hoàn thành' : 'Đang thực tập'}</span>
+            <span class="progress-badge ${item.status === 'HOAN_THANH' ? 'done' : 'waiting'}">${item.status === 'HOAN_THANH' ? 'Đã kết thúc thực tập' : `Đang thực tập (${escapeHtml(item.latestProgress ?? 0)}%)`}</span>
           </div>
-          <p class="progress-card-meta">Thời gian: ${escapeHtml(item.startsOn)} – ${escapeHtml(item.endsOn)}</p>
+          <p class="progress-card-meta">Thời gian: ${escapeHtml(item.startsOn)} – ${escapeHtml(item.endsOn)}${item.lecturerName ? ` · GVHD: <strong>${escapeHtml(item.lecturerName)}</strong>` : ''}</p>
+          ${stepsHtml}
+          ${weeklyHtml}
           <div class="evaluation-progress">
             ${evaluationItem('Đánh giá doanh nghiệp', item.evaluations.employer)}
             ${evaluationItem('Đánh giá giảng viên', item.evaluations.lecturer)}
@@ -163,304 +396,6 @@
           <div class="progress-next-step ${messageClass}" role="status">${escapeHtml(message)}</div>
         </article>`;
     }).join('');
-  }
-
-  async function initAdminCertificates() {
-    const panel = $('#certificateAdminPanel');
-    if (!panel) return;
-    const status = $('#certificateAdminStatus');
-    const form = $('#internshipCreateForm');
-    const table = $('#certificateInternshipTable');
-    let internships = [];
-    let employers = [];
-    let lecturers = [];
-
-    async function syncLocalEvaluationsToAdmin(existingInternships) {
-      try {
-        const raw = JSON.parse(localStorage.getItem('hutech.lecturerInternshipTracking') || '[]');
-        if (!Array.isArray(raw) || !raw.length) return false;
-        let syncedAny = false;
-        for (const item of raw) {
-          const hasEmp = item.employerScore != null && item.employerScore !== '';
-          const hasLec = item.lecturerScore != null && item.lecturerScore !== '';
-          if (!hasEmp && !hasLec) continue;
-          const alreadyExists = existingInternships.some(ex =>
-            String(ex.companyName || '').toLowerCase() === String(item.company || '').toLowerCase() && (
-              (item.studentEmail && String(ex.studentEmail || '').toLowerCase() === String(item.studentEmail).toLowerCase()) ||
-              (item.studentCode && String(ex.studentNumber || '').toLowerCase() === String(item.studentCode).toLowerCase()) ||
-              (item.studentName && String(ex.studentName || '').toLowerCase() === String(item.studentName).toLowerCase())
-            )
-          );
-          if (alreadyExists) continue;
-          if (hasEmp) {
-            await api('/api/evaluations/sync', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                role: 'employer',
-                studentName: item.studentName,
-                studentNumber: item.studentCode,
-                studentEmail: item.studentEmail,
-                companyName: item.company,
-                startsOn: item.startDate,
-                endsOn: item.endDate,
-                completed: Number(item.progress) >= 100,
-                score: Number(item.employerScore),
-                comments: item.employerComment || ''
-              })
-            });
-            syncedAny = true;
-          }
-          if (hasLec) {
-            await api('/api/evaluations/sync', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                role: 'lecturer',
-                studentName: item.studentName,
-                studentNumber: item.studentCode,
-                studentEmail: item.studentEmail,
-                companyName: item.company,
-                startsOn: item.startDate,
-                endsOn: item.endDate,
-                completed: Number(item.progress) >= 100,
-                score: Number(item.lecturerScore),
-                comments: item.lecturerComment || ''
-              })
-            });
-            syncedAny = true;
-          }
-        }
-        return syncedAny;
-      } catch {
-        return false;
-      }
-    }
-
-    async function refresh() {
-      const [list, students, employerUsers, lecturerUsers] = await Promise.all([
-        api('/api/admin/internships'),
-        api('/api/admin/users?role=student'),
-        api('/api/admin/users?role=employer'),
-        api('/api/admin/users?role=lecturer')
-      ]);
-      internships = list.internships;
-      if (await syncLocalEvaluationsToAdmin(internships)) {
-        const refreshedList = await api('/api/admin/internships');
-        internships = refreshedList.internships;
-      }
-      $('#internshipStudent').innerHTML = roleOptions(students.users, true);
-      employers = employerUsers.users;
-      lecturers = lecturerUsers.users;
-      $('#internshipEmployer').innerHTML = roleOptions(employers, false, true);
-      $('#internshipLecturer').innerHTML = roleOptions(lecturers, false, true);
-      if (!students.users.length || !employers.length || !lecturers.length) {
-        showMessage(status, 'Cần có tài khoản sinh viên, doanh nghiệp và giảng viên trước khi tạo kỳ thực tập.', true);
-      }
-      render();
-    }
-
-    function render() {
-      table.innerHTML = internships.length ? internships.map(item => {
-        const active = item.certificates.find(certificate => certificate.status === 'HIEU_LUC');
-        const latest = item.certificates[0];
-        const ready = item.status === 'HOAN_THANH' && item.evaluations.employer && item.evaluations.lecturer;
-        const missingEvals = [];
-        if (!item.evaluations.employer) missingEvals.push('thiếu đánh giá doanh nghiệp');
-        if (!item.evaluations.lecturer) missingEvals.push('thiếu đánh giá giảng viên');
-        const missingRequirements = [...missingEvals];
-        if (item.status !== 'HOAN_THANH') missingRequirements.push('chưa hoàn thành kỳ thực tập');
-        const quickEvalButtons = `
-          ${!item.evaluations.employer ? `<button class="btn btn-outline" data-admin-quick-eval="${item.id}" data-eval-role="employer">Nhập điểm DN</button>` : ''}
-          ${!item.evaluations.lecturer ? `<button class="btn btn-outline" data-admin-quick-eval="${item.id}" data-eval-role="lecturer">Nhập điểm GV</button>` : ''}
-        `;
-        const actions = active
-          ? `<button class="btn btn-primary" data-show-qr="${active.id}"><i class="fas fa-qrcode"></i> Xem mã QR</button>
-               <button class="btn btn-outline" data-admin-certificate-download="${active.id}" data-certificate-serial="${escapeHtml(active.serial_number)}">Tải PDF</button>
-               <button class="btn btn-outline" data-cert-action="reissue" data-cert-id="${active.id}">Cấp lại</button>
-               <button class="btn btn-outline" data-cert-action="revoke" data-cert-id="${active.id}">Thu hồi</button>`
-          : latest
-              ? `<button class="btn btn-primary" data-cert-action="reissue" data-cert-id="${latest.id}" data-internship-id="${item.id}" data-needs-complete="${item.status !== 'HOAN_THANH' ? '1' : ''}" data-missing="${escapeHtml(missingEvals.join(', '))}">Cấp lại giấy mới</button>
-                   ${quickEvalButtons}
-                   <button class="btn btn-outline" data-show-qr="${latest.id}"><i class="fas fa-qrcode"></i> Xem QR cũ</button>
-                   <button class="btn btn-outline" data-admin-certificate-download="${latest.id}" data-certificate-serial="${escapeHtml(latest.serial_number)}">Tải PDF cũ</button>`
-              : `<button class="btn btn-primary" data-cert-action="issue" data-internship-id="${item.id}" data-needs-complete="${item.status !== 'HOAN_THANH' ? '1' : ''}" data-missing="${escapeHtml(missingEvals.join(', '))}">Cấp giấy & Tạo QR</button>${quickEvalButtons}`;
-          const blockedReason = !active && missingEvals.length
-            ? `<small class="certificate-blocked">Chưa thể cấp: ${escapeHtml(missingEvals.join(', '))}.</small>`
-            : '';
-        return `<tr>
-          <td><strong>${escapeHtml(item.studentName)}</strong><small>${escapeHtml(item.studentNumber)} · ${escapeHtml(item.studentEmail)}</small></td>
-          <td>${escapeHtml(item.companyName)}<small>${escapeHtml(item.startsOn)} – ${escapeHtml(item.endsOn)}</small></td>
-          <td>${item.status === 'HOAN_THANH' ? 'Hoàn thành' : 'Đang thực tập'}${item.status === 'DANG_THUC_TAP' ? `<small><button class="link-more" data-complete-internship="${item.id}">Đánh dấu hoàn thành</button></small>` : ''}</td>
-            <td>Doanh nghiệp: ${item.evaluations.employer ? `${item.evaluations.employer.score}/10` : 'Chưa có'}<br>Giảng viên: ${item.evaluations.lecturer ? `${item.evaluations.lecturer.score}/10` : 'Chưa có'}${blockedReason}</td>
-          <td>${latest ? `${escapeHtml(latest.serial_number)} · ${escapeHtml(latest.status)}` : 'Chưa cấp'}</td>
-            <td class="certificate-actions">${actions}${blockedReason && latest ? blockedReason : ''}</td>
-        </tr>`;
-      }).join('') : '<tr><td colspan="6">Chưa có kỳ thực tập nào.</td></tr>';
-    }
-
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const submit = form.querySelector('[type="submit"]');
-      submit.disabled = true;
-      try {
-        const values = Object.fromEntries(new FormData(form));
-        await api('/api/admin/internships', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            studentId: Number(values.studentId),
-            employerId: Number(values.employerId),
-            lecturerId: Number(values.lecturerId),
-            companyName: values.companyName,
-            startsOn: values.startsOn,
-            endsOn: values.endsOn,
-            status: values.status
-          })
-        });
-        form.reset();
-        await refresh();
-        showMessage(status, 'Đã tạo kỳ thực tập và phân công người đánh giá.');
-      } catch (error) {
-        showMessage(status, error.message, true);
-      } finally {
-        submit.disabled = false;
-      }
-    });
-
-    $('#refreshCertificateList').addEventListener('click', async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        await refresh();
-        showMessage(status, 'Đã cập nhật tiến độ đánh giá và trạng thái giấy.');
-      } catch (error) {
-        showMessage(status, error.message, true);
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    table.addEventListener('click', async event => {
-      const qrButton = event.target.closest('[data-show-qr]');
-      if (qrButton) {
-        qrButton.disabled = true;
-        try {
-          await openQrModal(qrButton.dataset.showQr);
-        } catch (error) {
-          showMessage(status, error.message, true);
-        } finally {
-          qrButton.disabled = false;
-        }
-        return;
-      }
-      const downloadButton = event.target.closest('[data-admin-certificate-download]');
-      if (downloadButton) {
-        await downloadCertificatePdf(
-          downloadButton,
-          `/api/admin/certificates/${downloadButton.dataset.adminCertificateDownload}/pdf`,
-          downloadButton.dataset.certificateSerial
-        );
-        return;
-      }
-      const completeButton = event.target.closest('[data-complete-internship]');
-      if (completeButton) {
-        completeButton.disabled = true;
-        try {
-          await api(`/api/admin/internships/${completeButton.dataset.completeInternship}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'HOAN_THANH' })
-          });
-          await refresh();
-          showMessage(status, 'Kỳ thực tập đã được đánh dấu hoàn thành.');
-        } catch (error) {
-          showMessage(status, error.message, true);
-        } finally {
-          completeButton.disabled = false;
-        }
-        return;
-      }
-      const quickEvalBtn = event.target.closest('[data-admin-quick-eval]');
-      if (quickEvalBtn) {
-        const role = quickEvalBtn.dataset.evalRole;
-        const roleLabel = role === 'employer' ? 'Doanh nghiệp' : 'Giảng viên';
-        const scoreStr = window.prompt(`Nhập điểm đánh giá của ${roleLabel} (0 - 10):`, '8.5');
-        if (scoreStr == null) return;
-        const score = Number(scoreStr);
-        if (!Number.isFinite(score) || score < 0 || score > 10) {
-          showMessage(status, 'Điểm phải nằm trong khoảng từ 0 đến 10.', true);
-          return;
-        }
-        const comments = window.prompt(`Nhập nhận xét của ${roleLabel}:`, 'Sinh viên hoàn thành tốt nhiệm vụ thực tập.');
-        if (comments == null) return;
-        quickEvalBtn.disabled = true;
-        try {
-          await api(`/api/admin/internships/${quickEvalBtn.dataset.adminQuickEval}/evaluations`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ role, score, comments: comments.trim() })
-          });
-          await refresh();
-          showMessage(status, `Đã lưu đánh giá của ${roleLabel} (${score}/10). Bạn có thể bấm "Cấp giấy & Tạo QR" ngay bây giờ.`);
-        } catch (error) {
-          showMessage(status, error.message, true);
-        } finally {
-          quickEvalBtn.disabled = false;
-        }
-        return;
-      }
-      const button = event.target.closest('[data-cert-action]');
-      if (!button) return;
-      if (button.dataset.missing) {
-        showMessage(status, `Chưa thể cấp giấy vì: ${button.dataset.missing}. Hãy bấm "Nhập điểm DN / GV" trước.`, true);
-        return;
-      }
-      const action = button.dataset.certAction;
-      const reason = action === 'issue' ? '' : window.prompt(action === 'revoke' ? 'Lý do thu hồi giấy:' : 'Lý do cấp lại giấy:');
-      if (action !== 'issue' && !reason?.trim()) return;
-      button.disabled = true;
-      try {
-        if (button.dataset.needsComplete === '1' && button.dataset.internshipId) {
-          await api(`/api/admin/internships/${button.dataset.internshipId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'HOAN_THANH' })
-          });
-        }
-        let issuedCertificate = null;
-        if (action === 'issue') {
-          const result = await api(`/api/admin/internships/${button.dataset.internshipId}/issue`, { method: 'POST' });
-          issuedCertificate = result.certificate;
-        } else {
-          const result = await api(`/api/admin/certificates/${button.dataset.certId}/${action}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ reason: reason.trim() })
-          });
-          if (action === 'reissue') issuedCertificate = result.certificate;
-        }
-        await refresh();
-        if (action === 'revoke') {
-          showMessage(status, 'Đã thu hồi giấy; mã QR cũ vẫn tra được trạng thái.');
-        } else {
-          showIssuedStatus(status, 'Đã cấp giấy và tạo mã QR chứa đầy đủ đánh giá doanh nghiệp & giảng viên.', issuedCertificate?.verificationUrl);
-          if (issuedCertificate?.id) {
-            try { await openQrModal(issuedCertificate.id); } catch { /* ignore */ }
-          }
-        }
-      } catch (error) {
-        showMessage(status, error.message, true);
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    try {
-      await refresh();
-    } catch (error) {
-      showMessage(status, error.message, true);
-    }
   }
 
   function showIssuedStatus(element, message, verificationUrl) {
@@ -488,11 +423,11 @@
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = `${filename || button.dataset.adminCertificateDownload || button.dataset.downloadCertificate}.pdf`;
+      link.download = `${filename || button.dataset.downloadCertificate || 'giay-xac-nhan'}.pdf`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (error) {
-      const status = $('#certificateAdminStatus') || $('#studentCertificateStatus');
+      const status = $('#lecturerQrStatus') || $('#studentCertificateStatus');
       showMessage(status, error.message, true);
     } finally {
       button.disabled = false;
@@ -554,14 +489,26 @@
         }
       }
 
+      const heroDesc = $('.eval-hero p');
+      if (heroDesc) {
+        heroDesc.textContent = role === 'lecturer'
+          ? 'Theo dõi & nhận xét tiến độ hàng tuần, xem đánh giá doanh nghiệp gửi về, chấm điểm giảng viên, sau đó tạo mã QR gửi về tài khoản & email sinh viên.'
+          : 'Chấm điểm theo thang 10 và nhận xét sinh viên khi kết thúc kỳ thực tập, sau đó gửi kết quả đánh giá trực tiếp về cho Giảng viên hướng dẫn.';
+      }
+
       const byKey = new Map();
       serverInternships.forEach(item => {
         const ev = item.evaluations?.[role];
+        const empEv = item.evaluations?.employer || null;
+        const lecEv = item.evaluations?.lecturer || null;
+        const activeCert = (item.certificates || []).find(c => c.status === 'HIEU_LUC') || null;
+        const latestCert = (item.certificates || [])[0] || null;
         const key = String(item.studentNumber || item.studentEmail || item.id).toLowerCase();
         byKey.set(key, {
           key,
           source: 'server',
           serverId: item.id,
+          rawInternship: item,
           trackingId: null,
           studentName: item.studentName,
           studentNumber: item.studentNumber || '',
@@ -571,7 +518,12 @@
           startsOn: item.startsOn,
           endsOn: item.endsOn,
           completed: item.status === 'HOAN_THANH',
-          progress: item.status === 'HOAN_THANH' ? 100 : 60,
+          progress: item.latestProgress ?? (item.status === 'HOAN_THANH' ? 100 : 0),
+          weeklyLogs: item.weeklyLogs || [],
+          employerEval: empEv,
+          lecturerEval: lecEv,
+          activeCert,
+          latestCert,
           score: ev ? ev.score : null,
           rating: ev ? ratingFromScore(ev.score) : '',
           comments: ev ? (ev.comments || '') : '',
@@ -596,6 +548,7 @@
           key,
           source: 'local',
           serverId: null,
+          rawInternship: null,
           trackingId: item.id,
           studentName: item.studentName || 'Sinh viên',
           studentNumber: item.studentCode || '',
@@ -606,6 +559,11 @@
           endsOn: item.endDate || '',
           completed: pct >= 100,
           progress: pct,
+          weeklyLogs: [],
+          employerEval: item.employerScore != null && item.employerScore !== '' ? { score: Number(item.employerScore), comments: item.employerComment || '' } : null,
+          lecturerEval: item.lecturerScore != null && item.lecturerScore !== '' ? { score: Number(item.lecturerScore), comments: item.lecturerComment || '' } : null,
+          activeCert: null,
+          latestCert: null,
           score: scoreVal != null && scoreVal !== '' ? Number(scoreVal) : null,
           rating: item.employerRating || (scoreVal != null && scoreVal !== '' ? ratingFromScore(scoreVal) : ''),
           comments: commentVal || '',
@@ -647,15 +605,33 @@
           <tr>
             <th>Sinh viên</th>
             <th>Doanh nghiệp & Vị trí</th>
-            <th>Thời gian thực tập</th>
-            <th>Trạng thái</th>
+            <th>Thời gian & Tiến độ</th>
+            <th>${role === 'lecturer' ? 'Đánh giá DN (gửi về)' : 'Trạng thái gửi GV'}</th>
             <th>Đánh giá ${role === 'lecturer' ? 'GV' : 'DN'}</th>
             <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
-          ${visible.length ? visible.map(item => `
-            <tr>
+          ${visible.length ? visible.map(item => {
+            const empCol = role === 'lecturer'
+              ? (item.employerEval
+                ? `<span class="eval-score-pill"><i class="fas fa-building"></i> ${escapeHtml(item.employerEval.score)}/10</span>${item.employerEval.comments ? `<small>${escapeHtml(item.employerEval.comments)}</small>` : ''}`
+                : '<small style="color:#b45309;">Chờ DN chấm & gửi về</small>')
+              : (item.score != null
+                ? '<span class="evaluation-status-badge"><i class="fas fa-check-circle"></i> Đã gửi về Giảng viên</span>'
+                : '<span class="evaluation-status-badge in-progress">Chưa gửi về GV</span>');
+            const lecturerActions = role === 'lecturer' ? `
+              ${item.serverId ? `<button type="button" class="btn btn-outline" data-open-weekly="${escapeHtml(item.key)}"><i class="fas fa-calendar-week"></i> Nhận xét tuần (${item.weeklyLogs.length})</button>` : ''}
+              <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-star"></i> ${item.score != null ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
+              ${item.activeCert
+                ? `<button type="button" class="btn btn-outline" data-show-qr="${item.activeCert.id}"><i class="fas fa-qrcode"></i> Xem QR</button>`
+                : (item.serverId && item.employerEval && item.lecturerEval
+                  ? `<button type="button" class="btn btn-primary" data-lecturer-issue-eval="${escapeHtml(item.key)}"><i class="fas fa-qrcode"></i> Tạo QR & Gửi SV</button>`
+                  : '')}
+            ` : `
+              <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-paper-plane"></i> ${item.score != null ? 'Sửa & Gửi lại GV' : 'Chấm & Gửi về GV'}</button>
+            `;
+            return `<tr>
               <td>
                 <strong>${escapeHtml(item.studentName)}</strong>
                 <small>MSSV: ${escapeHtml(item.studentNumber || 'Chưa cập nhật')}</small>
@@ -665,78 +641,48 @@
                 <strong>${escapeHtml(item.companyName)}</strong>
                 <small>${escapeHtml(item.position)}</small>
               </td>
-              <td>${formatDate(item.startsOn)} – ${formatDate(item.endsOn)}</td>
               <td>
-                <span class="evaluation-status-badge${item.completed ? '' : ' in-progress'}">${item.completed ? 'Hoàn thành' : `Đang thực tập (${item.progress}%)`}</span>
+                <div>${formatDate(item.startsOn)} – ${formatDate(item.endsOn)}</div>
+                <span class="evaluation-status-badge${item.completed ? '' : ' in-progress'}" style="margin-top:4px;">${item.completed ? 'Đã kết thúc' : `Đang thực tập (${item.progress}%)`}</span>
               </td>
+              <td>${empCol}</td>
               <td>
                 ${item.score != null
                   ? `<span class="eval-score-pill"><i class="fas fa-star"></i> ${escapeHtml(item.score)}/10 · ${escapeHtml(item.rating || ratingFromScore(item.score))}</span>${item.comments ? `<small>${escapeHtml(item.comments)}</small>` : ''}`
                   : '<small>Chưa đánh giá</small>'}
               </td>
               <td>
-                <div class="eval-actions-cell">
-                  <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-star"></i> ${item.score != null ? 'Sửa đánh giá' : 'Đánh giá'}</button>
-                  ${item.studentEmail && item.score != null ? `<button type="button" class="btn btn-outline" data-send-eval-mail="${escapeHtml(item.key)}"><i class="fas fa-paper-plane"></i> Gửi Gmail</button>` : ''}
-                </div>
+                <div class="eval-actions-cell">${lecturerActions}</div>
               </td>
-            </tr>
-          `).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px;">Không tìm thấy sinh viên phù hợp.</td></tr>'}
+            </tr>`;
+          }).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px;">Không tìm thấy sinh viên phù hợp.</td></tr>'}
         </tbody>
       </table></div>`;
-    };
-
-    const sendEmailForItem = async (item, btn = null) => {
-      const to = (item.studentEmail || '').trim();
-      if (!to) {
-        showMessage(status, 'Sinh viên chưa có địa chỉ Gmail để gửi.', true);
-        return;
-      }
-      const orig = btn ? btn.innerHTML : '';
-      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...'; }
-      try {
-        const res = await fetch('/api/employer/notify-student-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to,
-            studentName: item.studentName,
-            company: item.companyName,
-            position: item.position,
-            type: 'EVALUATION',
-            score: item.score,
-            rating: item.rating || ratingFromScore(item.score),
-            note: item.comments
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Không gửi được Gmail.');
-        showMessage(status, data.delivery === 'email'
-          ? `Đã gửi kết quả đánh giá (${item.score}/10) tới Gmail ${to}.`
-          : `Đã lưu đánh giá. ${data.message || ''}`);
-      } catch (error) {
-        showMessage(status, error.message, true);
-      } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-      }
     };
 
     const openEvalModal = item => {
       $('.eval-modal-backdrop')?.remove();
       const backdrop = document.createElement('div');
       backdrop.className = 'eval-modal-backdrop';
+      const empSummary = role === 'lecturer' && item.employerEval
+        ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;">
+             <strong>Đánh giá Doanh nghiệp đã gửi về: ${escapeHtml(item.employerEval.score)}/10</strong>
+             <div style="color:#334155;margin-top:3px;">${escapeHtml(item.employerEval.comments || 'Không có nhận xét thêm.')}</div>
+           </div>`
+        : '';
       backdrop.innerHTML = `
         <div class="eval-modal" role="dialog" aria-modal="true">
-          <h3>Đánh giá sinh viên: ${escapeHtml(item.studentName)}</h3>
+          <h3>${role === 'lecturer' ? 'Giảng viên chấm điểm' : 'Doanh nghiệp đánh giá & gửi về Giảng viên'}: ${escapeHtml(item.studentName)}</h3>
           <p class="eval-modal-sub">MSSV: ${escapeHtml(item.studentNumber || 'Chưa cập nhật')} · ${escapeHtml(item.companyName)} (${escapeHtml(item.position)})</p>
+          ${empSummary}
           <form id="singleEvalModalForm" autocomplete="off">
             <div class="eval-modal-grid">
               <div class="eval-modal-field">
-                <label for="evScore">Điểm đánh giá (0 – 10)</label>
+                <label for="evScore">Điểm đánh giá ${role === 'lecturer' ? 'Giảng viên' : 'Doanh nghiệp'} (0 – 10)</label>
                 <input id="evScore" name="score" class="form-control" type="number" min="0" max="10" step="0.1" required value="${item.score != null ? escapeHtml(item.score) : ''}" placeholder="VD: 8.5">
               </div>
               <div class="eval-modal-field">
-                <label for="evEmail">Gmail sinh viên nhận kết quả</label>
+                <label for="evEmail">Email sinh viên</label>
                 <input id="evEmail" name="email" class="form-control" type="email" value="${escapeHtml(item.studentEmail || '')}" placeholder="Nhập Gmail sinh viên">
               </div>
             </div>
@@ -745,12 +691,12 @@
               <textarea id="evComments" name="comments" class="form-control" rows="4" maxlength="1500" placeholder="Nhận xét về thái độ, kỹ năng chuyên môn, tiến độ công việc...">${escapeHtml(item.comments || '')}</textarea>
             </div>
             <label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#334155;cursor:pointer;">
-              <input type="checkbox" name="sendMail" ${item.studentEmail ? 'checked' : ''}>
-              <span>Gửi kết quả đánh giá trực tiếp về Gmail sinh viên sau khi lưu</span>
+              <input type="checkbox" name="markCompleted" ${item.completed || role === 'employer' ? 'checked' : ''}>
+              <span>${role === 'employer' ? 'Xác nhận sinh viên đã kết thúc kỳ thực tập và gửi đánh giá về Giảng viên' : 'Xác nhận đã kết thúc kỳ thực tập'}</span>
             </label>
             <div class="eval-modal-actions">
               <button type="button" class="btn btn-outline" id="evCancelBtn">Hủy</button>
-              <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Lưu đánh giá</button>
+              <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> ${role === 'employer' ? 'Lưu & Gửi về Giảng viên' : 'Lưu đánh giá GV'}</button>
             </div>
           </form>
         </div>
@@ -769,6 +715,7 @@
         }
         const comments = f.comments.value.trim();
         const email = f.email.value.trim();
+        const markCompleted = Boolean(f.markCompleted?.checked);
         const submitBtn = f.querySelector('[type="submit"]');
         submitBtn.disabled = true;
         try {
@@ -776,11 +723,13 @@
             const saved = await api(`/api/internships/${item.serverId}/evaluation`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ score, comments })
+              body: JSON.stringify({ score, comments, markCompleted })
             });
-            showMessage(status, saved.certificateRevoked
-              ? `Đã cập nhật điểm ${score}/10 cho ${item.studentName}. Giấy đã cấp trước đó được thu hồi để Admin cấp lại.`
-              : `Đã lưu đánh giá ${score}/10 cho ${item.studentName} và đồng bộ sang Admin.`);
+            showMessage(status, role === 'employer'
+              ? `Đã lưu đánh giá Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn.`
+              : saved.certificateRevoked
+                ? `Đã cập nhật điểm Giảng viên (${score}/10) cho ${item.studentName}. Mã QR cũ đã thu hồi để bạn cấp lại mã QR mới.`
+                : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}. Bạn có thể bấm "Tạo QR & Gửi SV" ngay bây giờ.`);
           } else {
             const synced = await api('/api/evaluations/sync', {
               method: 'POST',
@@ -792,13 +741,15 @@
                 companyName: item.companyName,
                 startsOn: item.startsOn,
                 endsOn: item.endsOn,
-                completed: item.completed,
+                completed: markCompleted || item.completed,
                 score,
                 comments
               })
             });
             if (synced?.internship?.id) item.serverId = synced.internship.id;
-            showMessage(status, `Đã lưu đánh giá ${score}/10 cho ${item.studentName} và đồng bộ trực tiếp sang cổng Admin.`);
+            showMessage(status, role === 'employer'
+              ? `Đã lưu đánh giá Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi về Giảng viên hướng dẫn.`
+              : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}.`);
           }
 
           const localList = readLocalTracking();
@@ -809,6 +760,7 @@
             localList[idx] = {
               ...localList[idx],
               studentEmail: email || localList[idx].studentEmail,
+              ...(markCompleted ? { progress: 100 } : {}),
               ...(role === 'lecturer'
                 ? { lecturerScore: score, lecturerComment: comments }
                 : { employerScore: score, employerRating: rating, employerComment: comments })
@@ -816,16 +768,8 @@
             writeLocalTracking(localList);
           }
 
-          item.score = score;
-          item.rating = rating;
-          item.comments = comments;
-          item.studentEmail = email || item.studentEmail;
-          renderTable();
           close();
-
-          if (f.sendMail.checked && item.studentEmail) {
-            await sendEmailForItem(item);
-          }
+          await loadAllStudents();
         } catch (error) {
           showMessage(status, error.message, true);
         } finally {
@@ -836,17 +780,65 @@
 
     searchEl?.addEventListener('input', renderTable);
     filterEl?.addEventListener('change', renderTable);
-    list.addEventListener('click', event => {
+    list.addEventListener('click', async event => {
+      const qrBtn = event.target.closest('[data-show-qr]');
+      if (qrBtn) {
+        qrBtn.disabled = true;
+        try { await openQrModal(qrBtn.dataset.showQr); } catch (error) { showMessage(status, error.message, true); } finally { qrBtn.disabled = false; }
+        return;
+      }
+      const weeklyBtn = event.target.closest('[data-open-weekly]');
+      if (weeklyBtn) {
+        const item = mergedStudents.find(s => s.key === weeklyBtn.dataset.openWeekly);
+        if (item?.rawInternship) {
+          openWeeklyLogsModal(item.rawInternship, async () => {
+            showMessage(status, `Đã lưu nhận xét tiến độ tuần cho ${item.studentName}.`);
+            await loadAllStudents();
+          });
+        }
+        return;
+      }
       const evalBtn = event.target.closest('[data-open-eval]');
       if (evalBtn) {
         const item = mergedStudents.find(s => s.key === evalBtn.dataset.openEval);
         if (item) openEvalModal(item);
         return;
       }
-      const mailBtn = event.target.closest('[data-send-eval-mail]');
-      if (mailBtn) {
-        const item = mergedStudents.find(s => s.key === mailBtn.dataset.sendEvalMail);
-        if (item) sendEmailForItem(item, mailBtn);
+      const issueBtn = event.target.closest('[data-lecturer-issue-eval]');
+      if (issueBtn) {
+        const item = mergedStudents.find(s => s.key === issueBtn.dataset.lecturerIssueEval);
+        if (!item?.serverId) return;
+        issueBtn.disabled = true;
+        try {
+          if (!item.completed) {
+            await api(`/api/lecturer/internships/${item.serverId}/status`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: 'HOAN_THANH' })
+            });
+          }
+          const endpoint = item.latestCert
+            ? `/api/lecturer/certificates/${item.latestCert.id}/reissue`
+            : `/api/lecturer/internships/${item.serverId}/issue`;
+          const body = item.latestCert ? { reason: 'Cấp lại mã QR sau khi cập nhật đánh giá.' } : {};
+          const res = await api(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const mailNote = res.emailDelivery?.delivery === 'email'
+            ? ` và đã gửi email tới ${res.emailDelivery.to}.`
+            : ' (đã gửi về tài khoản sinh viên).';
+          showIssuedStatus(status, `Đã tạo mã QR & gửi về tài khoản sinh viên ${item.studentName}${mailNote}`, res.certificate?.verificationUrl);
+          await loadAllStudents();
+          if (res.certificate?.id) {
+            try { await openQrModal(res.certificate.id); } catch { /* ignore */ }
+          }
+        } catch (error) {
+          showMessage(status, error.message, true);
+        } finally {
+          issueBtn.disabled = false;
+        }
       }
     });
 
@@ -972,28 +964,74 @@
     const table = $('#lecturerQrTable');
     if (!table) return;
     const statusEl = $('#lecturerQrStatus');
+    let currentItems = [];
+
     const loadAndRender = async () => {
       try {
         const result = await api('/api/lecturer/certificates');
-        const items = Array.isArray(result.internships) ? result.internships : [];
-        table.innerHTML = items.length ? items.map(item => {
-          const active = (item.certificates || []).find(c => c.status === 'HIEU_LUC') || (item.certificates || [])[0];
+        currentItems = Array.isArray(result.internships) ? result.internships : [];
+        table.innerHTML = currentItems.length ? currentItems.map(item => {
+          const active = (item.certificates || []).find(c => c.status === 'HIEU_LUC');
+          const latest = (item.certificates || [])[0];
           const emp = item.evaluations?.employer;
           const lec = item.evaluations?.lecturer;
+          const logs = Array.isArray(item.weeklyLogs) ? item.weeklyLogs : [];
+          const lastLog = logs.length ? logs[logs.length - 1] : null;
+          const pct = item.latestProgress ?? (item.status === 'HOAN_THANH' ? 100 : 0);
+          const readyForQr = Boolean(emp && lec);
+
+          let qrActionHtml = '';
+          if (active) {
+            qrActionHtml = `
+              <button type="button" class="btn btn-primary" data-show-qr="${active.id}"><i class="fas fa-qrcode"></i> Xem mã QR</button>
+              <button type="button" class="btn btn-outline" data-lecturer-pdf="${active.id}" data-certificate-serial="${escapeHtml(active.serial_number)}"><i class="fas fa-file-pdf"></i> PDF</button>
+              <button type="button" class="btn btn-outline" data-lecturer-send-qr-mail="${active.id}"><i class="fas fa-envelope"></i> Gửi lại Email</button>
+              <button type="button" class="btn btn-outline" data-lecturer-reissue="${active.id}">Cấp lại</button>
+              <button type="button" class="btn btn-outline" data-lecturer-revoke="${active.id}">Thu hồi</button>
+            `;
+          } else if (latest) {
+            qrActionHtml = `
+              <button type="button" class="btn btn-primary" data-lecturer-reissue="${latest.id}" data-internship-id="${item.id}" ${readyForQr ? '' : 'disabled'}><i class="fas fa-qrcode"></i> Cấp lại QR & Gửi SV</button>
+              <button type="button" class="btn btn-outline" data-show-qr="${latest.id}"><i class="fas fa-qrcode"></i> QR cũ</button>
+            `;
+          } else if (readyForQr) {
+            qrActionHtml = `
+              <button type="button" class="btn btn-primary" data-lecturer-issue="${item.id}" data-needs-complete="${item.status !== 'HOAN_THANH' ? '1' : ''}"><i class="fas fa-qrcode"></i> Tạo mã QR & Gửi SV</button>
+            `;
+          } else {
+            const missing = [];
+            if (!emp) missing.push('chờ Doanh nghiệp chấm & gửi về');
+            if (!lec) missing.push('chờ Giảng viên chấm điểm');
+            qrActionHtml = `<small style="color:#b45309;display:block;margin-bottom:4px;">Chưa thể tạo QR: ${escapeHtml(missing.join(', '))}.</small>`;
+          }
+
           return `<tr>
             <td><strong>${escapeHtml(item.studentName)}</strong><small>${escapeHtml(item.studentNumber)} · ${escapeHtml(item.studentEmail)}</small></td>
-            <td><strong>${escapeHtml(item.companyName)}</strong><small>${escapeHtml(item.startsOn)} – ${escapeHtml(item.endsOn)}</small></td>
-            <td>${item.status === 'HOAN_THANH' ? '<span class="badge-status dat">Hoàn thành</span>' : '<span class="badge-status phong-van">Đang thực tập</span>'}</td>
             <td>
-              <div>DN: <strong>${emp ? `${escapeHtml(emp.score)}/10` : 'Chưa có'}</strong></div>
-              <div>GV: <strong>${lec ? `${escapeHtml(lec.score)}/10` : 'Chưa có'}</strong></div>
+              <strong>${escapeHtml(item.companyName)}</strong>
+              <small>${escapeHtml(item.startsOn)} – ${escapeHtml(item.endsOn)}</small>
+              <div style="margin-top:4px;">${item.status === 'HOAN_THANH' ? '<span class="badge-status dat">Đã kết thúc kỳ TT</span>' : '<span class="badge-status phong-van">Đang thực tập</span>'}</div>
             </td>
             <td>
-              ${active ? `<button type="button" class="btn btn-primary" data-show-qr="${active.id}"><i class="fas fa-qrcode"></i> Xem mã QR</button>` : '<small style="color:#64748b;">Chờ Admin cấp QR</small>'}
-              <button type="button" class="btn btn-outline" data-lecturer-eval-id="${item.id}" data-lecturer-eval-name="${escapeHtml(item.studentName)}" data-lecturer-eval-score="${lec ? escapeHtml(lec.score) : ''}" data-lecturer-eval-note="${lec ? escapeHtml(lec.comments || '') : ''}"><i class="fas fa-star"></i> ${lec ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
+              <div><strong>${pct}%</strong> · ${logs.length} tuần đã nhận xét</div>
+              ${lastLog ? `<small>Tuần ${escapeHtml(lastLog.weekNumber)}: ${escapeHtml(lastLog.lecturerComment)}</small>` : '<small>Chưa có nhận xét tuần</small>'}
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-outline" data-lecturer-weekly="${item.id}"><i class="fas fa-calendar-week"></i> Nhận xét tuần</button>
+                ${item.status !== 'HOAN_THANH' ? `<button type="button" class="btn btn-outline" data-lecturer-complete="${item.id}"><i class="fas fa-flag-checkered"></i> Kết thúc kỳ TT</button>` : ''}
+              </div>
+            </td>
+            <td>
+              <div>DN: <strong>${emp ? `${escapeHtml(emp.score)}/10` : 'Chờ DN gửi về'}</strong>${emp?.comments ? `<small>${escapeHtml(emp.comments)}</small>` : ''}</div>
+              <div style="margin-top:6px;">GV: <strong>${lec ? `${escapeHtml(lec.score)}/10` : 'Chưa chấm'}</strong>${lec?.comments ? `<small>${escapeHtml(lec.comments)}</small>` : ''}</div>
+            </td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                <button type="button" class="btn btn-outline" data-lecturer-eval-id="${item.id}" data-lecturer-eval-name="${escapeHtml(item.studentName)}" data-lecturer-eval-score="${lec ? escapeHtml(lec.score) : ''}" data-lecturer-eval-note="${lec ? escapeHtml(lec.comments || '') : ''}"><i class="fas fa-star"></i> ${lec ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
+                ${qrActionHtml}
+              </div>
             </td>
           </tr>`;
-        }).join('') : '<tr><td colspan="5">Chưa có kỳ thực tập nào được phân công cấp giấy QR.</td></tr>';
+        }).join('') : '<tr><td colspan="5">Chưa có kỳ thực tập nào. Bấm <strong>"Tạo kỳ thực tập"</strong> để bắt đầu theo dõi sinh viên hàng tuần.</td></tr>';
       } catch (error) {
         if (statusEl) showMessage(statusEl, error.message, true);
       }
@@ -1001,19 +1039,62 @@
     await loadAndRender();
 
     $('#lecturerQrRefresh')?.addEventListener('click', loadAndRender);
+    $('#lecturerCreateInternshipBtn')?.addEventListener('click', async () => {
+      try {
+        await openLecturerCreateInternshipModal(async () => {
+          if (statusEl) showMessage(statusEl, 'Đã tạo kỳ thực tập mới để theo dõi hàng tuần.');
+          await loadAndRender();
+        });
+      } catch (error) {
+        if (statusEl) showMessage(statusEl, error.message, true);
+      }
+    });
+
     table.addEventListener('click', async event => {
       const qrBtn = event.target.closest('[data-show-qr]');
       if (qrBtn) {
         qrBtn.disabled = true;
-        try {
-          await openQrModal(qrBtn.dataset.showQr);
-        } catch (error) {
-          if (statusEl) showMessage(statusEl, error.message, true);
-        } finally {
-          qrBtn.disabled = false;
+        try { await openQrModal(qrBtn.dataset.showQr); } catch (error) { if (statusEl) showMessage(statusEl, error.message, true); } finally { qrBtn.disabled = false; }
+        return;
+      }
+
+      const pdfBtn = event.target.closest('[data-lecturer-pdf]');
+      if (pdfBtn) {
+        await downloadCertificatePdf(pdfBtn, `/api/lecturer/certificates/${pdfBtn.dataset.lecturerPdf}/pdf`, pdfBtn.dataset.certificateSerial);
+        return;
+      }
+
+      const weeklyBtn = event.target.closest('[data-lecturer-weekly]');
+      if (weeklyBtn) {
+        const item = currentItems.find(x => String(x.id) === weeklyBtn.dataset.lecturerWeekly);
+        if (item) {
+          openWeeklyLogsModal(item, async () => {
+            if (statusEl) showMessage(statusEl, `Đã lưu nhận xét tiến độ tuần cho ${item.studentName} và thông báo tới sinh viên.`);
+            await loadAndRender();
+          });
         }
         return;
       }
+
+      const completeBtn = event.target.closest('[data-lecturer-complete]');
+      if (completeBtn) {
+        completeBtn.disabled = true;
+        try {
+          await api(`/api/lecturer/internships/${completeBtn.dataset.lecturerComplete}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'HOAN_THANH' })
+          });
+          if (statusEl) showMessage(statusEl, 'Đã xác nhận kết thúc kỳ thực tập và thông báo Doanh nghiệp chấm điểm gửi về.');
+          await loadAndRender();
+        } catch (error) {
+          if (statusEl) showMessage(statusEl, error.message, true);
+        } finally {
+          completeBtn.disabled = false;
+        }
+        return;
+      }
+
       const evalBtn = event.target.closest('[data-lecturer-eval-id]');
       if (evalBtn) {
         const scoreInput = window.prompt(`Nhập điểm giảng viên (0-10) cho ${evalBtn.dataset.lecturerEvalName}:`, evalBtn.dataset.lecturerEvalScore || '8.5');
@@ -1032,18 +1113,119 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ score, comments: comments.trim() })
           });
-          if (statusEl) showMessage(statusEl, 'Đã lưu đánh giá giảng viên! Admin hiện có thể bấm Cấp giấy & Tạo QR.');
+          if (statusEl) showMessage(statusEl, 'Đã lưu đánh giá Giảng viên! Nếu Doanh nghiệp đã gửi điểm, bạn có thể bấm "Tạo mã QR & Gửi SV" ngay.');
           await loadAndRender();
         } catch (error) {
           if (statusEl) showMessage(statusEl, error.message, true);
         } finally {
           evalBtn.disabled = false;
         }
+        return;
+      }
+
+      const issueBtn = event.target.closest('[data-lecturer-issue]');
+      if (issueBtn) {
+        issueBtn.disabled = true;
+        try {
+          if (issueBtn.dataset.needsComplete === '1') {
+            await api(`/api/lecturer/internships/${issueBtn.dataset.lecturerIssue}/status`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: 'HOAN_THANH' })
+            });
+          }
+          const result = await api(`/api/lecturer/internships/${issueBtn.dataset.lecturerIssue}/issue`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          const mailInfo = result.emailDelivery?.delivery === 'email'
+            ? ` và gửi thành công tới email ${result.emailDelivery.to}.`
+            : ' (đã gửi về tài khoản sinh viên).';
+          if (statusEl) showIssuedStatus(statusEl, `Đã tạo mã QR (${result.certificate.serialNumber}), gửi về tài khoản sinh viên${mailInfo}`, result.certificate.verificationUrl);
+          await loadAndRender();
+          if (result.certificate?.id) {
+            try { await openQrModal(result.certificate.id); } catch { /* ignore */ }
+          }
+        } catch (error) {
+          if (statusEl) showMessage(statusEl, error.message, true);
+        } finally {
+          issueBtn.disabled = false;
+        }
+        return;
+      }
+
+      const reissueBtn = event.target.closest('[data-lecturer-reissue]');
+      if (reissueBtn) {
+        const reason = window.prompt('Lý do cấp lại mã QR:', 'Cấp lại mã QR sau khi cập nhật đánh giá.');
+        if (!reason?.trim()) return;
+        reissueBtn.disabled = true;
+        try {
+          const result = await api(`/api/lecturer/certificates/${reissueBtn.dataset.lecturerReissue}/reissue`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: reason.trim() })
+          });
+          const mailInfo = result.emailDelivery?.delivery === 'email'
+            ? ` và gửi tới email ${result.emailDelivery.to}.`
+            : ' (đã gửi về tài khoản sinh viên).';
+          if (statusEl) showIssuedStatus(statusEl, `Đã cấp lại mã QR (${result.certificate.serialNumber})${mailInfo}`, result.certificate.verificationUrl);
+          await loadAndRender();
+          if (result.certificate?.id) {
+            try { await openQrModal(result.certificate.id); } catch { /* ignore */ }
+          }
+        } catch (error) {
+          if (statusEl) showMessage(statusEl, error.message, true);
+        } finally {
+          reissueBtn.disabled = false;
+        }
+        return;
+      }
+
+      const revokeBtn = event.target.closest('[data-lecturer-revoke]');
+      if (revokeBtn) {
+        const reason = window.prompt('Lý do thu hồi giấy/mã QR:');
+        if (!reason?.trim()) return;
+        revokeBtn.disabled = true;
+        try {
+          await api(`/api/lecturer/certificates/${revokeBtn.dataset.lecturerRevoke}/revoke`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: reason.trim() })
+          });
+          if (statusEl) showMessage(statusEl, 'Đã thu hồi mã QR; bạn có thể bấm "Cấp lại QR & Gửi SV" nếu cần.');
+          await loadAndRender();
+        } catch (error) {
+          if (statusEl) showMessage(statusEl, error.message, true);
+        } finally {
+          revokeBtn.disabled = false;
+        }
+        return;
+      }
+
+      const sendMailBtn = event.target.closest('[data-lecturer-send-qr-mail]');
+      if (sendMailBtn) {
+        sendMailBtn.disabled = true;
+        try {
+          const res = await api(`/api/lecturer/certificates/${sendMailBtn.dataset.lecturerSendQrMail}/send-email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          if (statusEl) {
+            showMessage(statusEl, res.emailDelivery?.delivery === 'email'
+              ? `Đã gửi lại mã QR & kết quả thực tập tới email ${res.emailDelivery.to}.`
+              : `Email chưa được gửi: ${res.emailDelivery?.message || 'chưa cấu hình SMTP'}.`, res.emailDelivery?.delivery !== 'email');
+          }
+        } catch (error) {
+          if (statusEl) showMessage(statusEl, error.message, true);
+        } finally {
+          sendMailBtn.disabled = false;
+        }
       }
     });
   }
 
-  initAdminCertificates();
   initEvaluator();
   initStudentCertificates();
   initLecturerQrPanel();

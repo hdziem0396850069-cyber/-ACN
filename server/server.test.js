@@ -86,14 +86,12 @@ test('secure certificate lifecycle, public verification, PDF integrity and acces
 
   const studentId = studentResult.result.user.id;
   const employerId = employerResult.result.user.id;
-  const lecturerId = lecturerResult.result.user.id;
-  const internship = await request('/api/admin/internships', {
+  const internship = await request('/api/lecturer/internships', {
     method: 'POST',
-    cookie: adminCookie,
+    cookie: lecturerCookie,
     body: {
       studentId,
       employerId,
-      lecturerId,
       companyName: 'HUTECH Test Company',
       startsOn: '2026-01-01',
       endsOn: '2026-05-01',
@@ -103,16 +101,40 @@ test('secure certificate lifecycle, public verification, PDF integrity and acces
   assert.equal(internship.response.status, 201);
   const internshipId = internship.result.internship.id;
 
+  // Lecturer logs weekly progress comments until internship completion
+  const week1 = await request(`/api/internships/${internshipId}/weekly-logs`, {
+    method: 'POST',
+    cookie: lecturerCookie,
+    body: { weekNumber: 1, progressPercent: 25, comment: 'Tuần 1 làm quen môi trường tốt.' }
+  });
+  assert.equal(week1.response.status, 201);
+  assert.equal(week1.result.internship.weeklyLogs.length, 1);
+
+  const deniedWeekly = await request(`/api/internships/${internshipId}/weekly-logs`, {
+    method: 'POST',
+    cookie: adminCookie,
+    body: { weekNumber: 2, progressPercent: 50, comment: 'Admin cannot log weekly progress' }
+  });
+  assert.equal(deniedWeekly.response.status, 403);
+
   const initialProgress = await request('/api/student/internships', { cookie: studentCookie });
   assert.equal(initialProgress.response.status, 200);
   assert.equal(initialProgress.result.internships[0].progressStatus, 'INTERNSHIP_IN_PROGRESS');
+  assert.equal(initialProgress.result.internships[0].weeklyLogs.length, 1);
   assert.equal(initialProgress.result.internships[0].evaluations.employer, null);
   const deniedProgress = await request('/api/student/internships', { cookie: employerCookie });
   assert.equal(deniedProgress.response.status, 403);
 
-  const prematureIssue = await request(`/api/admin/internships/${internshipId}/issue`, {
+  // Admin certificate/evaluation endpoints have been completely removed
+  const adminRemovedIssue = await request(`/api/admin/internships/${internshipId}/issue`, {
     method: 'POST',
     cookie: adminCookie
+  });
+  assert.equal(adminRemovedIssue.response.status, 404);
+
+  const prematureIssue = await request(`/api/lecturer/internships/${internshipId}/issue`, {
+    method: 'POST',
+    cookie: lecturerCookie
   });
   assert.equal(prematureIssue.response.status, 409);
 
@@ -123,41 +145,62 @@ test('secure certificate lifecycle, public verification, PDF integrity and acces
   });
   assert.equal(deniedEvaluation.response.status, 403);
 
+  // Final weekly log ends the internship
+  const finalWeek = await request(`/api/internships/${internshipId}/weekly-logs`, {
+    method: 'POST',
+    cookie: lecturerCookie,
+    body: { weekNumber: 12, progressPercent: 100, comment: 'Hoàn tất kỳ thực tập đúng hạn.', markCompleted: true }
+  });
+  assert.equal(finalWeek.response.status, 201);
+  assert.equal(finalWeek.result.internship.status, 'HOAN_THANH');
+
+  // Employer grades and sends evaluation to Lecturer
   const employerEvaluation = await request(`/api/internships/${internshipId}/evaluation`, {
     method: 'PUT',
     cookie: employerCookie,
     body: { score: 8.5, comments: 'Đã hoàn thành công việc.' }
   });
+  assert.equal(employerEvaluation.response.status, 200);
+
+  const lecturerNotifs = await request('/api/notifications', { cookie: lecturerCookie });
+  assert.equal(lecturerNotifs.response.status, 200);
+  assert.ok(lecturerNotifs.result.notifications.some(n => n.type === 'EMPLOYER_EVALUATION_RECEIVED'));
+
+  // Lecturer grades with lecturer role
   const lecturerEvaluation = await request(`/api/internships/${internshipId}/evaluation`, {
     method: 'PUT',
     cookie: lecturerCookie,
     body: { score: 9, comments: 'Báo cáo đạt yêu cầu.' }
   });
-  assert.equal(employerEvaluation.response.status, 200);
   assert.equal(lecturerEvaluation.response.status, 200);
 
-  await request(`/api/admin/internships/${internshipId}`, {
-    method: 'PATCH',
-    cookie: adminCookie,
-    body: { status: 'HOAN_THANH' }
-  });
   const eligibleProgress = await request('/api/student/internships', { cookie: studentCookie });
-  assert.equal(eligibleProgress.result.internships[0].progressStatus, 'WAITING_ADMIN_ISSUE');
+  assert.equal(eligibleProgress.result.internships[0].progressStatus, 'WAITING_LECTURER_ISSUE');
   assert.equal(eligibleProgress.result.internships[0].eligibleForCertificate, true);
   assert.equal('studentEmail' in eligibleProgress.result.internships[0], false);
-  const issued = await request(`/api/admin/internships/${internshipId}/issue`, {
+
+  // Lecturer issues QR certificate and delivers to student account + email
+  const issued = await request(`/api/lecturer/internships/${internshipId}/issue`, {
     method: 'POST',
-    cookie: adminCookie
+    cookie: lecturerCookie,
+    body: {}
   });
   assert.equal(issued.response.status, 201);
   assert.match(issued.result.certificate.serialNumber, /^HUTECH-XN-\d{4}-\d{6}$/);
+  assert.ok(issued.result.qrDataUrl.startsWith('data:image/png;base64,'));
+  assert.ok(issued.result.emailDelivery);
+
+  const studentNotifs = await request('/api/notifications', { cookie: studentCookie });
+  assert.equal(studentNotifs.response.status, 200);
+  assert.ok(studentNotifs.result.notifications.some(n => n.type === 'CERTIFICATE_QR_ISSUED'));
+
   const issuedProgress = await request('/api/student/internships', { cookie: studentCookie });
   assert.equal(issuedProgress.result.internships[0].progressStatus, 'ISSUED');
-  const adminPdf = await request(`/api/admin/certificates/${issued.result.certificate.id}/pdf`, { cookie: adminCookie });
-  assert.equal(adminPdf.response.status, 200);
-  assert.equal(Buffer.from(adminPdf.result).subarray(0, 5).toString(), '%PDF-');
-  const deniedAdminPdf = await request(`/api/admin/certificates/${issued.result.certificate.id}/pdf`, { cookie: studentCookie });
-  assert.equal(deniedAdminPdf.response.status, 403);
+  const lecturerPdf = await request(`/api/lecturer/certificates/${issued.result.certificate.id}/pdf`, { cookie: lecturerCookie });
+  assert.equal(lecturerPdf.response.status, 200);
+  assert.equal(Buffer.from(lecturerPdf.result).subarray(0, 5).toString(), '%PDF-');
+  const deniedLecturerPdf = await request(`/api/lecturer/certificates/${issued.result.certificate.id}/pdf`, { cookie: studentCookie });
+  assert.equal(deniedLecturerPdf.response.status, 403);
   const token = new URL(issued.result.certificate.verificationUrl).searchParams.get('code');
   assert.match(token, /^[a-f0-9]{64}$/);
   assert.equal(issued.result.certificate.verificationUrl.includes('student@example.test'), false);
@@ -198,9 +241,16 @@ test('secure certificate lifecycle, public verification, PDF integrity and acces
   const deniedDownload = await request(`/api/student/certificates/${certificateId}/pdf`, { cookie: otherCookie });
   assert.equal(deniedDownload.response.status, 404);
 
-  const revoked = await request(`/api/admin/certificates/${certificateId}/revoke`, {
+  const adminRemovedRevoke = await request(`/api/admin/certificates/${certificateId}/revoke`, {
     method: 'POST',
     cookie: adminCookie,
+    body: { reason: 'Admin should not revoke.' }
+  });
+  assert.equal(adminRemovedRevoke.response.status, 404);
+
+  const revoked = await request(`/api/lecturer/certificates/${certificateId}/revoke`, {
+    method: 'POST',
+    cookie: lecturerCookie,
     body: { reason: 'Yêu cầu cấp lại.' }
   });
   assert.equal(revoked.result.status, 'DA_THU_HOI');
@@ -209,9 +259,9 @@ test('secure certificate lifecycle, public verification, PDF integrity and acces
   const revokedProgress = await request('/api/student/internships', { cookie: studentCookie });
   assert.equal(revokedProgress.result.internships[0].progressStatus, 'REISSUE_REQUIRED');
 
-  const reissued = await request(`/api/admin/certificates/${certificateId}/reissue`, {
+  const reissued = await request(`/api/lecturer/certificates/${certificateId}/reissue`, {
     method: 'POST',
-    cookie: adminCookie,
+    cookie: lecturerCookie,
     body: { reason: 'Cấp bản thay thế.' }
   });
   assert.equal(reissued.response.status, 201);

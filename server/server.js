@@ -128,6 +128,29 @@ function createDatabase(dbPath) {
       submitted_at TEXT NOT NULL,
       UNIQUE (internship_id, evaluator_role)
     );
+    CREATE TABLE IF NOT EXISTS internship_weekly_logs (
+      id INTEGER PRIMARY KEY,
+      internship_id INTEGER NOT NULL REFERENCES internships(id) ON DELETE CASCADE,
+      week_number INTEGER NOT NULL CHECK (week_number >= 1 AND week_number <= 52),
+      progress_percent INTEGER NOT NULL DEFAULT 0 CHECK (progress_percent >= 0 AND progress_percent <= 100),
+      lecturer_comment TEXT NOT NULL DEFAULT '',
+      logged_by INTEGER NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (internship_id, week_number)
+    );
+    CREATE INDEX IF NOT EXISTS idx_weekly_logs_internship_id ON internship_weekly_logs(internship_id);
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      link TEXT NOT NULL DEFAULT '',
+      is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0,1)),
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
     CREATE TABLE IF NOT EXISTS certificate_sequences (
       year INTEGER PRIMARY KEY,
       last_value INTEGER NOT NULL
@@ -401,6 +424,33 @@ function createApp(options = {}) {
     return value;
   }
 
+  function createNotification(userId, { type, title, message, link = '' }) {
+    if (!userId) return;
+    db.prepare(`
+      INSERT INTO notifications (user_id, type, title, message, link, is_read, created_at)
+      VALUES (?, ?, ?, ?, ?, 0, ?)
+    `).run(userId, String(type || 'INFO'), String(title || '').slice(0, 200), String(message || '').slice(0, 1000), String(link || '').slice(0, 300), new Date().toISOString());
+  }
+
+  function getWeeklyLogs(internshipId) {
+    return db.prepare(`
+      SELECT w.id, w.week_number, w.progress_percent, w.lecturer_comment, w.created_at, w.updated_at,
+        u.name AS lecturer_name
+      FROM internship_weekly_logs w
+      JOIN users u ON u.id = w.logged_by
+      WHERE w.internship_id = ?
+      ORDER BY w.week_number ASC
+    `).all(internshipId).map(row => ({
+      id: row.id,
+      weekNumber: row.week_number,
+      progressPercent: row.progress_percent,
+      lecturerComment: row.lecturer_comment || '',
+      lecturerName: row.lecturer_name || '',
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    }));
+  }
+
   function readInternship(id) {
     const internship = db.prepare(`
       SELECT i.*, s.name AS student_name, s.email AS student_email, s.student_number,
@@ -421,6 +471,10 @@ function createApp(options = {}) {
       SELECT id, serial_number, status, issued_at, revoked_at, revoke_reason
       FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC
     `).all(id);
+    const weeklyLogs = getWeeklyLogs(id);
+    const latestProgress = internship.status === 'HOAN_THANH'
+      ? 100
+      : (weeklyLogs.length ? weeklyLogs[weeklyLogs.length - 1].progressPercent : 0);
     return {
       id: internship.id,
       studentId: internship.student_id,
@@ -437,6 +491,8 @@ function createApp(options = {}) {
       lecturerId: internship.lecturer_id,
       lecturerName: internship.lecturer_name,
       lecturerEmail: internship.lecturer_email,
+      latestProgress,
+      weeklyLogs,
       evaluations: Object.fromEntries(evaluations.map(item => [item.evaluator_role, item])),
       certificates: currentCertificate
     };
@@ -692,7 +748,7 @@ function createApp(options = {}) {
     res.json({ user: safeUser(user) });
   });
 
-  async function sendSystemEmail({ to, subject, text, html }) {
+  async function sendSystemEmail({ to, subject, text, html, attachments = [] }) {
     const recipient = String(to || '').trim().toLowerCase();
     if (!recipient || recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
       throw new HttpError(400, 'Địa chỉ email người nhận không hợp lệ.');
@@ -715,7 +771,8 @@ function createApp(options = {}) {
         to: recipient,
         subject,
         text,
-        html
+        html,
+        ...(attachments.length ? { attachments } : {})
       });
       return { delivery: 'email', to: recipient };
     }
@@ -747,8 +804,81 @@ function createApp(options = {}) {
     return {
       delivery: 'unconfigured',
       to: recipient,
-      message: 'Chưa cấu hình SMTP_USER và SMTP_PASS (Gmail App Password) trong file .env.'
+      message: 'Đã lưu trên hệ thống (máy chủ chưa bật gửi email SMTP).'
     };
+  }
+
+  async function sendCertificateQrEmail({ to, studentName, companyName, serialNumber, verificationUrl, snapshot, qrBuffer, pdfBuffer }) {
+    const subject = `[ANDIEM Intern] Mã QR & Giấy xác nhận hoàn thành thực tập (${serialNumber})`;
+    const text = [
+      `Xin chào ${studentName},`,
+      '',
+      `Giảng viên hướng dẫn đã hoàn tất đánh giá và cấp Giấy xác nhận hoàn thành thực tập kèm mã QR cho bạn.`,
+      `Số giấy: ${serialNumber}`,
+      `Doanh nghiệp: ${companyName} (${snapshot.startsOn} đến ${snapshot.endsOn})`,
+      `Điểm Doanh nghiệp: ${snapshot.employerScore}/10${snapshot.employerComment ? ` - ${snapshot.employerComment}` : ''}`,
+      `Điểm Giảng viên: ${snapshot.lecturerScore}/10${snapshot.lecturerComment ? ` - ${snapshot.lecturerComment}` : ''}`,
+      `Điểm trung bình: ${snapshot.averageScore}/10 · Xếp loại: ${snapshot.classification}`,
+      '',
+      `Đường dẫn xác minh QR: ${verificationUrl}`,
+      'Mã QR và tệp PDF cũng đã được gửi trực tiếp về tài khoản sinh viên của bạn trong mục "Giấy xác nhận thực tập".',
+      '',
+      'Trân trọng,',
+      'ANDIEM Intern'
+    ].join('\n');
+
+    const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;color:#0f172a;">
+      <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#059669;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.05em;">MÃ QR XÁC NHẬN THỰC TẬP</span>
+      <h2 style="margin:12px 0 8px;color:#0f172a;">Chúc mừng bạn đã hoàn thành kỳ thực tập!</h2>
+      <p>Xin chào <strong>${escapeEmailHtml(studentName)}</strong>,</p>
+      <p>Giảng viên hướng dẫn đã chấm điểm, nhận xét và tạo mã QR xác nhận kết quả thực tập của bạn tại <strong>${escapeEmailHtml(companyName)}</strong>.</p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14px;">
+        <div><strong>Số giấy:</strong> ${escapeEmailHtml(serialNumber)}</div>
+        <div><strong>Thời gian:</strong> ${escapeEmailHtml(snapshot.startsOn)} → ${escapeEmailHtml(snapshot.endsOn)}</div>
+        <div><strong>Điểm trung bình:</strong> <strong style="color:#047857;">${escapeEmailHtml(snapshot.averageScore)}/10 (${escapeEmailHtml(snapshot.classification)})</strong></div>
+      </div>
+      <div style="display:grid;gap:10px;margin:14px 0;">
+        <div style="background:#f0fdf4;border-left:4px solid #10b981;padding:10px 14px;border-radius:8px;font-size:13.5px;">
+          <strong>Đánh giá Doanh nghiệp: ${escapeEmailHtml(snapshot.employerScore)}/10</strong>
+          <div style="color:#334155;margin-top:4px;">${escapeEmailHtml(snapshot.employerComment || 'Hoàn thành tốt kỳ thực tập.')}</div>
+        </div>
+        <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;border-radius:8px;font-size:13.5px;">
+          <strong>Đánh giá Giảng viên: ${escapeEmailHtml(snapshot.lecturerScore)}/10</strong>
+          <div style="color:#334155;margin-top:4px;">${escapeEmailHtml(snapshot.lecturerComment || 'Đạt yêu cầu kỳ thực tập.')}</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin:18px 0;">
+        <img src="cid:qr-certificate@andiem.intern" alt="Mã QR xác nhận thực tập" style="width:200px;height:200px;border:1px solid #e2e8f0;border-radius:12px;padding:8px;background:#fff;">
+        <div style="margin-top:12px;">
+          <a href="${escapeEmailHtml(verificationUrl)}" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#059669;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;">Mở trang xác minh QR</a>
+        </div>
+      </div>
+      <p style="font-size:13px;color:#475569;">Giấy xác nhận (PDF) và mã QR cũng đã được lưu trực tiếp trong tài khoản sinh viên của bạn tại mục <strong>Giấy xác nhận thực tập</strong>.</p>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;">
+      <p style="font-size:12px;color:#64748b;margin:0;">Email được gửi tự động từ hệ thống ANDIEM Intern sau khi Giảng viên hướng dẫn cấp mã QR.</p>
+    </div>`;
+
+    const attachments = [];
+    if (qrBuffer) {
+      attachments.push({
+        filename: `QR-${serialNumber}.png`,
+        content: qrBuffer,
+        cid: 'qr-certificate@andiem.intern',
+        contentType: 'image/png'
+      });
+    }
+    if (pdfBuffer) {
+      attachments.push({
+        filename: `${serialNumber}.pdf`,
+        content: pdfBuffer,
+        contentType: 'application/pdf'
+      });
+    }
+    try {
+      return await sendSystemEmail({ to, subject, text, html, attachments });
+    } catch (err) {
+      return { delivery: 'error', to, message: err.message || 'Không thể gửi email.' };
+    }
   }
 
   function escapeEmailHtml(value) {
@@ -1068,44 +1198,7 @@ function createApp(options = {}) {
     }
   });
 
-  app.get('/api/admin/internships', auth, requireRole('admin'), (req, res) => {
-    const ids = db.prepare('SELECT id FROM internships ORDER BY id DESC').all();
-    res.json({ internships: ids.map(row => readInternship(row.id)) });
-  });
-
-  app.post('/api/admin/internships', auth, requireRole('admin'), (req, res, next) => {
-    try {
-      const body = req.body || {};
-      const studentId = Number(body.studentId);
-      const employerId = Number(body.employerId);
-      const lecturerId = Number(body.lecturerId);
-      const companyName = String(body.companyName || '').trim();
-      const startsOn = validateDate(body.startsOn, 'Ngày bắt đầu');
-      const endsOn = validateDate(body.endsOn, 'Ngày kết thúc');
-      const status = body.status;
-      if (!Number.isSafeInteger(studentId) || !Number.isSafeInteger(employerId) || !Number.isSafeInteger(lecturerId)) {
-        throw new HttpError(400, 'Cần chọn sinh viên, doanh nghiệp và giảng viên hợp lệ.');
-      }
-      if (!companyName || companyName.length > 160) throw new HttpError(400, 'Tên doanh nghiệp không hợp lệ.');
-      if (endsOn < startsOn) throw new HttpError(400, 'Ngày kết thúc phải sau ngày bắt đầu.');
-      if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Trạng thái thực tập không hợp lệ.');
-      const student = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(studentId, 'student');
-      const employer = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(employerId, 'employer');
-      const lecturer = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(lecturerId, 'lecturer');
-      if (!student || !employer || !lecturer) throw new HttpError(400, 'Tài khoản được chọn không tồn tại hoặc không đúng vai trò.');
-      const result = db.prepare(`
-        INSERT INTO internships (student_id, employer_id, lecturer_id, company_name, starts_on, ends_on, status, created_by, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(studentId, employerId, lecturerId, companyName, startsOn, endsOn, status, req.user.id, new Date().toISOString());
-      const id = Number(result.lastInsertRowid);
-      audit(req.user.id, 'INTERNSHIP_CREATED', 'internship', id, { status });
-      res.status(201).json({ internship: readInternship(id) });
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.put('/api/internships/:id/evaluation', auth, requireRole('employer', 'lecturer'), (req, res, next) => {
+  app.put('/api/internships/:id/evaluation', auth, requireRole('employer', 'lecturer'), async (req, res, next) => {
     try {
       const id = Number(req.params.id);
       const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(id);
@@ -1114,6 +1207,7 @@ function createApp(options = {}) {
       if (assignedUserId !== req.user.id) throw new HttpError(403, 'Bạn không được phân công đánh giá kỳ thực tập này.');
       const score = Number(req.body?.score);
       const comments = String(req.body?.comments || '').trim();
+      const markCompleted = req.body?.markCompleted === true;
       if (!Number.isFinite(score) || score < 0 || score > 10) throw new HttpError(400, 'Điểm phải nằm trong khoảng 0 đến 10.');
       if (comments.length > 1500) throw new HttpError(400, 'Nhận xét không được vượt quá 1500 ký tự.');
       const previous = db.prepare(`
@@ -1128,6 +1222,9 @@ function createApp(options = {}) {
         ON CONFLICT(internship_id, evaluator_role)
         DO UPDATE SET evaluator_id = excluded.evaluator_id, score = excluded.score, comments = excluded.comments, submitted_at = excluded.submitted_at
       `).run(id, req.user.id, req.user.role, score, comments, submittedAt);
+      if (markCompleted && internship.status !== 'HOAN_THANH') {
+        db.prepare('UPDATE internships SET status = ? WHERE id = ?').run('HOAN_THANH', id);
+      }
       if (changedScore) {
         const active = db.prepare(`
           SELECT id FROM internship_certificates WHERE internship_id = ? AND status = 'HIEU_LUC'
@@ -1145,7 +1242,123 @@ function createApp(options = {}) {
         evaluatorRole: req.user.role, score
       });
       db.exec('COMMIT');
-      res.json({ evaluation: { role: req.user.role, score, comments, submittedAt }, certificateRevoked: Boolean(changedScore) });
+
+      const full = readInternship(id);
+      if (req.user.role === 'employer') {
+        createNotification(full.lecturerId, {
+          type: 'EMPLOYER_EVALUATION_RECEIVED',
+          title: `Doanh nghiệp đã gửi đánh giá thực tập: ${full.studentName}`,
+          message: `${full.companyName} đã chấm ${score}/10${comments ? ` · Nhận xét: "${comments}"` : ''}. Vui lòng chấm điểm giảng viên và tạo mã QR gửi sinh viên.`,
+          link: 'hutech-it-pro.html#lecturerInternships'
+        });
+        if (full.lecturerEmail) {
+          sendSystemEmail({
+            to: full.lecturerEmail,
+            subject: `[ANDIEM Intern] Doanh nghiệp đã gửi đánh giá thực tập của ${full.studentName}`,
+            text: `Xin chào ${full.lecturerName},\n\nDoanh nghiệp ${full.companyName} đã chấm điểm và gửi đánh giá thực tập của sinh viên ${full.studentName} (MSSV: ${full.studentNumber}):\n- Điểm doanh nghiệp: ${score}/10\n- Nhận xét: ${comments || 'Không có'}\n\nVui lòng đăng nhập Cổng Giảng viên để chấm điểm giảng viên, tạo mã QR và gửi về tài khoản & email của sinh viên.`,
+            html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:14px;color:#0f172a;">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#0284c7;color:#fff;font-size:11px;font-weight:700;">ĐÁNH GIÁ TỪ DOANH NGHIỆP</span>
+              <h2 style="margin:12px 0 8px;">Doanh nghiệp đã gửi đánh giá thực tập</h2>
+              <p>Xin chào Giảng viên <strong>${escapeEmailHtml(full.lecturerName)}</strong>,</p>
+              <p>Doanh nghiệp <strong>${escapeEmailHtml(full.companyName)}</strong> vừa gửi kết quả đánh giá thực tập của sinh viên <strong>${escapeEmailHtml(full.studentName)}</strong> (MSSV: ${escapeEmailHtml(full.studentNumber)}):</p>
+              <div style="background:#f0f9ff;border-left:4px solid #0284c7;padding:12px 16px;border-radius:8px;margin:12px 0;">
+                <div><strong>Điểm Doanh nghiệp:</strong> ${escapeEmailHtml(score)}/10</div>
+                <div style="margin-top:6px;"><strong>Nhận xét:</strong> ${escapeEmailHtml(comments || 'Không có nhận xét thêm.')}</div>
+              </div>
+              <p>Vui lòng truy cập Cổng Giảng viên để chấm điểm với vai trò Giảng viên, sau đó tạo mã QR và gửi về tài khoản & email sinh viên.</p>
+            </div>`
+          }).catch(() => {});
+        }
+      } else if (req.user.role === 'lecturer') {
+        createNotification(full.studentId, {
+          type: 'LECTURER_EVALUATION_SAVED',
+          title: `Giảng viên đã chấm điểm thực tập (${score}/10)`,
+          message: `Giảng viên ${full.lecturerName} đã đánh giá kỳ thực tập tại ${full.companyName}${comments ? `: "${comments}"` : ''}.`,
+          link: 'giay-xac-nhan.html'
+        });
+      }
+
+      res.json({
+        evaluation: { role: req.user.role, score, comments, submittedAt },
+        certificateRevoked: Boolean(changedScore),
+        internship: full
+      });
+    } catch (error) {
+      try { db.exec('ROLLBACK'); } catch {}
+      next(error);
+    }
+  });
+
+  app.get('/api/internships/:id/weekly-logs', auth, (req, res) => {
+    const id = Number(req.params.id);
+    const internship = db.prepare('SELECT id, student_id, employer_id, lecturer_id FROM internships WHERE id = ?').get(id);
+    if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+    const allowed = req.user.role === 'admin'
+      || internship.student_id === req.user.id
+      || internship.employer_id === req.user.id
+      || internship.lecturer_id === req.user.id;
+    if (!allowed) throw new HttpError(403, 'Bạn không có quyền xem tiến độ tuần của kỳ thực tập này.');
+    res.json({ weeklyLogs: getWeeklyLogs(id) });
+  });
+
+  app.post('/api/internships/:id/weekly-logs', auth, requireRole('lecturer'), (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(id);
+      if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+      if (internship.lecturer_id !== req.user.id) {
+        throw new HttpError(403, 'Chỉ giảng viên hướng dẫn được phân công mới có thể nhận xét tiến độ hàng tuần.');
+      }
+      const weekNumber = Number(req.body?.weekNumber);
+      const progressPercent = Number(req.body?.progressPercent);
+      const comment = String(req.body?.comment || '').trim();
+      const markCompleted = req.body?.markCompleted === true;
+      if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 52) {
+        throw new HttpError(400, 'Số tuần phải là số nguyên từ 1 đến 52.');
+      }
+      if (!Number.isFinite(progressPercent) || progressPercent < 0 || progressPercent > 100) {
+        throw new HttpError(400, 'Tiến độ phần trăm phải nằm trong khoảng 0 đến 100.');
+      }
+      if (comment.length > 1500) {
+        throw new HttpError(400, 'Nhận xét tuần không được vượt quá 1500 ký tự.');
+      }
+      const roundedProgress = Math.round(progressPercent);
+      const now = new Date().toISOString();
+      db.exec('BEGIN IMMEDIATE');
+      db.prepare(`
+        INSERT INTO internship_weekly_logs (internship_id, week_number, progress_percent, lecturer_comment, logged_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(internship_id, week_number) DO UPDATE SET
+          progress_percent = excluded.progress_percent,
+          lecturer_comment = excluded.lecturer_comment,
+          logged_by = excluded.logged_by,
+          updated_at = excluded.updated_at
+      `).run(id, weekNumber, roundedProgress, comment, req.user.id, now, now);
+      if (markCompleted && internship.status !== 'HOAN_THANH') {
+        db.prepare('UPDATE internships SET status = ? WHERE id = ?').run('HOAN_THANH', id);
+      }
+      audit(req.user.id, 'WEEKLY_PROGRESS_LOGGED', 'internship', id, { weekNumber, progressPercent: roundedProgress, markCompleted });
+      db.exec('COMMIT');
+
+      const full = readInternship(id);
+      createNotification(full.studentId, {
+        type: 'WEEKLY_PROGRESS_COMMENT',
+        title: `Giảng viên nhận xét tiến độ Tuần ${weekNumber} (${roundedProgress}%)`,
+        message: `${comment || 'Giảng viên đã cập nhật tiến độ tuần.'}${markCompleted ? ' · Kỳ thực tập đã kết thúc, chờ doanh nghiệp đánh giá.' : ''}`,
+        link: 'giay-xac-nhan.html'
+      });
+      if (markCompleted) {
+        createNotification(full.employerId, {
+          type: 'INTERNSHIP_ENDED_FOR_EMPLOYER',
+          title: `Sinh viên ${full.studentName} đã kết thúc kỳ thực tập`,
+          message: `Giảng viên hướng dẫn đã xác nhận kết thúc kỳ thực tập của ${full.studentName}. Vui lòng chấm điểm, đánh giá và gửi kết quả về cho giảng viên.`,
+          link: 'danh-gia-thuc-tap.html'
+        });
+      }
+      res.status(201).json({
+        weeklyLog: { weekNumber, progressPercent: roundedProgress, lecturerComment: comment, updatedAt: now },
+        internship: full
+      });
     } catch (error) {
       try { db.exec('ROLLBACK'); } catch {}
       next(error);
@@ -1158,18 +1371,50 @@ function createApp(options = {}) {
     res.json({ internships: ids.map(row => readInternship(row.id)) });
   });
 
-  app.post('/api/admin/internships/:id/issue', auth, requireRole('admin'), async (req, res) => {
-    const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1')
-      .get(Number(req.params.id));
-    if (latest) throw new HttpError(409, 'Hãy dùng thao tác cấp lại để liên kết với giấy trước đó.');
-    const result = await issueCertificate(Number(req.params.id), req.user, null, null, `${req.protocol}://${req.get('host')}`);
-    res.status(201).json({ certificate: result });
+  app.get('/api/lecturer/users', auth, requireRole('lecturer'), (req, res) => {
+    const role = String(req.query.role || '');
+    if (!['student', 'employer'].includes(role)) throw new HttpError(400, 'Vai trò lọc không hợp lệ.');
+    const users = db.prepare(`
+      SELECT id, email, name, role, student_number FROM users WHERE role = ? AND disabled = 0 ORDER BY name
+    `).all(role);
+    res.json({ users: users.map(safeUser) });
   });
 
-  app.patch('/api/admin/internships/:id', auth, requireRole('admin'), (req, res) => {
+  app.post('/api/lecturer/internships', auth, requireRole('lecturer'), (req, res, next) => {
+    try {
+      const body = req.body || {};
+      const studentId = Number(body.studentId);
+      const employerId = Number(body.employerId);
+      const companyName = String(body.companyName || '').trim();
+      const startsOn = validateDate(body.startsOn, 'Ngày bắt đầu');
+      const endsOn = validateDate(body.endsOn, 'Ngày kết thúc');
+      const status = body.status || 'DANG_THUC_TAP';
+      if (!Number.isSafeInteger(studentId) || !Number.isSafeInteger(employerId)) {
+        throw new HttpError(400, 'Cần chọn sinh viên và doanh nghiệp hợp lệ.');
+      }
+      if (!companyName || companyName.length > 160) throw new HttpError(400, 'Tên doanh nghiệp không hợp lệ.');
+      if (endsOn < startsOn) throw new HttpError(400, 'Ngày kết thúc phải sau ngày bắt đầu.');
+      if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Trạng thái thực tập không hợp lệ.');
+      const student = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(studentId, 'student');
+      const employer = db.prepare('SELECT id FROM users WHERE id = ? AND role = ? AND disabled = 0').get(employerId, 'employer');
+      if (!student || !employer) throw new HttpError(400, 'Tài khoản được chọn không tồn tại hoặc không đúng vai trò.');
+      const result = db.prepare(`
+        INSERT INTO internships (student_id, employer_id, lecturer_id, company_name, starts_on, ends_on, status, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(studentId, employerId, req.user.id, companyName, startsOn, endsOn, status, req.user.id, new Date().toISOString());
+      const id = Number(result.lastInsertRowid);
+      audit(req.user.id, 'INTERNSHIP_CREATED', 'internship', id, { status });
+      res.status(201).json({ internship: readInternship(id) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch('/api/lecturer/internships/:id/status', auth, requireRole('lecturer'), (req, res) => {
     const id = Number(req.params.id);
-    const internship = db.prepare('SELECT id, status FROM internships WHERE id = ?').get(id);
+    const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(id);
     if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+    if (internship.lecturer_id !== req.user.id) throw new HttpError(403, 'Bạn không được phân công hướng dẫn kỳ thực tập này.');
     const status = req.body?.status;
     if (!['DANG_THUC_TAP', 'HOAN_THANH'].includes(status)) throw new HttpError(400, 'Trạng thái thực tập không hợp lệ.');
     db.exec('BEGIN IMMEDIATE');
@@ -1189,15 +1434,92 @@ function createApp(options = {}) {
     }
     audit(req.user.id, 'INTERNSHIP_STATUS_CHANGED', 'internship', id, { from: internship.status, to: status });
     db.exec('COMMIT');
-    res.json({ internship: readInternship(id) });
+    const full = readInternship(id);
+    if (status === 'HOAN_THANH' && internship.status !== 'HOAN_THANH') {
+      createNotification(full.employerId, {
+        type: 'INTERNSHIP_ENDED_FOR_EMPLOYER',
+        title: `Sinh viên ${full.studentName} đã kết thúc kỳ thực tập`,
+        message: `Giảng viên hướng dẫn đã xác nhận kết thúc kỳ thực tập của ${full.studentName}. Vui lòng chấm điểm và gửi đánh giá về cho giảng viên.`,
+        link: 'danh-gia-thuc-tap.html'
+      });
+      createNotification(full.studentId, {
+        type: 'INTERNSHIP_COMPLETED',
+        title: `Kỳ thực tập tại ${full.companyName} đã kết thúc`,
+        message: `Giảng viên hướng dẫn đã xác nhận kết thúc kỳ thực tập. Đang chờ doanh nghiệp và giảng viên hoàn tất đánh giá để cấp mã QR.`,
+        link: 'giay-xac-nhan.html'
+      });
+    }
+    res.json({ internship: full });
   });
 
-  app.post('/api/admin/certificates/:id/revoke', auth, requireRole('admin'), (req, res) => {
+  async function finalizeAndDeliverCertificate({ internshipId, actor, replacesId = null, reason = null, requestOrigin, overrideEmail = '' }) {
+    const result = await issueCertificate(internshipId, actor, replacesId, reason, requestOrigin);
+    const full = readInternship(internshipId);
+    const certRow = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(result.id);
+    const snapshot = JSON.parse(certRow.snapshot_json || '{}');
+    const qrDataUrl = await QRCode.toDataURL(result.verificationUrl, { width: 300, margin: 2 });
+    const qrBuffer = await QRCode.toBuffer(result.verificationUrl, { type: 'png', width: 300, margin: 2 });
+    const pdfPath = path.join(storageDir, certRow.pdf_filename);
+    const pdfBuffer = fs.existsSync(pdfPath) ? fs.readFileSync(pdfPath) : null;
+
+    createNotification(full.studentId, {
+      type: 'CERTIFICATE_QR_ISSUED',
+      title: `Giảng viên đã cấp mã QR & Giấy xác nhận (${result.serialNumber})`,
+      message: `Xếp loại: ${snapshot.classification} (${snapshot.averageScore}/10) · Điểm DN: ${snapshot.employerScore}/10 · Điểm GV: ${snapshot.lecturerScore}/10. Bấm để xem mã QR và tải PDF.`,
+      link: 'giay-xac-nhan.html'
+    });
+
+    const recipientEmail = String(overrideEmail || full.studentEmail || '').trim().toLowerCase();
+    let emailDelivery = { delivery: 'skipped', message: 'Sinh viên chưa có email.' };
+    if (recipientEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+      emailDelivery = await sendCertificateQrEmail({
+        to: recipientEmail,
+        studentName: full.studentName,
+        companyName: full.companyName,
+        serialNumber: result.serialNumber,
+        verificationUrl: result.verificationUrl,
+        snapshot,
+        qrBuffer,
+        pdfBuffer
+      });
+    }
+    return { certificate: result, qrDataUrl, emailDelivery, internship: full };
+  }
+
+  app.post('/api/lecturer/internships/:id/issue', auth, requireRole('lecturer'), async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(id);
+      if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
+      if (internship.lecturer_id !== req.user.id) {
+        throw new HttpError(403, 'Chỉ giảng viên hướng dẫn của kỳ thực tập này mới có quyền tạo mã QR.');
+      }
+      const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1').get(id);
+      if (latest) throw new HttpError(409, 'Hãy dùng thao tác cấp lại để liên kết với giấy trước đó.');
+      const payload = await finalizeAndDeliverCertificate({
+        internshipId: id,
+        actor: req.user,
+        replacesId: null,
+        reason: null,
+        requestOrigin: `${req.protocol}://${req.get('host')}`,
+        overrideEmail: req.body?.studentEmail
+      });
+      res.status(201).json(payload);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post('/api/lecturer/certificates/:id/revoke', auth, requireRole('lecturer'), (req, res) => {
     const certificateId = Number(req.params.id);
     const reason = String(req.body?.reason || '').trim();
     if (!reason || reason.length > 500) throw new HttpError(400, 'Lý do thu hồi là bắt buộc (tối đa 500 ký tự).');
-    const certificate = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(certificateId);
+    const certificate = db.prepare(`
+      SELECT c.*, i.lecturer_id FROM internship_certificates c
+      JOIN internships i ON i.id = c.internship_id WHERE c.id = ?
+    `).get(certificateId);
     if (!certificate) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+    if (certificate.lecturer_id !== req.user.id) throw new HttpError(403, 'Bạn không có quyền thu hồi giấy xác nhận này.');
     if (certificate.status !== 'HIEU_LUC') throw new HttpError(409, 'Giấy xác nhận đã được thu hồi.');
     const revokedAt = new Date().toISOString();
     db.prepare(`
@@ -1207,17 +1529,102 @@ function createApp(options = {}) {
     res.json({ id: certificateId, status: 'DA_THU_HOI', revokedAt, reason });
   });
 
-  app.post('/api/admin/certificates/:id/reissue', auth, requireRole('admin'), async (req, res) => {
-    const certificateId = Number(req.params.id);
-    const previous = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(certificateId);
-    if (!previous) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
-    const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1')
-      .get(previous.internship_id);
-    if (latest?.id !== previous.id) throw new HttpError(409, 'Chỉ có thể cấp lại giấy mới nhất.');
-    const reason = String(req.body?.reason || '').trim();
-    if (!reason || reason.length > 500) throw new HttpError(400, 'Lý do cấp lại là bắt buộc.');
-    const result = await issueCertificate(previous.internship_id, req.user, certificateId, reason, `${req.protocol}://${req.get('host')}`);
-    res.status(201).json({ certificate: result });
+  app.post('/api/lecturer/certificates/:id/reissue', auth, requireRole('lecturer'), async (req, res, next) => {
+    try {
+      const certificateId = Number(req.params.id);
+      const previous = db.prepare(`
+        SELECT c.*, i.lecturer_id FROM internship_certificates c
+        JOIN internships i ON i.id = c.internship_id WHERE c.id = ?
+      `).get(certificateId);
+      if (!previous) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+      if (previous.lecturer_id !== req.user.id) throw new HttpError(403, 'Bạn không có quyền cấp lại giấy xác nhận này.');
+      const latest = db.prepare('SELECT id FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1')
+        .get(previous.internship_id);
+      if (latest?.id !== previous.id) throw new HttpError(409, 'Chỉ có thể cấp lại giấy mới nhất.');
+      const reason = String(req.body?.reason || '').trim();
+      if (!reason || reason.length > 500) throw new HttpError(400, 'Lý do cấp lại là bắt buộc.');
+      const payload = await finalizeAndDeliverCertificate({
+        internshipId: previous.internship_id,
+        actor: req.user,
+        replacesId: certificateId,
+        reason,
+        requestOrigin: `${req.protocol}://${req.get('host')}`,
+        overrideEmail: req.body?.studentEmail
+      });
+      res.status(201).json(payload);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get('/api/lecturer/certificates/:id/pdf', auth, requireRole('lecturer'), (req, res) => {
+    const certificate = db.prepare(`
+      SELECT c.*, i.lecturer_id FROM internship_certificates c
+      JOIN internships i ON i.id = c.internship_id WHERE c.id = ?
+    `).get(Number(req.params.id));
+    if (!certificate || certificate.lecturer_id !== req.user.id) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+    sendCertificatePdf(certificate, res);
+  });
+
+  app.post('/api/lecturer/certificates/:id/send-email', auth, requireRole('lecturer'), async (req, res, next) => {
+    try {
+      const certificateId = Number(req.params.id);
+      const certRow = db.prepare(`
+        SELECT c.*, i.lecturer_id FROM internship_certificates c
+        JOIN internships i ON i.id = c.internship_id WHERE c.id = ?
+      `).get(certificateId);
+      if (!certRow) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
+      if (certRow.lecturer_id !== req.user.id) throw new HttpError(403, 'Bạn không có quyền gửi email giấy xác nhận này.');
+      const full = readInternship(certRow.internship_id);
+      const snapshot = JSON.parse(certRow.snapshot_json || '{}');
+      const verificationUrl = snapshot.verificationUrl || '';
+      if (!verificationUrl) throw new HttpError(409, 'Giấy chưa có đường dẫn QR, vui lòng cấp lại.');
+      const recipientEmail = String(req.body?.email || full.studentEmail || '').trim().toLowerCase();
+      if (!recipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+        throw new HttpError(400, 'Địa chỉ email sinh viên không hợp lệ.');
+      }
+      const qrBuffer = await QRCode.toBuffer(verificationUrl, { type: 'png', width: 300, margin: 2 });
+      const pdfPath = path.join(storageDir, certRow.pdf_filename);
+      const pdfBuffer = fs.existsSync(pdfPath) ? fs.readFileSync(pdfPath) : null;
+      const emailDelivery = await sendCertificateQrEmail({
+        to: recipientEmail,
+        studentName: full.studentName,
+        companyName: full.companyName,
+        serialNumber: certRow.serial_number,
+        verificationUrl,
+        snapshot,
+        qrBuffer,
+        pdfBuffer
+      });
+      res.json({ ok: true, emailDelivery });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get('/api/notifications', auth, (req, res) => {
+    const notifications = db.prepare(`
+      SELECT id, type, title, message, link, is_read, created_at
+      FROM notifications
+      WHERE user_id = ?
+      ORDER BY id DESC
+      LIMIT 50
+    `).all(req.user.id).map(row => ({
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      message: row.message,
+      link: row.link,
+      isRead: Boolean(row.is_read),
+      createdAt: row.created_at
+    }));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ notifications });
+  });
+
+  app.post('/api/notifications/read-all', auth, (req, res) => {
+    db.prepare('UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0').run(req.user.id);
+    res.json({ ok: true });
   });
 
   app.get('/api/student/certificates', auth, requireRole('student'), (req, res) => {
@@ -1238,15 +1645,23 @@ function createApp(options = {}) {
       const internship = readInternship(id);
       const evaluations = {
         employer: internship.evaluations.employer
-          ? { score: internship.evaluations.employer.score, submittedAt: internship.evaluations.employer.submitted_at }
+          ? {
+            score: internship.evaluations.employer.score,
+            comments: internship.evaluations.employer.comments || '',
+            submittedAt: internship.evaluations.employer.submitted_at
+          }
           : null,
         lecturer: internship.evaluations.lecturer
-          ? { score: internship.evaluations.lecturer.score, submittedAt: internship.evaluations.lecturer.submitted_at }
+          ? {
+            score: internship.evaluations.lecturer.score,
+            comments: internship.evaluations.lecturer.comments || '',
+            submittedAt: internship.evaluations.lecturer.submitted_at
+          }
           : null
       };
       const latest = internship.certificates[0];
       const certificate = latest
-        ? { serialNumber: latest.serial_number, status: latest.status, issuedAt: latest.issued_at, revokedAt: latest.revoked_at }
+        ? { id: latest.id, serialNumber: latest.serial_number, status: latest.status, issuedAt: latest.issued_at, revokedAt: latest.revoked_at }
         : null;
       const hasBothEvaluations = Boolean(evaluations.employer && evaluations.lecturer);
       const eligibleForCertificate = internship.status === 'HOAN_THANH' && hasBothEvaluations;
@@ -1260,14 +1675,17 @@ function createApp(options = {}) {
               ? 'WAITING_LECTURER_EVALUATION'
               : certificate
                 ? 'REISSUE_REQUIRED'
-                : 'WAITING_ADMIN_ISSUE';
+                : 'WAITING_LECTURER_ISSUE';
 
       return {
         id: internship.id,
         companyName: internship.companyName,
+        lecturerName: internship.lecturerName,
         startsOn: internship.startsOn,
         endsOn: internship.endsOn,
         status: internship.status,
+        latestProgress: internship.latestProgress,
+        weeklyLogs: internship.weeklyLogs,
         evaluations,
         certificate,
         eligibleForCertificate,
@@ -1474,17 +1892,9 @@ function createApp(options = {}) {
     sendCertificatePdf(certificate, res);
   });
 
-  app.get('/api/admin/certificates/:id/pdf', auth, requireRole('admin'), (req, res) => {
-    const certificate = db.prepare('SELECT * FROM internship_certificates WHERE id = ?').get(Number(req.params.id));
-    if (!certificate) throw new HttpError(404, 'Không tìm thấy giấy xác nhận.');
-    sendCertificatePdf(certificate, res);
-  });
-
-  app.post('/api/evaluations/sync', auth, requireRole('employer', 'lecturer', 'admin'), (req, res) => {
+  app.post('/api/evaluations/sync', auth, requireRole('employer', 'lecturer'), (req, res) => {
     const body = req.body || {};
-    const evalRole = req.user.role === 'admin'
-      ? (body.role === 'lecturer' ? 'lecturer' : 'employer')
-      : req.user.role;
+    const evalRole = req.user.role;
     const score = Number(body.score);
     if (!Number.isFinite(score) || score < 0 || score > 10) {
       throw new HttpError(400, 'Điểm đánh giá phải từ 0 đến 10.');
@@ -1560,37 +1970,27 @@ function createApp(options = {}) {
         submitted_at = excluded.submitted_at
     `).run(internship.id, evaluatorId, evalRole, score, comments, now);
 
-    res.json({ ok: true, internship: readInternship(internship.id) });
+    const full = readInternship(internship.id);
+    if (evalRole === 'employer') {
+      createNotification(full.lecturerId, {
+        type: 'EMPLOYER_EVALUATION_RECEIVED',
+        title: `Doanh nghiệp đã gửi đánh giá thực tập: ${full.studentName}`,
+        message: `${full.companyName} đã chấm ${score}/10${comments ? ` · Nhận xét: "${comments}"` : ''}. Vui lòng chấm điểm giảng viên và tạo mã QR gửi sinh viên.`,
+        link: 'hutech-it-pro.html#lecturerInternships'
+      });
+    } else if (evalRole === 'lecturer') {
+      createNotification(full.studentId, {
+        type: 'LECTURER_EVALUATION_SAVED',
+        title: `Giảng viên đã chấm điểm thực tập (${score}/10)`,
+        message: `Giảng viên ${full.lecturerName} đã đánh giá kỳ thực tập tại ${full.companyName}${comments ? `: "${comments}"` : ''}.`,
+        link: 'giay-xac-nhan.html'
+      });
+    }
+
+    res.json({ ok: true, internship: full });
   });
 
-  app.post('/api/admin/internships/:id/evaluations', auth, requireRole('admin'), (req, res) => {
-    const internshipId = Number(req.params.id);
-    const internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(internshipId);
-    if (!internship) throw new HttpError(404, 'Không tìm thấy kỳ thực tập.');
-    const role = String(req.body?.role || '').trim();
-    if (role !== 'employer' && role !== 'lecturer') {
-      throw new HttpError(400, 'Vai trò đánh giá phải là employer hoặc lecturer.');
-    }
-    const score = Number(req.body?.score);
-    if (!Number.isFinite(score) || score < 0 || score > 10) {
-      throw new HttpError(400, 'Điểm đánh giá phải từ 0 đến 10.');
-    }
-    const comments = String(req.body?.comments || '').trim();
-    const evaluatorId = role === 'employer' ? internship.employer_id : internship.lecturer_id;
-    const now = new Date().toISOString();
-    db.prepare(`
-      INSERT INTO internship_evaluations (internship_id, evaluator_id, evaluator_role, score, comments, submitted_at)
-      VALUES (?, ?, ?, ?, ?, ?)
-      ON CONFLICT(internship_id, evaluator_role) DO UPDATE SET
-        evaluator_id = excluded.evaluator_id,
-        score = excluded.score,
-        comments = excluded.comments,
-        submitted_at = excluded.submitted_at
-    `).run(internshipId, evaluatorId, role, score, comments, now);
-    res.json({ ok: true, internship: readInternship(internshipId) });
-  });
-
-  app.get('/api/certificates/:id/qr', auth, requireRole('admin', 'lecturer', 'student'), async (req, res, next) => {
+  app.get('/api/certificates/:id/qr', auth, requireRole('lecturer', 'student'), async (req, res, next) => {
     try {
       const certificate = db.prepare(`
         SELECT c.*, i.student_id, i.lecturer_id, i.employer_id

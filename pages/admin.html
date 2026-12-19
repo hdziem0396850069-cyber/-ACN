@@ -82,41 +82,6 @@
       </div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Ứng viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th></tr></thead><tbody id="adminApplicationTable"></tbody></table></div>
     </div>
-
-    <section class="dashboard-panel role-nav-anchor certificate-admin" id="certificateAdminPanel">
-      <div class="admin-toolbar">
-        <h3>Giấy xác nhận hoàn thành thực tập</h3>
-        <div class="certificate-toolbar-actions">
-          <span class="badge-status dang-tuyen">Cấp và quản lý</span>
-          <button type="button" class="btn btn-outline" id="refreshCertificateList"><i class="fas fa-rotate"></i> Làm mới</button>
-        </div>
-      </div>
-      <form id="internshipCreateForm" class="certificate-form">
-        <label>Sinh viên<select id="internshipStudent" name="studentId" class="form-control" required></select></label>
-        <div class="certificate-form-field">
-          <label for="internshipEmployer">Tài khoản doanh nghiệp đánh giá</label>
-          <select id="internshipEmployer" name="employerId" class="form-control" aria-describedby="internshipEmployerHint" required></select>
-          <small id="internshipEmployerHint" class="certificate-field-hint">Chọn tài khoản có quyền gửi đánh giá. Tên công ty ghi trên hồ sơ nhập riêng bên dưới.</small>
-        </div>
-        <div class="certificate-form-field">
-          <label for="internshipLecturer">Tài khoản giảng viên đánh giá</label>
-          <select id="internshipLecturer" name="lecturerId" class="form-control" aria-describedby="internshipLecturerHint" required></select>
-          <small id="internshipLecturerHint" class="certificate-field-hint">Chọn tài khoản giảng viên được phân công đánh giá.</small>
-        </div>
-        <label>Tên doanh nghiệp<input name="companyName" class="form-control" maxlength="160" placeholder="Ví dụ: MBBank" required></label>
-        <label>Ngày bắt đầu<input name="startsOn" type="date" class="form-control" required></label>
-        <label>Ngày kết thúc<input name="endsOn" type="date" class="form-control" required></label>
-        <label>Trạng thái thực tập<select name="status" class="form-control" required><option value="DANG_THUC_TAP">Đang thực tập</option><option value="HOAN_THANH">Hoàn thành</option></select></label>
-        <button type="submit" class="btn btn-primary">Tạo kỳ thực tập</button>
-      </form>
-      <p id="certificateAdminStatus" class="certificate-status" role="status" aria-live="polite" hidden></p>
-      <div class="table-wrap">
-        <table class="data-table certificate-table">
-          <thead><tr><th>Sinh viên</th><th>Doanh nghiệp / thời gian</th><th>Trạng thái</th><th>Đánh giá</th><th>Giấy mới nhất</th><th>Thao tác</th></tr></thead>
-          <tbody id="certificateInternshipTable"><tr><td colspan="6">Đang tải dữ liệu...</td></tr></tbody>
-        </table>
-      </div>
-    </section>
   </div>
 
   <style>
@@ -137,23 +102,11 @@
     .data-table th { color: #475467; background: #f8fafc; }
     .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.admin-toolbar h3{margin:0}
     .admin-toolbar .form-control{max-width:320px}.table-wrap{overflow-x:auto}.data-table .btn{padding:6px 10px;font-size:12px}
-    .certificate-admin{margin-top:24px}.certificate-hint{margin:0 0 16px;color:#64748b;font-size:14px}
-    .certificate-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
-    .certificate-form-field{display:grid;gap:6px}
-    .certificate-form label,.evaluation-card label{display:grid;gap:6px;color:#344054;font-size:13px;font-weight:600}
-    .certificate-field-hint{color:#667085;font-size:12px;font-weight:400;line-height:1.4}
-    .certificate-form button{align-self:end}.certificate-status{margin:12px 0;padding:10px 12px;border-radius:10px;background:#ecfdf3;color:#067647}
-    .certificate-status.error{background:#fef3f2;color:#b42318}.certificate-table small{display:block;color:#667085;margin-top:3px}
-    .certificate-actions{display:flex;gap:6px;min-width:180px}.certificate-actions .btn{white-space:nowrap}
-    .certificate-blocked{display:block;color:#b54708;margin-top:5px;font-size:12px;line-height:1.4}
-    .certificate-toolbar-actions{display:flex;align-items:center;gap:10px}
-    @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}.certificate-toolbar-actions{align-items:flex-start;flex-direction:column}}
-    @media(max-width:650px){.certificate-form{grid-template-columns:1fr}.certificate-actions{flex-wrap:wrap}}
+    @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}}
   </style>
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=8"></script>
+  <script src="../css/js/common.js?v=9"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=12"></script>
-  <script src="../css/js/certificates.js?v=6"></script>
+  <script src="../css/js/portal.js?v=26"></script>
 </body>
 </html>

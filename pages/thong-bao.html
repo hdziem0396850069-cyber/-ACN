@@ -50,26 +50,58 @@
       PHONG_VAN: 'fa-calendar-check',
       TIN_SAP_HET_HAN: 'fa-exclamation-triangle',
       DON_MOI: 'fa-file-alt',
-      THONG_BAO_GIANG_VIEN: 'fa-bullhorn'
+      THONG_BAO_GIANG_VIEN: 'fa-bullhorn',
+      WEEKLY_PROGRESS_COMMENT: 'fa-calendar-week',
+      EMPLOYER_EVALUATION_RECEIVED: 'fa-building-circle-check',
+      LECTURER_EVALUATION_SAVED: 'fa-star',
+      CERTIFICATE_QR_ISSUED: 'fa-qrcode',
+      INTERNSHIP_ENDED_FOR_EMPLOYER: 'fa-flag-checkered',
+      INTERNSHIP_COMPLETED: 'fa-flag-checkered'
     };
-    const publicAnnouncements = readPortalValue(PORTAL_KEYS.publicAnnouncements, []).map(item => ({
-      Loai: 'THONG_BAO_GIANG_VIEN',
-      TieuDe: item.title,
-      NoiDung: item.message,
-      DaDoc: false,
-      NgayTao: item.at
-    }));
-    document.getElementById('tb-list').innerHTML = [...publicAnnouncements, ...THONG_BAO].map(tb => `
-      <div class="tb-item ${tb.DaDoc ? '' : 'unread'}">
-        <div class="tb-icon"><i class="fas ${icons[tb.Loai] || 'fa-bell'}"></i></div>
-        <div class="tb-content">
-          <h4>${tb.TieuDe}</h4>
-          <p>${tb.NoiDung}</p>
-          <span class="tb-time">${tb.NgayTao}</span>
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    const renderNotifications = (serverItems = []) => {
+      const mappedServer = serverItems.map(item => ({
+        Loai: item.type,
+        TieuDe: item.title,
+        NoiDung: item.message,
+        Link: item.link || '',
+        DaDoc: Boolean(item.isRead),
+        NgayTao: item.createdAt ? new Date(item.createdAt).toLocaleString('vi-VN') : ''
+      }));
+      const publicAnnouncements = readPortalValue(PORTAL_KEYS.publicAnnouncements, []).map(item => ({
+        Loai: 'THONG_BAO_GIANG_VIEN',
+        TieuDe: item.title,
+        NoiDung: item.message,
+        Link: '',
+        DaDoc: false,
+        NgayTao: item.at
+      }));
+      const all = [...mappedServer, ...publicAnnouncements, ...THONG_BAO];
+      document.getElementById('tb-list').innerHTML = all.map(tb => `
+        <div class="tb-item ${tb.DaDoc ? '' : 'unread'}">
+          <div class="tb-icon"><i class="fas ${icons[tb.Loai] || 'fa-bell'}"></i></div>
+          <div class="tb-content">
+            <h4>${esc(tb.TieuDe)}</h4>
+            <p>${esc(tb.NoiDung)}</p>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:6px;">
+              <span class="tb-time">${esc(tb.NgayTao)}</span>
+              ${tb.Link ? `<a href="${esc(tb.Link)}" style="font-size:12.5px;font-weight:700;color:#059669;text-decoration:none;">Xem chi tiết &rarr;</a>` : ''}
+            </div>
+          </div>
+          ${!tb.DaDoc ? '<span class="dot"></span>' : ''}
         </div>
-        ${!tb.DaDoc ? '<span class="dot"></span>' : ''}
-      </div>
-    `).join('');
+      `).join('');
+    };
+    renderNotifications();
+    fetch('/api/notifications', { credentials: 'same-origin' })
+      .then(res => res.ok ? res.json() : { notifications: [] })
+      .then(data => {
+        if (Array.isArray(data.notifications) && data.notifications.length) {
+          renderNotifications(data.notifications);
+          fetch('/api/notifications/read-all', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+        }
+      })
+      .catch(() => {});
   </script>
   <script src="../css/js/portal.js?v=12"></script>
   <style>

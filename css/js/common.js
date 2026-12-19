@@ -219,8 +219,7 @@ const ROLE_NAVIGATION = {
       ['Tổng quan', 'fa-solid fa-chart-line', 'admin.html#adminDashboard'],
       ['Kiểm duyệt tin', 'fa-solid fa-clipboard-check', 'admin.html#adminModeration'],
       ['Quản lý tài khoản', 'fa-solid fa-users-gear', 'admin.html#adminAccounts'],
-      ['Đơn ứng tuyển', 'fa-solid fa-file-lines', 'admin.html#adminApplications'],
-      ['Giấy xác nhận thực tập', 'fa-solid fa-certificate', 'admin.html#certificateAdminPanel']
+      ['Đơn ứng tuyển', 'fa-solid fa-file-lines', 'admin.html#adminApplications']
     ]
   }
 };
