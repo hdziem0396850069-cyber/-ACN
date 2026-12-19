@@ -444,8 +444,40 @@ function initAdminZaloFloatingButton() {
   document.body.append(link);
 }
 
+function preventSearchAutofill() {
+  const inputs = document.querySelectorAll('input[type="search"]');
+  if (!inputs.length) return;
+  inputs.forEach(input => {
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('spellcheck', 'false');
+    if (!input.getAttribute('name')) {
+      input.setAttribute('name', `q_${input.id || Math.random().toString(36).slice(2, 8)}`);
+    }
+    input.addEventListener('keydown', () => { input.dataset.userTyped = '1'; }, { once: true });
+    input.addEventListener('paste', () => { input.dataset.userTyped = '1'; }, { once: true });
+  });
+  const clearAutofilled = () => {
+    inputs.forEach(input => {
+      if (input.dataset.userTyped === '1') return;
+      if (input.value) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  };
+  clearAutofilled();
+  setTimeout(clearAutofilled, 150);
+  setTimeout(clearAutofilled, 500);
+}
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initAdminZaloFloatingButton);
+  document.addEventListener('DOMContentLoaded', () => {
+    initAdminZaloFloatingButton();
+    preventSearchAutofill();
+  });
 } else {
   initAdminZaloFloatingButton();
+  preventSearchAutofill();
 }

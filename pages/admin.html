@@ -68,7 +68,7 @@
     </div>
 
     <div class="dashboard-panel role-nav-anchor" id="adminAccounts">
-      <div class="admin-toolbar"><h3>Quản lý tài khoản</h3><input id="adminUserSearch" class="form-control" type="search" placeholder="Tìm theo tên hoặc email"></div>
+      <div class="admin-toolbar"><h3>Quản lý tài khoản</h3><input id="adminUserSearch" name="search_admin_users" class="form-control" type="search" autocomplete="off" placeholder="Tìm theo tên hoặc email"></div>
       <div class="admin-toolbar admin-user-actions"><span id="adminUserCount"></span><button class="btn btn-outline" id="adminExportUsers"><i class="fas fa-file-pdf"></i> Xuất PDF</button></div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Người dùng</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminUserTable"></tbody></table></div>
     </div>
@@ -105,7 +105,7 @@
     @media(max-width:650px){.admin-toolbar{align-items:flex-start;flex-direction:column}.admin-toolbar .form-control{width:100%;max-width:none}}
   </style>
   <script src="../css/js/data.js"></script>
-  <script src="../css/js/common.js?v=9"></script>
+  <script src="../css/js/common.js?v=12"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
   <script src="../css/js/portal.js?v=26"></script>
 </body>
