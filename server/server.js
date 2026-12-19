@@ -1489,6 +1489,115 @@ function createApp(options = {}) {
     return { certificate: result, qrDataUrl, emailDelivery, internship: full };
   }
 
+  app.post('/api/lecturer/issue-qr', auth, requireRole('lecturer'), async (req, res, next) => {
+    try {
+      const body = req.body || {};
+      let internshipId = Number(body.internshipId);
+      let internship = Number.isSafeInteger(internshipId) && internshipId > 0
+        ? db.prepare('SELECT * FROM internships WHERE id = ?').get(internshipId)
+        : null;
+
+      if (internship) {
+        if (internship.lecturer_id !== req.user.id) {
+          throw new HttpError(403, 'Chỉ giảng viên hướng dẫn của kỳ thực tập này mới có quyền tạo mã QR.');
+        }
+      } else {
+        const studentIdNum = Number(body.studentId);
+        const studentEmail = String(body.studentEmail || '').trim().toLowerCase();
+        const rawCode = String(body.studentNumber || '').trim();
+        const studentNumber = /^\d{4,20}$/.test(rawCode) ? rawCode : '';
+        const studentName = String(body.studentName || 'Sinh viên').trim();
+        const companyName = String(body.companyName || 'Doanh nghiệp').trim();
+        const startsOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.startsOn || '')) ? body.startsOn : new Date().toISOString().slice(0, 10);
+        let endsOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.endsOn || '')) ? body.endsOn : new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+        if (endsOn < startsOn) endsOn = startsOn;
+
+        let student = null;
+        if (Number.isSafeInteger(studentIdNum) && studentIdNum > 0) {
+          student = db.prepare("SELECT * FROM users WHERE role = 'student' AND id = ?").get(studentIdNum);
+        }
+        if (!student && studentEmail) {
+          student = db.prepare("SELECT * FROM users WHERE role = 'student' AND lower(email) = ?").get(studentEmail);
+        }
+        if (!student && studentNumber) {
+          student = db.prepare("SELECT * FROM users WHERE role = 'student' AND student_number = ?").get(studentNumber);
+        }
+        if (!student && studentName) {
+          student = db.prepare("SELECT * FROM users WHERE role = 'student' AND lower(name) = ? ORDER BY id DESC").get(studentName.toLowerCase());
+        }
+        if (!student) {
+          const fallbackEmail = studentEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
+            ? studentEmail
+            : `sv.${Date.now()}.${Math.floor(Math.random() * 1000)}@hutech.edu.vn`;
+          const fallbackCode = studentNumber || String(Date.now()).slice(-10);
+          student = createUser(db, {
+            email: fallbackEmail,
+            name: studentName,
+            role: 'student',
+            password: '123',
+            studentNumber: fallbackCode,
+            allowWeakPassword: true
+          });
+        }
+        const employer = db.prepare("SELECT * FROM users WHERE role = 'employer' AND disabled = 0 ORDER BY id ASC").get();
+        if (!employer) throw new HttpError(409, 'Cần có tài khoản doanh nghiệp trên hệ thống.');
+
+        internship = db.prepare(`
+          SELECT * FROM internships WHERE student_id = ? AND lower(company_name) = ? ORDER BY id DESC
+        `).get(student.id, companyName.toLowerCase());
+        const now = new Date().toISOString();
+        if (!internship) {
+          const info = db.prepare(`
+            INSERT INTO internships (student_id, employer_id, lecturer_id, company_name, starts_on, ends_on, status, created_by, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 'HOAN_THANH', ?, ?)
+          `).run(student.id, employer.id, req.user.id, companyName, startsOn, endsOn, req.user.id, now);
+          internship = db.prepare('SELECT * FROM internships WHERE id = ?').get(info.lastInsertRowid);
+        }
+        internshipId = internship.id;
+      }
+
+      const now = new Date().toISOString();
+      if (internship.status !== 'HOAN_THANH') {
+        db.prepare('UPDATE internships SET status = ? WHERE id = ?').run('HOAN_THANH', internshipId);
+      }
+      if (body.employerScore != null && body.employerScore !== '') {
+        const empScore = Number(body.employerScore);
+        if (!Number.isFinite(empScore) || empScore < 0 || empScore > 10) throw new HttpError(400, 'Điểm doanh nghiệp phải từ 0 đến 10.');
+        db.prepare(`
+          INSERT INTO internship_evaluations (internship_id, evaluator_id, evaluator_role, score, comments, submitted_at)
+          VALUES (?, ?, 'employer', ?, ?, ?)
+          ON CONFLICT(internship_id, evaluator_role) DO UPDATE SET
+            score = excluded.score, comments = excluded.comments, submitted_at = excluded.submitted_at
+        `).run(internshipId, internship.employer_id, empScore, String(body.employerComment || '').trim(), now);
+      }
+      if (body.lecturerScore != null && body.lecturerScore !== '') {
+        const lecScore = Number(body.lecturerScore);
+        if (!Number.isFinite(lecScore) || lecScore < 0 || lecScore > 10) throw new HttpError(400, 'Điểm giảng viên phải từ 0 đến 10.');
+        db.prepare(`
+          INSERT INTO internship_evaluations (internship_id, evaluator_id, evaluator_role, score, comments, submitted_at)
+          VALUES (?, ?, 'lecturer', ?, ?, ?)
+          ON CONFLICT(internship_id, evaluator_role) DO UPDATE SET
+            evaluator_id = excluded.evaluator_id, score = excluded.score, comments = excluded.comments, submitted_at = excluded.submitted_at
+        `).run(internshipId, req.user.id, lecScore, String(body.lecturerComment || '').trim(), now);
+      }
+
+      const latest = db.prepare('SELECT id, status FROM internship_certificates WHERE internship_id = ? ORDER BY id DESC LIMIT 1').get(internshipId);
+      const replacesId = latest ? latest.id : null;
+      const reason = latest ? String(body.reason || 'Giảng viên cập nhật và cấp lại mã QR.').trim() : null;
+      const payload = await finalizeAndDeliverCertificate({
+        internshipId,
+        actor: req.user,
+        replacesId,
+        reason,
+        requestOrigin: `${req.protocol}://${req.get('host')}`,
+        overrideEmail: body.studentEmail
+      });
+      res.status(201).json(payload);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.post('/api/lecturer/internships/:id/issue', auth, requireRole('lecturer'), async (req, res, next) => {
     try {
       const id = Number(req.params.id);

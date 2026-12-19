@@ -93,6 +93,7 @@
       }
     });
   }
+  window.openInternshipQrModal = openQrModal;
 
   function roleOptions(users, includeStudentNumber = false, includeEmail = false) {
     return users.map(user => {
@@ -625,7 +626,7 @@
               <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-star"></i> ${item.score != null ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
               ${item.activeCert
                 ? `<button type="button" class="btn btn-outline" data-show-qr="${item.activeCert.id}"><i class="fas fa-qrcode"></i> Xem QR</button>`
-                : (item.serverId && item.employerEval && item.lecturerEval
+                : (item.employerEval && item.lecturerEval
                   ? `<button type="button" class="btn btn-primary" data-lecturer-issue-eval="${escapeHtml(item.key)}"><i class="fas fa-qrcode"></i> Tạo QR & Gửi SV</button>`
                   : '')}
             ` : `
@@ -807,24 +808,25 @@
       const issueBtn = event.target.closest('[data-lecturer-issue-eval]');
       if (issueBtn) {
         const item = mergedStudents.find(s => s.key === issueBtn.dataset.lecturerIssueEval);
-        if (!item?.serverId) return;
+        if (!item) return;
         issueBtn.disabled = true;
         try {
-          if (!item.completed) {
-            await api(`/api/lecturer/internships/${item.serverId}/status`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ status: 'HOAN_THANH' })
-            });
-          }
-          const endpoint = item.latestCert
-            ? `/api/lecturer/certificates/${item.latestCert.id}/reissue`
-            : `/api/lecturer/internships/${item.serverId}/issue`;
-          const body = item.latestCert ? { reason: 'Cấp lại mã QR sau khi cập nhật đánh giá.' } : {};
-          const res = await api(endpoint, {
+          const res = await api('/api/lecturer/issue-qr', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({
+              internshipId: item.serverId || undefined,
+              studentName: item.studentName,
+              studentNumber: item.studentNumber,
+              studentEmail: item.studentEmail,
+              companyName: item.companyName,
+              startsOn: item.startsOn,
+              endsOn: item.endsOn,
+              employerScore: item.employerEval?.score,
+              employerComment: item.employerEval?.comments || '',
+              lecturerScore: item.lecturerEval?.score,
+              lecturerComment: item.lecturerEval?.comments || ''
+            })
           });
           const mailNote = res.emailDelivery?.delivery === 'email'
             ? ` và đã gửi email tới ${res.emailDelivery.to}.`

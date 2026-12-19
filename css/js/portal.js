@@ -3168,7 +3168,8 @@
           </td>
           <td>
             <button type="button" class="btn btn-outline" data-tracking-edit="${escapeHtml(item.id)}"><i class="fas fa-pen"></i> Cập nhật</button>
-            <button type="button" class="btn btn-primary" data-tracking-grade="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Đánh giá</button>
+            <button type="button" class="btn btn-outline" data-tracking-grade="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Chấm GV</button>
+            <button type="button" class="btn btn-primary" data-tracking-issue-qr="${escapeHtml(item.id)}"><i class="fas fa-qrcode"></i> Tạo QR & Gửi SV</button>
             <button type="button" class="btn btn-outline" data-tracking-delete="${escapeHtml(item.id)}" aria-label="Xóa"><i class="fas fa-trash"></i></button>
           </td>
         </tr>`;
@@ -3318,6 +3319,62 @@
           addNotification('Giảng viên đã đánh giá thực tập', `${record.studentName}: ${score}/10`);
           toast(`Đã lưu đánh giá Giảng viên (${score}/10) cho ${record.studentName}. Vào tab "Quản lý thực tập" để tạo mã QR & gửi sinh viên.`);
         });
+        return;
+      }
+      const qrIssueBtn = event.target.closest('[data-tracking-issue-qr]');
+      if (qrIssueBtn) {
+        const record = trackingList.find(item => item.id === qrIssueBtn.dataset.trackingIssueQr);
+        if (!record) return;
+        const hasEmp = record.employerScore != null && record.employerScore !== '';
+        const hasLec = record.lecturerScore != null && record.lecturerScore !== '';
+        if (!hasEmp) {
+          toast('Cần có điểm đánh giá của Doanh nghiệp trước khi tạo mã QR.', 'error');
+          return;
+        }
+        if (!hasLec) {
+          toast('Vui lòng bấm "Chấm GV" để nhập điểm Giảng viên trước khi tạo mã QR.', 'error');
+          return;
+        }
+        const origHtml = qrIssueBtn.innerHTML;
+        qrIssueBtn.disabled = true;
+        qrIssueBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo QR...';
+        fetch('/api/lecturer/issue-qr', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName: record.studentName,
+            studentNumber: record.studentCode,
+            studentEmail: resolveStudentEmail(record),
+            companyName: record.company || 'Doanh nghiệp',
+            startsOn: record.startDate,
+            endsOn: record.endDate,
+            employerScore: Number(record.employerScore),
+            employerComment: record.employerComment || '',
+            lecturerScore: Number(record.lecturerScore),
+            lecturerComment: record.lecturerComment || ''
+          })
+        })
+          .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Không thể tạo mã QR.');
+            return data;
+          })
+          .then(async data => {
+            trackingList = trackingList.map(item => item.id === record.id ? { ...item, progress: 100 } : item);
+            write(trackingKey, trackingList);
+            renderTrackingTable();
+            $('#lecturerQrRefresh')?.click();
+            toast(`Đã tạo mã QR (${data.certificate.serialNumber}) và gửi trực tiếp về tài khoản sinh viên ${record.studentName}!`);
+            if (data.certificate?.id && typeof window.openInternshipQrModal === 'function') {
+              await window.openInternshipQrModal(data.certificate.id);
+            }
+          })
+          .catch(err => toast(err.message, 'error'))
+          .finally(() => {
+            qrIssueBtn.disabled = false;
+            qrIssueBtn.innerHTML = origHtml;
+          });
         return;
       }
       const delBtn = event.target.closest('[data-tracking-delete]');
