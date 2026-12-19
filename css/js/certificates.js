@@ -623,7 +623,7 @@
                 : '<span class="evaluation-status-badge in-progress">Chưa gửi về GV</span>');
             const lecturerActions = role === 'lecturer' ? `
               ${item.serverId ? `<button type="button" class="btn btn-outline" data-open-weekly="${escapeHtml(item.key)}"><i class="fas fa-calendar-week"></i> Nhận xét tuần (${item.weeklyLogs.length})</button>` : ''}
-              <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-star"></i> ${item.score != null ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
+              <button type="button" class="btn btn-primary" data-open-eval="${escapeHtml(item.key)}"><i class="fas fa-star"></i> ${item.score != null ? 'Sửa điểm SV' : 'Chấm điểm SV'}</button>
               ${item.activeCert
                 ? `<button type="button" class="btn btn-outline" data-show-qr="${item.activeCert.id}"><i class="fas fa-qrcode"></i> Xem QR</button>`
                 : (item.employerEval && item.lecturerEval
@@ -1028,7 +1028,7 @@
             </td>
             <td>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
-                <button type="button" class="btn btn-outline" data-lecturer-eval-id="${item.id}" data-lecturer-eval-name="${escapeHtml(item.studentName)}" data-lecturer-eval-score="${lec ? escapeHtml(lec.score) : ''}" data-lecturer-eval-note="${lec ? escapeHtml(lec.comments || '') : ''}"><i class="fas fa-star"></i> ${lec ? 'Sửa điểm GV' : 'Chấm điểm GV'}</button>
+                <button type="button" class="btn btn-outline" data-lecturer-eval-id="${item.id}" data-lecturer-eval-name="${escapeHtml(item.studentName)}" data-lecturer-eval-score="${lec ? escapeHtml(lec.score) : ''}" data-lecturer-eval-note="${lec ? escapeHtml(lec.comments || '') : ''}"><i class="fas fa-star"></i> ${lec ? 'Sửa điểm SV' : 'Chấm điểm SV'}</button>
                 ${qrActionHtml}
               </div>
             </td>

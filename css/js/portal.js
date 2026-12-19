@@ -3168,7 +3168,7 @@
           </td>
           <td>
             <button type="button" class="btn btn-outline" data-tracking-edit="${escapeHtml(item.id)}"><i class="fas fa-pen"></i> Cập nhật</button>
-            <button type="button" class="btn btn-outline" data-tracking-grade="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Chấm GV</button>
+            <button type="button" class="btn btn-outline" data-tracking-grade="${escapeHtml(item.id)}"><i class="fas fa-star"></i> Chấm điểm SV</button>
             <button type="button" class="btn btn-primary" data-tracking-issue-qr="${escapeHtml(item.id)}"><i class="fas fa-qrcode"></i> Tạo QR & Gửi SV</button>
             <button type="button" class="btn btn-outline" data-tracking-delete="${escapeHtml(item.id)}" aria-label="Xóa"><i class="fas fa-trash"></i></button>
           </td>
@@ -3332,7 +3332,7 @@
           return;
         }
         if (!hasLec) {
-          toast('Vui lòng bấm "Chấm GV" để nhập điểm Giảng viên trước khi tạo mã QR.', 'error');
+          toast('Vui lòng bấm "Chấm điểm SV" để nhập điểm Giảng viên trước khi tạo mã QR.', 'error');
           return;
         }
         const origHtml = qrIssueBtn.innerHTML;
