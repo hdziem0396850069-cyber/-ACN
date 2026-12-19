@@ -727,7 +727,7 @@
               body: JSON.stringify({ score, comments, markCompleted })
             });
             showMessage(status, role === 'employer'
-              ? `Đã lưu đánh giá Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn.`
+              ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${saved.internship?.lecturerName ? ` (${saved.internship.lecturerName})` : ''}.`
               : saved.certificateRevoked
                 ? `Đã cập nhật điểm Giảng viên (${score}/10) cho ${item.studentName}. Mã QR cũ đã thu hồi để bạn cấp lại mã QR mới.`
                 : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}. Bạn có thể bấm "Tạo QR & Gửi SV" ngay bây giờ.`);
@@ -749,7 +749,7 @@
             });
             if (synced?.internship?.id) item.serverId = synced.internship.id;
             showMessage(status, role === 'employer'
-              ? `Đã lưu đánh giá Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi về Giảng viên hướng dẫn.`
+              ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${synced.internship?.lecturerName ? ` (${synced.internship.lecturerName})` : ''}.`
               : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}.`);
           }
 

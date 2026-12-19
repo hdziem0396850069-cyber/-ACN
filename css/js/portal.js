@@ -1603,8 +1603,9 @@
         const pill = pct >= 100 ? { cls: 'is-done', label: 'Hoàn thành' }
           : pct < 40 ? { cls: 'is-warning', label: 'Cần hỗ trợ' }
             : { cls: 'is-active', label: 'Đang thực tập' };
-        const evalHtml = item.employerScore != null && item.employerScore !== ''
-          ? `<strong>${escapeHtml(item.employerScore)}/10</strong>${item.employerRating ? ` · <span class="intern-pill is-done">${escapeHtml(item.employerRating)}</span>` : ''}${item.employerComment ? `<br><small>${escapeHtml(item.employerComment)}</small>` : ''}`
+        const hasEmpGrade = item.employerScore != null && item.employerScore !== '';
+        const evalHtml = hasEmpGrade
+          ? `<strong>${escapeHtml(item.employerScore)}/10</strong>${item.employerRating ? ` · <span class="intern-pill is-done">${escapeHtml(item.employerRating)}</span>` : ''}${item.sentToLecturer ? ' <span class="intern-pill is-active"><i class="fas fa-check"></i> Đã gửi về GV</span>' : ' <span class="intern-pill is-warning">Chưa gửi về GV</span>'}${item.employerComment ? `<br><small>${escapeHtml(item.employerComment)}</small>` : ''}`
           : '<small style="color:#64748b;">Chưa đánh giá</small>';
         const emailText = resolveStudentEmail(item);
         return `<tr>
@@ -1629,7 +1630,8 @@
           <td>${evalHtml}</td>
           <td>
             <button type="button" class="btn btn-outline" data-emp-intern-progress="${escapeHtml(item.id)}"><i class="fas fa-tasks"></i> Tiến độ</button>
-            <button type="button" class="btn btn-primary" data-emp-intern-eval="${escapeHtml(item.id)}"><i class="fas fa-paper-plane"></i> Chấm & Gửi về GV</button>
+            <button type="button" class="btn btn-primary" data-emp-intern-eval="${escapeHtml(item.id)}"><i class="fas fa-star"></i> ${hasEmpGrade ? 'Sửa & Gửi GV' : 'Chấm & Gửi về GV'}</button>
+            ${hasEmpGrade ? `<button type="button" class="btn btn-outline" data-emp-send-lecturer="${escapeHtml(item.id)}"><i class="fas fa-paper-plane"></i> ${item.sentToLecturer ? 'Gửi lại về GV' : 'Gửi điểm về GV'}</button>` : ''}
           </td>
         </tr>`;
       }).join('') : '<tr><td colspan="6">Không có thực tập sinh nào phù hợp với bộ lọc.</td></tr>';
@@ -1659,6 +1661,56 @@
     }
 
     renderEmployerInterns();
+    fetch('/api/evaluations/my-internships', { credentials: 'same-origin' })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!Array.isArray(data?.internships) || !data.internships.length) return;
+        const local = readInternTracking();
+        let changed = false;
+        const merged = [...local];
+        data.internships.forEach(srv => {
+          const empEv = srv.evaluations?.employer;
+          const lecEv = srv.evaluations?.lecturer;
+          const idx = merged.findIndex(item =>
+            (item.serverId && item.serverId === srv.id)
+            || (item.studentCode && srv.studentNumber && String(item.studentCode).toLowerCase() === String(srv.studentNumber).toLowerCase())
+            || (item.studentEmail && srv.studentEmail && String(item.studentEmail).toLowerCase() === String(srv.studentEmail).toLowerCase())
+          );
+          if (idx >= 0) {
+            merged[idx] = {
+              ...merged[idx],
+              serverId: srv.id,
+              studentEmail: srv.studentEmail || merged[idx].studentEmail,
+              ...(srv.status === 'HOAN_THANH' ? { progress: 100 } : {}),
+              ...(empEv ? { employerScore: empEv.score, employerComment: empEv.comments || merged[idx].employerComment, sentToLecturer: true } : {}),
+              ...(lecEv ? { lecturerScore: lecEv.score, lecturerComment: lecEv.comments || merged[idx].lecturerComment } : {})
+            };
+            changed = true;
+          } else {
+            merged.unshift({
+              id: `srv-${srv.id}`,
+              serverId: srv.id,
+              studentName: srv.studentName,
+              studentCode: srv.studentNumber || '',
+              studentEmail: srv.studentEmail || '',
+              company: srv.companyName,
+              position: 'Thực tập sinh CNTT',
+              startDate: srv.startsOn,
+              endDate: srv.endsOn,
+              progress: srv.status === 'HOAN_THANH' ? 100 : (srv.latestProgress ?? 50),
+              note: '',
+              ...(empEv ? { employerScore: empEv.score, employerComment: empEv.comments || '', sentToLecturer: true } : {}),
+              ...(lecEv ? { lecturerScore: lecEv.score, lecturerComment: lecEv.comments || '' } : {})
+            });
+            changed = true;
+          }
+        });
+        if (changed) {
+          write(empTrackingKey, merged);
+          renderEmployerInterns();
+        }
+      })
+      .catch(() => {});
     internSearchEl?.addEventListener('input', renderEmployerInterns);
     internFilterEl?.addEventListener('change', renderEmployerInterns);
 
@@ -1772,6 +1824,68 @@
         return;
       }
 
+      const sendToLecturer = async (record, score, rating, comments, studentEmail) => {
+        const res = await fetch('/api/evaluations/sync', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName: record.studentName,
+            studentNumber: record.studentCode,
+            studentEmail,
+            companyName: record.company || 'Doanh nghiệp',
+            startsOn: record.startDate,
+            endsOn: record.endDate,
+            completed: true,
+            score,
+            comments
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Không thể gửi điểm về Giảng viên. Vui lòng đăng nhập tài khoản Doanh nghiệp.');
+        const current = readInternTracking();
+        const nextList = current.map(item => item.id === record.id
+          ? {
+            ...item,
+            serverId: data.internship?.id || item.serverId,
+            studentEmail: studentEmail || item.studentEmail,
+            progress: 100,
+            employerScore: score,
+            employerRating: rating || item.employerRating,
+            employerComment: comments,
+            sentToLecturer: true,
+            sentToLecturerAt: new Date().toISOString()
+          }
+          : item);
+        write(empTrackingKey, nextList);
+        renderEmployerInterns();
+        const lecturerName = data.internship?.lecturerName ? ` (${data.internship.lecturerName})` : '';
+        addNotification('Doanh nghiệp đã gửi đánh giá về Giảng viên', `${record.studentName}: ${score}/10`);
+        toast(`Đã gửi điểm Doanh nghiệp (${score}/10) về Giảng viên hướng dẫn${lecturerName}!`);
+      };
+
+      const sendLecBtn = event.target.closest('[data-emp-send-lecturer]');
+      if (sendLecBtn) {
+        const list = readInternTracking();
+        const record = list.find(item => item.id === sendLecBtn.dataset.empSendLecturer);
+        if (!record || record.employerScore == null || record.employerScore === '') return;
+        const origHtml = sendLecBtn.innerHTML;
+        sendLecBtn.disabled = true;
+        sendLecBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...';
+        sendToLecturer(
+          record,
+          Number(record.employerScore),
+          record.employerRating || '',
+          record.employerComment || '',
+          resolveStudentEmail(record)
+        ).catch(err => toast(err.message, 'error'))
+          .finally(() => {
+            sendLecBtn.disabled = false;
+            sendLecBtn.innerHTML = origHtml;
+          });
+        return;
+      }
+
       const evalBtn = event.target.closest('[data-emp-intern-eval]');
       if (evalBtn) {
         const list = readInternTracking();
@@ -1802,31 +1916,16 @@
           }
           const studentEmail = (values.studentEmail || '').trim();
           const comments = (values.comment || '').trim();
-          const updated = list.map(item => item.id === record.id
-            ? { ...item, studentEmail, progress: 100, employerScore: score, employerRating: values.rating, employerComment: comments }
-            : item);
-          write(empTrackingKey, updated);
-          renderEmployerInterns();
           try {
-            await fetch('/api/evaluations/sync', {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                studentName: record.studentName,
-                studentNumber: record.studentCode,
-                studentEmail,
-                companyName: record.company || 'Doanh nghiệp',
-                startsOn: record.startDate,
-                endsOn: record.endDate,
-                completed: true,
-                score,
-                comments
-              })
-            });
-          } catch { /* fallback to local storage */ }
-          addNotification('Doanh nghiệp đã gửi đánh giá về Giảng viên', `${record.studentName}: ${score}/10 (${values.rating})`);
-          toast(`Đã chấm ${score}/10 (${values.rating}) và gửi kết quả đánh giá về Giảng viên hướng dẫn.`);
+            await sendToLecturer(record, score, values.rating, comments, studentEmail);
+          } catch (err) {
+            const updated = list.map(item => item.id === record.id
+              ? { ...item, studentEmail, progress: 100, employerScore: score, employerRating: values.rating, employerComment: comments }
+              : item);
+            write(empTrackingKey, updated);
+            renderEmployerInterns();
+            toast(err.message, 'error');
+          }
         });
       }
     });
@@ -3268,6 +3367,70 @@
 
     syncTrackingFilters();
     renderTrackingTable();
+    fetch('/api/lecturer/certificates', { credentials: 'same-origin' })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!Array.isArray(data?.internships) || !data.internships.length) return;
+        let changed = false;
+        let empReceivedCount = 0;
+        const merged = [...trackingList];
+        data.internships.forEach(srv => {
+          const empEv = srv.evaluations?.employer;
+          const lecEv = srv.evaluations?.lecturer;
+          const hasActiveCert = (srv.certificates || []).some(c => c.status === 'HIEU_LUC');
+          if (empEv && !hasActiveCert) empReceivedCount++;
+          const idx = merged.findIndex(item =>
+            (item.serverId && item.serverId === srv.id)
+            || (item.studentCode && srv.studentNumber && String(item.studentCode).toLowerCase() === String(srv.studentNumber).toLowerCase())
+            || (item.studentEmail && srv.studentEmail && String(item.studentEmail).toLowerCase() === String(srv.studentEmail).toLowerCase())
+          );
+          if (idx >= 0) {
+            merged[idx] = {
+              ...merged[idx],
+              serverId: srv.id,
+              studentEmail: srv.studentEmail || merged[idx].studentEmail,
+              ...(srv.status === 'HOAN_THANH' ? { progress: 100 } : {}),
+              ...(empEv ? { employerScore: empEv.score, employerComment: empEv.comments || merged[idx].employerComment, sentToLecturer: true } : {}),
+              ...(lecEv ? { lecturerScore: lecEv.score, lecturerComment: lecEv.comments || merged[idx].lecturerComment } : {})
+            };
+            changed = true;
+          } else {
+            merged.unshift({
+              id: `srv-${srv.id}`,
+              serverId: srv.id,
+              studentName: srv.studentName,
+              studentCode: srv.studentNumber || '',
+              studentEmail: srv.studentEmail || '',
+              company: srv.companyName,
+              position: 'Thực tập sinh CNTT',
+              startDate: srv.startsOn,
+              endDate: srv.endsOn,
+              progress: srv.status === 'HOAN_THANH' ? 100 : (srv.latestProgress ?? 50),
+              note: '',
+              ...(empEv ? { employerScore: empEv.score, employerComment: empEv.comments || '', sentToLecturer: true } : {}),
+              ...(lecEv ? { lecturerScore: lecEv.score, lecturerComment: lecEv.comments || '' } : {})
+            });
+            changed = true;
+          }
+        });
+        if (changed) {
+          trackingList = merged;
+          write(trackingKey, trackingList);
+          syncTrackingFilters();
+          renderTrackingTable();
+        }
+        if (empReceivedCount > 0) {
+          const panel = $('#lecturerTrackingPanel');
+          if (panel && !$('#lecturerEmpAlertBanner')) {
+            const banner = document.createElement('div');
+            banner.id = 'lecturerEmpAlertBanner';
+            banner.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;';
+            banner.innerHTML = `<span><i class="fas fa-bell"></i> <strong>Doanh nghiệp đã gửi điểm đánh giá</strong> cho <strong>${empReceivedCount}</strong> sinh viên. Vui lòng chấm điểm SV và bấm <strong>Tạo QR & Gửi SV</strong>.</span>`;
+            panel.prepend(banner);
+          }
+        }
+      })
+      .catch(() => {});
     trackingSearchEl?.addEventListener('input', renderTrackingTable);
     trackingMonthEl?.addEventListener('change', renderTrackingTable);
     trackingCompanyEl?.addEventListener('change', renderTrackingTable);
