@@ -128,7 +128,7 @@ function renderJobCard(job, matchScore = null) {
     : '';
 
   return `
-    <article class="job-card" data-id="${Number(job.MaTin)}">
+    <article class="job-card" data-id="${Number(job.MaTin)}" data-company-id="${Number(job.MaDoanhNghiep || 0)}">
       ${job.LuotXem > 1000 ? '<span class="badge-hot">HOT</span>' : ''}
       <div class="job-card-header">
         <img src="${escapeHTML(logo)}" alt="${escapeHTML(job.TenDoanhNghiep)}" class="job-logo">
@@ -472,12 +472,190 @@ function preventSearchAutofill() {
   setTimeout(clearAutofilled, 500);
 }
 
+function initCompanyHoverPreview() {
+  if (typeof DOANH_NGHIEP === 'undefined' || !Array.isArray(DOANH_NGHIEP)) return;
+  if (document.getElementById('globalCompanyHoverCard')) return;
+
+  if (!document.getElementById('companyHoverPreviewStyles')) {
+    const style = document.createElement('style');
+    style.id = 'companyHoverPreviewStyles';
+    style.textContent = `
+      .company-float-popover {
+        position: fixed;
+        z-index: 1250;
+        width: min(350px, calc(100vw - 24px));
+        background: #ffffff;
+        border: 1px solid #d1fae5;
+        border-radius: 16px;
+        padding: 15px 16px;
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(16, 185, 129, 0.08);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(6px);
+        transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+        pointer-events: none;
+      }
+      .company-float-popover.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .cfp-head { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+      .cfp-head img {
+        width: 44px; height: 44px; object-fit: contain; border-radius: 10px;
+        border: 1px solid #e2e8f0; background: #fff; padding: 4px; flex-shrink: 0;
+      }
+      .cfp-head strong { display: block; font-size: 14.5px; color: #0f172a; line-height: 1.25; }
+      .cfp-tag {
+        display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 999px;
+        background: #ecfdf5; color: #047857; font-size: 11px; font-weight: 700;
+      }
+      .cfp-desc {
+        margin: 0 0 10px; font-size: 12.8px; color: #334155; line-height: 1.5;
+      }
+      .cfp-meta {
+        display: grid; gap: 5px; font-size: 12px; color: #475569;
+        padding-top: 8px; border-top: 1px solid #f1f5f9;
+      }
+      .cfp-meta span { display: flex; align-items: flex-start; gap: 7px; line-height: 1.35; }
+      .cfp-meta i { color: #059669; margin-top: 2px; width: 13px; text-align: center; flex-shrink: 0; }
+      .cfp-links {
+        display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+      }
+      .cfp-links a {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+        border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none;
+        background: #f0fdf4; color: #047857; border: 1px solid #bbf7d0;
+      }
+      .cfp-links a:hover { background: #059669; color: #fff; border-color: #059669; }
+    `;
+    document.head.append(style);
+  }
+
+  const popover = document.createElement('div');
+  popover.id = 'globalCompanyHoverCard';
+  popover.className = 'company-float-popover';
+  popover.setAttribute('role', 'tooltip');
+  document.body.append(popover);
+
+  let hideTimer = null;
+  let activeCard = null;
+  const inPages = location.pathname.includes('/pages/');
+
+  const findCompanyForCard = card => {
+    const cid = Number(card.dataset.companyId || 0);
+    if (cid > 0) {
+      const byId = DOANH_NGHIEP.find(c => c.MaDoanhNghiep === cid);
+      if (byId) return byId;
+    }
+    const jobId = Number(card.dataset.id || 0);
+    if (jobId > 0 && typeof TIN_TUYEN_DUNG !== 'undefined') {
+      const job = TIN_TUYEN_DUNG.find(j => j.MaTin === jobId);
+      if (job) {
+        const byJob = DOANH_NGHIEP.find(c => c.MaDoanhNghiep === job.MaDoanhNghiep);
+        if (byJob) return byJob;
+      }
+    }
+    const nameEl = card.querySelector('.job-company, h3');
+    const nameText = (nameEl?.textContent || '').trim().toLowerCase();
+    if (nameText) {
+      return DOANH_NGHIEP.find(c => String(c.TenDoanhNghiep || '').toLowerCase() === nameText) || null;
+    }
+    return null;
+  };
+
+  const positionPopover = card => {
+    const rect = card.getBoundingClientRect();
+    const popW = Math.min(350, window.innerWidth - 24);
+    const popH = popover.offsetHeight || 220;
+    let left = rect.left + (rect.width - popW) / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+    let top = rect.top - popH - 10;
+    if (top < 12) top = rect.bottom + 10;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, window.innerHeight - popH - 12);
+    }
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+  };
+
+  const showForCard = card => {
+    const company = findCompanyForCard(card);
+    if (!company) return;
+    clearTimeout(hideTimer);
+    activeCard = card;
+    const tinh = typeof TINH_THANH !== 'undefined'
+      ? TINH_THANH.find(t => t.MaTinhThanh === company.MaTinhThanh)
+      : null;
+    const soTin = typeof TIN_TUYEN_DUNG !== 'undefined'
+      ? TIN_TUYEN_DUNG.filter(t => t.MaDoanhNghiep === company.MaDoanhNghiep).length
+      : 0;
+    const logo = company.LinkLogo
+      ? (inPages && company.LinkLogo.startsWith('assets/') ? `../${company.LinkLogo}` : company.LinkLogo)
+      : '';
+    const detailHref = `${inPages ? '' : 'pages/'}viec-lam.html?company=${company.MaDoanhNghiep}`;
+    popover.innerHTML = `
+      <div class="cfp-head">
+        ${logo ? `<img src="${escapeHTML(logo)}" alt="${escapeHTML(company.TenDoanhNghiep)}">` : ''}
+        <div>
+          <strong>${escapeHTML(company.TenDoanhNghiep)}</strong>
+          <span class="cfp-tag">${escapeHTML(company.LinhVucChinh || 'Công nghệ thông tin')}</span>
+        </div>
+      </div>
+      <p class="cfp-desc">${escapeHTML(company.MoTa || 'Doanh nghiệp công nghệ đối tác thực tập của sinh viên HUTECH.')}</p>
+      <div class="cfp-meta">
+        <span><i class="fas fa-location-dot"></i> ${escapeHTML(company.DiaChi || tinh?.TenTinhThanh || 'TP. Hồ Chí Minh')}</span>
+        <span><i class="fas fa-users"></i> Quy mô: ${escapeHTML(company.QuyMo || 'Đang cập nhật')} nhân sự · <strong>${soTin} tin đang tuyển</strong></span>
+      </div>
+      <div class="cfp-links">
+        <a href="${escapeHTML(detailHref)}"><i class="fas fa-briefcase"></i> Xem tin công ty</a>
+        ${company.LinkWebsite ? `<a href="${escapeHTML(company.LinkWebsite)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> Website</a>` : ''}
+        ${company.LinkFanpage ? `<a href="${escapeHTML(company.LinkFanpage)}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook"></i> Fanpage</a>` : ''}
+      </div>
+    `;
+    popover.classList.add('is-open');
+    positionPopover(card);
+  };
+
+  const scheduleHide = () => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      popover.classList.remove('is-open');
+      activeCard = null;
+    }, 160);
+  };
+
+  document.addEventListener('mouseover', event => {
+    const card = event.target.closest('.job-card');
+    if (card && card !== activeCard) {
+      showForCard(card);
+    }
+  });
+  document.addEventListener('mouseout', event => {
+    if (!activeCard) return;
+    const related = event.relatedTarget;
+    if (related && (activeCard.contains(related) || popover.contains(related))) return;
+    if (event.target.closest('.job-card') === activeCard) {
+      scheduleHide();
+    }
+  });
+  popover.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+  popover.addEventListener('mouseleave', scheduleHide);
+  window.addEventListener('scroll', () => {
+    if (activeCard && popover.classList.contains('is-open')) positionPopover(activeCard);
+  }, { passive: true });
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     initAdminZaloFloatingButton();
     preventSearchAutofill();
+    initCompanyHoverPreview();
   });
 } else {
   initAdminZaloFloatingButton();
   preventSearchAutofill();
+  initCompanyHoverPreview();
 }
