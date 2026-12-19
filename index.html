@@ -573,6 +573,10 @@
         <div class="form-group hidden" id="studentNumberGroup">
           <label for="studentNumber">Mã số sinh viên</label>
           <input id="studentNumber" name="studentNumber" type="text" inputmode="numeric" class="form-control" pattern="[0-9]{10,32}" minlength="10" maxlength="32" autocomplete="off" placeholder="Nhập MSSV (tối thiểu 10 chữ số)" title="MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số" />
+          <div class="field-hint" id="studentNumberHint" aria-live="polite">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span>Lưu ý: MSSV chỉ được nhập chữ số, tối thiểu 10 chữ số.</span>
+          </div>
         </div>
 
         <div class="form-group">
@@ -651,6 +655,8 @@
     const nameGroup = document.getElementById('nameGroup');
     const nameLabel = document.getElementById('nameLabel');
     const studentNumberGroup = document.getElementById('studentNumberGroup');
+    const studentNumberInputEl = document.getElementById('studentNumber');
+    const studentNumberHintEl = document.getElementById('studentNumberHint');
     const passwordGroup = document.getElementById('passwordGroup');
     const otpGroup = document.getElementById('otpGroup');
     const newPasswordGroup = document.getElementById('newPasswordGroup');
@@ -859,6 +865,7 @@
       if (studentNumberInput) {
         studentNumberInput.required = isRegister && role === 'student';
         if (!isRegister) studentNumberInput.value = '';
+        updateStudentNumberHint();
       }
       if (passwordInput) {
         passwordInput.required = !isForgot;
@@ -1023,19 +1030,52 @@
       if (event.target === authModal) closeAuthModal();
     });
 
-    const studentNumberInputEl = document.getElementById('studentNumber');
+    function updateStudentNumberHint({ rejectedNonDigit = false } = {}) {
+      if (!studentNumberInputEl || !studentNumberHintEl) return;
+      const value = studentNumberInputEl.value.trim();
+      let state = '';
+      let icon = 'fa-circle-info';
+      let text = 'Lưu ý: MSSV chỉ được nhập chữ số, tối thiểu 10 chữ số.';
+
+      if (rejectedNonDigit) {
+        state = 'error';
+        icon = 'fa-circle-exclamation';
+        text = value.length === 0
+          ? 'MSSV không được nhập chữ, chỉ được nhập chữ số (tối thiểu 10 chữ số).'
+          : value.length < 10
+            ? `MSSV không được nhập chữ! Cần tối thiểu 10 chữ số (hiện có ${value.length}/10).`
+            : `MSSV không được nhập chữ (chỉ giữ lại ${value.length} chữ số).`;
+      } else if (value.length > 0 && value.length < 10) {
+        state = 'error';
+        icon = 'fa-circle-exclamation';
+        text = `MSSV cần tối thiểu 10 chữ số (hiện có ${value.length}/10 chữ số).`;
+      } else if (value.length >= 10) {
+        state = 'success';
+        icon = 'fa-circle-check';
+        text = `MSSV hợp lệ (${value.length} chữ số).`;
+      }
+
+      studentNumberHintEl.className = `field-hint${state ? ` ${state}` : ''}`;
+      studentNumberHintEl.innerHTML = `<i class="fas ${icon}" aria-hidden="true"></i><span>${text}</span>`;
+      studentNumberInputEl.classList.toggle('input-error', state === 'error');
+      studentNumberInputEl.classList.toggle('input-valid', state === 'success');
+    }
+
     if (studentNumberInputEl) {
       studentNumberInputEl.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key.length === 1 && !/^\d$/.test(event.key)) {
           event.preventDefault();
+          updateStudentNumberHint({ rejectedNonDigit: true });
         }
       });
       studentNumberInputEl.addEventListener('input', () => {
         const digitsOnly = studentNumberInputEl.value.replace(/\D+/g, '');
-        if (studentNumberInputEl.value !== digitsOnly) {
+        const hadNonDigit = studentNumberInputEl.value !== digitsOnly;
+        if (hadNonDigit) {
           studentNumberInputEl.value = digitsOnly;
         }
+        updateStudentNumberHint({ rejectedNonDigit: hadNonDigit });
       });
     }
 

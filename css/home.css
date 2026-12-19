@@ -1608,6 +1608,31 @@ body.home-page .footer {
 .auth-message.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .auth-message.success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 .auth-message.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.field-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #475569;
+}
+.field-hint.error {
+  color: #dc2626;
+  font-weight: 500;
+}
+.field-hint.success {
+  color: #059669;
+  font-weight: 500;
+}
+.form-control.input-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+.form-control.input-valid {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
 
 .demo-credential-list {
   display: grid;
