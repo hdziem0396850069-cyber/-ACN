@@ -572,7 +572,7 @@
 
         <div class="form-group hidden" id="studentNumberGroup">
           <label for="studentNumber">Mã số sinh viên</label>
-          <input id="studentNumber" name="studentNumber" class="form-control" minlength="7" maxlength="32" autocomplete="off" placeholder="Nhập MSSV" />
+          <input id="studentNumber" name="studentNumber" type="text" inputmode="numeric" class="form-control" pattern="[0-9]{10,32}" minlength="10" maxlength="32" autocomplete="off" placeholder="Nhập MSSV (tối thiểu 10 chữ số)" title="MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số" />
         </div>
 
         <div class="form-group">
@@ -1023,6 +1023,22 @@
       if (event.target === authModal) closeAuthModal();
     });
 
+    const studentNumberInputEl = document.getElementById('studentNumber');
+    if (studentNumberInputEl) {
+      studentNumberInputEl.addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key.length === 1 && !/^\d$/.test(event.key)) {
+          event.preventDefault();
+        }
+      });
+      studentNumberInputEl.addEventListener('input', () => {
+        const digitsOnly = studentNumberInputEl.value.replace(/\D+/g, '');
+        if (studentNumberInputEl.value !== digitsOnly) {
+          studentNumberInputEl.value = digitsOnly;
+        }
+      });
+    }
+
     authForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const formData = new FormData(authForm);
@@ -1039,6 +1055,11 @@
       };
       if (mode === 'register' && role !== 'student') {
         showAuthMessage('Chỉ sinh viên có thể tự đăng ký. Tài khoản khác do quản trị viên cấp.');
+        return;
+      }
+      if (mode === 'register' && role === 'student' && !/^\d{10,32}$/.test(payload.studentNumber)) {
+        showAuthMessage('MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+        studentNumberInputEl?.focus();
         return;
       }
 

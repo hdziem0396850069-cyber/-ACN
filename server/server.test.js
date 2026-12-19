@@ -487,3 +487,26 @@ test('student forgot password sends OTP and resets password', async () => {
     fs.rmSync(otpDir, { recursive: true, force: true });
   }
 });
+
+test('student registration enforces numeric studentNumber with at least 10 digits', async () => {
+  const shortCode = await request('/api/auth/register', {
+    method: 'POST',
+    body: { name: 'Short MSSV', email: 'short-mssv@example.test', password: '123', studentNumber: '123456789' }
+  });
+  assert.equal(shortCode.response.status, 400);
+  assert.match(shortCode.result.error, /10 chữ số/);
+
+  const alphaCode = await request('/api/auth/register', {
+    method: 'POST',
+    body: { name: 'Alpha MSSV', email: 'alpha-mssv@example.test', password: '123', studentNumber: '20110621AB' }
+  });
+  assert.equal(alphaCode.response.status, 400);
+  assert.match(alphaCode.result.error, /chữ số/);
+
+  const validCode = await request('/api/auth/register', {
+    method: 'POST',
+    body: { name: 'Valid MSSV', email: 'valid-mssv@example.test', password: '123', studentNumber: '201106219901' }
+  });
+  assert.equal(validCode.response.status, 201);
+  assert.equal(validCode.result.user.studentNumber, '201106219901');
+});

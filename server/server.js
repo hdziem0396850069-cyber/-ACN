@@ -37,6 +37,7 @@ const COOKIE_NAME = 'hutech_session';
 const SESSION_HOURS = 8;
 const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
+const STUDENT_NUMBER_PATTERN = /^\d{10,32}$/;
 const DEMO_ACCOUNTS = [
   { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'Công ty ABC', previousName: 'Nhà tuyển dụng' },
   { role: 'lecturer', email: 'giangvien@gmail.com', name: 'Nguyễn Văn An', previousName: 'Giảng viên' },
@@ -230,7 +231,7 @@ function createDatabase(dbPath) {
   return db;
 }
 
-function createUser(db, { email, name, role, password, studentNumber = null, allowWeakPassword = false }) {
+function createUser(db, { email, name, role, password, studentNumber = null, allowWeakPassword = false, allowGeneratedStudentNumber = false }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const normalizedName = String(name || '').trim();
   if (normalizedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) throw new HttpError(400, 'Email không hợp lệ.');
@@ -241,8 +242,14 @@ function createUser(db, { email, name, role, password, studentNumber = null, all
     throw new HttpError(400, `Mật khẩu phải có từ ${minimumPasswordLength} đến 200 ký tự.`);
   }
   const normalizedStudentNumber = studentNumber == null ? null : String(studentNumber).trim();
-  if (role === 'student' && (!normalizedStudentNumber || normalizedStudentNumber.length < 7 || normalizedStudentNumber.length > 32)) {
-    throw new HttpError(400, 'MSSV phải có từ 7 đến 32 ký tự.');
+  if (role === 'student') {
+    if (allowGeneratedStudentNumber) {
+      if (!normalizedStudentNumber || normalizedStudentNumber.length < 7 || normalizedStudentNumber.length > 32) {
+        throw new HttpError(400, 'MSSV không hợp lệ.');
+      }
+    } else if (!normalizedStudentNumber || !STUDENT_NUMBER_PATTERN.test(normalizedStudentNumber)) {
+      throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+    }
   }
   if (role !== 'student' && normalizedStudentNumber) throw new HttpError(400, 'Chỉ sinh viên mới có MSSV.');
   const credential = hashPassword(password);
@@ -279,7 +286,7 @@ function createApp(options = {}) {
     ? (env.HUTECH_DEMO_ACCOUNTS === 'true' || (env.NODE_ENV !== 'production' && env.HUTECH_DEMO_ACCOUNTS !== 'false'))
     : Boolean(options.seedDemo);
   const weakPasswordsAllowed = env.NODE_ENV !== 'production';
-  const registrationLimit = env.NODE_ENV === 'production' ? 6 : 20;
+  const registrationLimit = Number(env.REGISTER_RATE_LIMIT) || (env.NODE_ENV === 'production' ? 50 : 200);
   const demoAccountsEnabled = demoSeedingEnabled && !env.HUTECH_DEMO_PASSWORD;
   const demoPassword = env.HUTECH_DEMO_PASSWORD || '123';
   if (demoAccountsEnabled) {
@@ -296,7 +303,9 @@ function createApp(options = {}) {
   const app = express();
   let requestCount = 0;
   app.disable('x-powered-by');
-  if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY === 'true' ? 1 : env.TRUST_PROXY);
+  if (env.TRUST_PROXY !== 'false' && (env.TRUST_PROXY || env.NODE_ENV === 'production')) {
+    app.set('trust proxy', env.TRUST_PROXY && env.TRUST_PROXY !== 'true' ? env.TRUST_PROXY : 1);
+  }
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer-when-downgrade');
@@ -682,7 +691,7 @@ function createApp(options = {}) {
   });
 
   const UNLIMITED_REGISTER_EMAILS = new Set(['hongdiemng12@gmail.com', 'hongdiemng12#@gmail.com']);
-  const registerRateLimiter = rateLimit('register', req => req.ip, 3600, registrationLimit);
+  const registerRateLimiter = rateLimit('register', req => req.ip, 900, registrationLimit);
   app.post('/api/auth/register', (req, res, next) => {
     const email = String(req.body?.email || '').trim().toLowerCase();
     if (UNLIMITED_REGISTER_EMAILS.has(email)) return next();
@@ -705,6 +714,9 @@ function createApp(options = {}) {
           const normalizedStudentNumber = studentNumber == null || !String(studentNumber).trim()
             ? existing.student_number
             : String(studentNumber).trim();
+          if (!normalizedStudentNumber || !STUDENT_NUMBER_PATTERN.test(normalizedStudentNumber)) {
+            throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+          }
           const credential = hashPassword(password);
           db.prepare(`
             UPDATE users
@@ -731,7 +743,7 @@ function createApp(options = {}) {
     }
   });
 
-  app.post('/api/auth/login', rateLimit('login', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 12), (req, res, next) => {
+  app.post('/api/auth/login', rateLimit('login', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 60), (req, res, next) => {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = req.body?.password;
     const role = req.body?.role;
@@ -1037,7 +1049,7 @@ function createApp(options = {}) {
     return { delivery: 'demo', demoOtp: otp };
   }
 
-  app.post('/api/auth/forgot-password', rateLimit('forgot-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 6), async (req, res, next) => {
+  app.post('/api/auth/forgot-password', rateLimit('forgot-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 30), async (req, res, next) => {
     try {
       const email = String(req.body?.email || '').trim().toLowerCase();
       if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -1076,7 +1088,7 @@ function createApp(options = {}) {
     }
   });
 
-  app.post('/api/auth/reset-password', rateLimit('reset-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 10), (req, res, next) => {
+  app.post('/api/auth/reset-password', rateLimit('reset-password', req => `${req.ip}:${String(req.body?.email || '').toLowerCase()}`, 900, 30), (req, res, next) => {
     try {
       const email = String(req.body?.email || '').trim().toLowerCase();
       const otp = String(req.body?.otp || '').trim();
@@ -1123,7 +1135,7 @@ function createApp(options = {}) {
     }
   });
 
-  app.post('/api/auth/google', rateLimit('google-login', req => req.ip, 900, 20), async (req, res, next) => {
+  app.post('/api/auth/google', rateLimit('google-login', req => req.ip, 900, 60), async (req, res, next) => {
     try {
       if (!googleAuthClient) throw new HttpError(503, 'Đăng nhập Google chưa được cấu hình trên máy chủ.');
       const credential = req.body?.credential;
@@ -1145,7 +1157,8 @@ function createApp(options = {}) {
             name: identity.name || email.split('@')[0],
             password: crypto.randomBytes(32).toString('hex'),
             studentNumber: generatedStudentNumber,
-            role: 'student'
+            role: 'student',
+            allowGeneratedStudentNumber: true
           });
         } catch (error) {
           if (!isUniqueConstraintError(error)) throw error;
@@ -1529,7 +1542,7 @@ function createApp(options = {}) {
           const fallbackEmail = studentEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
             ? studentEmail
             : `sv.${Date.now()}.${Math.floor(Math.random() * 1000)}@hutech.edu.vn`;
-          const fallbackCode = studentNumber || String(Date.now()).slice(-10);
+          const fallbackCode = STUDENT_NUMBER_PATTERN.test(studentNumber) ? studentNumber : String(Date.now()).slice(-10);
           student = createUser(db, {
             email: fallbackEmail,
             name: studentName,
@@ -2036,7 +2049,7 @@ function createApp(options = {}) {
       const fallbackEmail = studentEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)
         ? studentEmail
         : `sv.${Date.now()}.${Math.floor(Math.random() * 1000)}@hutech.edu.vn`;
-      const fallbackCode = studentNumber || String(Date.now()).slice(-10);
+      const fallbackCode = STUDENT_NUMBER_PATTERN.test(studentNumber) ? studentNumber : String(Date.now()).slice(-10);
       student = createUser(db, {
         email: fallbackEmail,
         name: studentName,
