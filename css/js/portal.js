@@ -1505,6 +1505,7 @@
     });
 
     const empTrackingKey = 'hutech.lecturerInternshipTracking';
+    const empSeedFlagKey = 'hutech.internSeedV2';
     const empDefaultInterns = [
       {
         id: 'trk-1',
@@ -1515,8 +1516,8 @@
         position: 'Thực tập sinh Frontend ReactJS',
         startDate: '2026-10-01',
         endDate: '2026-12-31',
-        progress: 75,
-        note: 'Hoàn thành module giao diện dashboard, đang tối ưu API.',
+        progress: 100,
+        note: 'Hoàn thành module giao diện dashboard và tối ưu API.',
         employerScore: 8.8,
         employerRating: 'Giỏi',
         employerComment: 'Chủ động học hỏi, code sạch và phối hợp nhóm tốt.'
@@ -1547,12 +1548,179 @@
         endDate: '2027-01-10',
         progress: 55,
         note: 'Đang xây dựng báo cáo Power BI tuần 6.'
+      },
+      {
+        id: 'trk-4',
+        studentName: 'Phạm Gia Hân',
+        studentCode: '2180604489',
+        studentEmail: 'phamgiahan.2180604489@gmail.com',
+        company: 'KMS Technology',
+        position: 'QA Automation Intern',
+        startDate: '2026-11-01',
+        endDate: '2027-01-31',
+        progress: 35,
+        note: 'Cần đẩy nhanh tiến độ viết test script Selenium.'
+      },
+      {
+        id: 'trk-5',
+        studentName: 'Võ Quốc Huy',
+        studentCode: '2180605120',
+        studentEmail: 'voquochuy.2180605120@gmail.com',
+        company: 'Viettel Solutions',
+        position: 'Thực tập sinh An ninh mạng (SOC)',
+        startDate: '2026-11-15',
+        endDate: '2027-02-15',
+        progress: 65,
+        note: 'Tham gia trực giám sát log hệ thống theo ca.'
+      },
+      {
+        id: 'trk-6',
+        studentName: 'Đặng Thảo Vy',
+        studentCode: '2180606214',
+        studentEmail: 'dangthaovy.2180606214@gmail.com',
+        company: 'Bosch Global Software',
+        position: 'Embedded C/C++ Intern',
+        startDate: '2026-09-20',
+        endDate: '2026-12-20',
+        progress: 100,
+        note: 'Hoàn thành kiểm thử firmware ECU và nộp tài liệu kỹ thuật.',
+        employerScore: 9.1,
+        employerRating: 'Xuất sắc',
+        employerComment: 'Tư duy hệ thống tốt, tuân thủ nghiêm quy trình an toàn phần mềm.'
+      },
+      {
+        id: 'trk-7',
+        studentName: 'Huỳnh Tấn Phát',
+        studentCode: '2180607341',
+        studentEmail: 'huynhtanphat.2180607341@gmail.com',
+        company: 'NashTech Vietnam',
+        position: 'Fullstack .NET / Angular Intern',
+        startDate: '2026-10-05',
+        endDate: '2027-01-05',
+        progress: 80,
+        note: 'Đã triển khai xong REST API quản lý đơn hàng và unit test.'
+      },
+      {
+        id: 'trk-8',
+        studentName: 'Bùi Khánh Linh',
+        studentCode: '2180608452',
+        studentEmail: 'buikhanhlinh.2180608452@gmail.com',
+        company: 'MISA JSC',
+        position: 'Business Analyst (BA) Intern',
+        startDate: '2026-09-10',
+        endDate: '2026-12-10',
+        progress: 100,
+        note: 'Hoàn thiện tài liệu SRS và wireframe cho phân hệ kế toán.',
+        employerScore: 8.6,
+        employerRating: 'Giỏi',
+        employerComment: 'Giao tiếp tốt với stakeholder, tài liệu phân tích rõ ràng.'
+      },
+      {
+        id: 'trk-9',
+        studentName: 'Ngô Đức Anh',
+        studentCode: '2180609518',
+        studentEmail: 'ngoducanh.2180609518@gmail.com',
+        company: 'Samsung R&D Vietnam',
+        position: 'AI / Computer Vision Intern',
+        startDate: '2026-10-15',
+        endDate: '2027-01-15',
+        progress: 70,
+        note: 'Đang tối ưu mô hình nhận diện vật thể YOLOv8 trên thiết bị biên.'
+      },
+      {
+        id: 'trk-10',
+        studentName: 'Đỗ Ngọc Trâm',
+        studentCode: '2280601105',
+        studentEmail: 'dongoctram.2280601105@gmail.com',
+        company: 'CMC Global',
+        position: 'Cloud & DevOps Intern (AWS)',
+        startDate: '2026-09-01',
+        endDate: '2026-12-01',
+        progress: 100,
+        note: 'Thiết lập pipeline CI/CD GitHub Actions và Docker thành công.',
+        employerScore: 9.0,
+        employerRating: 'Xuất sắc',
+        employerComment: 'Nắm bắt nhanh kiến trúc Cloud, chủ động xử lý sự cố triển khai.'
+      },
+      {
+        id: 'trk-11',
+        studentName: 'Trương Minh Quân',
+        studentCode: '2280602234',
+        studentEmail: 'truongminhquan.2280602234@gmail.com',
+        company: 'Tiki Corporation',
+        position: 'Mobile Flutter Intern',
+        startDate: '2026-10-20',
+        endDate: '2027-01-20',
+        progress: 60,
+        note: 'Hoàn thiện màn hình giỏ hàng và tích hợp thanh toán QR.'
+      },
+      {
+        id: 'trk-12',
+        studentName: 'Phan Thanh Tú',
+        studentCode: '2280603367',
+        studentEmail: 'phanthanhtu.2280603367@gmail.com',
+        company: 'Gameloft Vietnam',
+        position: 'Game Developer Intern (Unity C#)',
+        startDate: '2026-11-05',
+        endDate: '2027-02-05',
+        progress: 45,
+        note: 'Đang phát triển hệ thống nhiệm vụ ngày và tối ưu FPS trên Android.'
+      },
+      {
+        id: 'trk-13',
+        studentName: 'Lý Nhật Minh',
+        studentCode: '2280604490',
+        studentEmail: 'lynhatminh.2280604490@gmail.com',
+        company: 'SotaTek',
+        position: 'Backend Node.js / TypeScript Intern',
+        startDate: '2026-09-25',
+        endDate: '2026-12-25',
+        progress: 100,
+        note: 'Hoàn thành microservice xác thực JWT và tài liệu Swagger.',
+        employerScore: 8.5,
+        employerRating: 'Giỏi',
+        employerComment: 'Code rõ ràng, chịu khó tiếp thu góp ý từ mentor.'
+      },
+      {
+        id: 'trk-14',
+        studentName: 'Vũ Thị Mai Phương',
+        studentCode: '2280605512',
+        studentEmail: 'vuthimaiphuong.2280605512@gmail.com',
+        company: 'Lazada Tech Hub',
+        position: 'UI/UX Product Design Intern',
+        startDate: '2026-10-12',
+        endDate: '2027-01-12',
+        progress: 85,
+        note: 'Hoàn thiện Design System Figma và kiểm thử usability với 12 người dùng.'
+      },
+      {
+        id: 'trk-15',
+        studentName: 'Nguyễn Hoàng Phúc',
+        studentCode: '2280606678',
+        studentEmail: 'nguyenhoangphuc.2280606678@gmail.com',
+        company: 'VinBigData',
+        position: 'Data Engineering Intern (Spark/SQL)',
+        startDate: '2026-11-10',
+        endDate: '2027-02-10',
+        progress: 30,
+        note: 'Đang làm quen pipeline ETL và tối ưu truy vấn BigQuery.'
       }
     ];
     const readInternTracking = () => {
       const list = read(empTrackingKey, null);
-      const base = Array.isArray(list) && list.length ? list : empDefaultInterns;
+      let base = Array.isArray(list) && list.length ? [...list] : [...empDefaultInterns];
       let changed = !Array.isArray(list) || !list.length;
+      if (!read(empSeedFlagKey, false)) {
+        const existingIds = new Set(base.map(item => item.id));
+        const existingCodes = new Set(base.map(item => String(item.studentCode || '').toLowerCase()));
+        empDefaultInterns.forEach(seed => {
+          if (!existingIds.has(seed.id) && !existingCodes.has(String(seed.studentCode || '').toLowerCase())) {
+            base.push(seed);
+            changed = true;
+          }
+        });
+        write(empSeedFlagKey, true);
+      }
       const hydrated = base.map(item => {
         const email = resolveStudentEmail(item);
         if (item.studentEmail !== email) {
@@ -3159,18 +3327,162 @@
         id: 'trk-5',
         studentName: 'Võ Quốc Huy',
         studentCode: '2180605120',
+        studentEmail: 'voquochuy.2180605120@gmail.com',
         company: 'Viettel Solutions',
         position: 'Thực tập sinh An ninh mạng (SOC)',
         startDate: '2026-11-15',
         endDate: '2027-02-15',
         progress: 65,
         note: 'Tham gia trực giám sát log hệ thống theo ca.'
+      },
+      {
+        id: 'trk-6',
+        studentName: 'Đặng Thảo Vy',
+        studentCode: '2180606214',
+        studentEmail: 'dangthaovy.2180606214@gmail.com',
+        company: 'Bosch Global Software',
+        position: 'Embedded C/C++ Intern',
+        startDate: '2026-09-20',
+        endDate: '2026-12-20',
+        progress: 100,
+        note: 'Hoàn thành kiểm thử firmware ECU và nộp tài liệu kỹ thuật.',
+        employerScore: 9.1,
+        employerRating: 'Xuất sắc',
+        employerComment: 'Tư duy hệ thống tốt, tuân thủ nghiêm quy trình an toàn phần mềm.'
+      },
+      {
+        id: 'trk-7',
+        studentName: 'Huỳnh Tấn Phát',
+        studentCode: '2180607341',
+        studentEmail: 'huynhtanphat.2180607341@gmail.com',
+        company: 'NashTech Vietnam',
+        position: 'Fullstack .NET / Angular Intern',
+        startDate: '2026-10-05',
+        endDate: '2027-01-05',
+        progress: 80,
+        note: 'Đã triển khai xong REST API quản lý đơn hàng và unit test.'
+      },
+      {
+        id: 'trk-8',
+        studentName: 'Bùi Khánh Linh',
+        studentCode: '2180608452',
+        studentEmail: 'buikhanhlinh.2180608452@gmail.com',
+        company: 'MISA JSC',
+        position: 'Business Analyst (BA) Intern',
+        startDate: '2026-09-10',
+        endDate: '2026-12-10',
+        progress: 100,
+        note: 'Hoàn thiện tài liệu SRS và wireframe cho phân hệ kế toán.',
+        employerScore: 8.6,
+        employerRating: 'Giỏi',
+        employerComment: 'Giao tiếp tốt với stakeholder, tài liệu phân tích rõ ràng.'
+      },
+      {
+        id: 'trk-9',
+        studentName: 'Ngô Đức Anh',
+        studentCode: '2180609518',
+        studentEmail: 'ngoducanh.2180609518@gmail.com',
+        company: 'Samsung R&D Vietnam',
+        position: 'AI / Computer Vision Intern',
+        startDate: '2026-10-15',
+        endDate: '2027-01-15',
+        progress: 70,
+        note: 'Đang tối ưu mô hình nhận diện vật thể YOLOv8 trên thiết bị biên.'
+      },
+      {
+        id: 'trk-10',
+        studentName: 'Đỗ Ngọc Trâm',
+        studentCode: '2280601105',
+        studentEmail: 'dongoctram.2280601105@gmail.com',
+        company: 'CMC Global',
+        position: 'Cloud & DevOps Intern (AWS)',
+        startDate: '2026-09-01',
+        endDate: '2026-12-01',
+        progress: 100,
+        note: 'Thiết lập pipeline CI/CD GitHub Actions và Docker thành công.',
+        employerScore: 9.0,
+        employerRating: 'Xuất sắc',
+        employerComment: 'Nắm bắt nhanh kiến trúc Cloud, chủ động xử lý sự cố triển khai.'
+      },
+      {
+        id: 'trk-11',
+        studentName: 'Trương Minh Quân',
+        studentCode: '2280602234',
+        studentEmail: 'truongminhquan.2280602234@gmail.com',
+        company: 'Tiki Corporation',
+        position: 'Mobile Flutter Intern',
+        startDate: '2026-10-20',
+        endDate: '2027-01-20',
+        progress: 60,
+        note: 'Hoàn thiện màn hình giỏ hàng và tích hợp thanh toán QR.'
+      },
+      {
+        id: 'trk-12',
+        studentName: 'Phan Thanh Tú',
+        studentCode: '2280603367',
+        studentEmail: 'phanthanhtu.2280603367@gmail.com',
+        company: 'Gameloft Vietnam',
+        position: 'Game Developer Intern (Unity C#)',
+        startDate: '2026-11-05',
+        endDate: '2027-02-05',
+        progress: 45,
+        note: 'Đang phát triển hệ thống nhiệm vụ ngày và tối ưu FPS trên Android.'
+      },
+      {
+        id: 'trk-13',
+        studentName: 'Lý Nhật Minh',
+        studentCode: '2280604490',
+        studentEmail: 'lynhatminh.2280604490@gmail.com',
+        company: 'SotaTek',
+        position: 'Backend Node.js / TypeScript Intern',
+        startDate: '2026-09-25',
+        endDate: '2026-12-25',
+        progress: 100,
+        note: 'Hoàn thành microservice xác thực JWT và tài liệu Swagger.',
+        employerScore: 8.5,
+        employerRating: 'Giỏi',
+        employerComment: 'Code rõ ràng, chịu khó tiếp thu góp ý từ mentor.'
+      },
+      {
+        id: 'trk-14',
+        studentName: 'Vũ Thị Mai Phương',
+        studentCode: '2280605512',
+        studentEmail: 'vuthimaiphuong.2280605512@gmail.com',
+        company: 'Lazada Tech Hub',
+        position: 'UI/UX Product Design Intern',
+        startDate: '2026-10-12',
+        endDate: '2027-01-12',
+        progress: 85,
+        note: 'Hoàn thiện Design System Figma và kiểm thử usability với 12 người dùng.'
+      },
+      {
+        id: 'trk-15',
+        studentName: 'Nguyễn Hoàng Phúc',
+        studentCode: '2280606678',
+        studentEmail: 'nguyenhoangphuc.2280606678@gmail.com',
+        company: 'VinBigData',
+        position: 'Data Engineering Intern (Spark/SQL)',
+        startDate: '2026-11-10',
+        endDate: '2027-02-10',
+        progress: 30,
+        note: 'Đang làm quen pipeline ETL và tối ưu truy vấn BigQuery.'
       }
     ];
     let trackingList = read(trackingKey, null);
     if (!Array.isArray(trackingList) || !trackingList.length) {
-      trackingList = defaultTrackingList;
+      trackingList = [...defaultTrackingList];
       write(trackingKey, trackingList);
+      write('hutech.internSeedV2', true);
+    } else if (!read('hutech.internSeedV2', false)) {
+      const existingIds = new Set(trackingList.map(item => item.id));
+      const existingCodes = new Set(trackingList.map(item => String(item.studentCode || '').toLowerCase()));
+      defaultTrackingList.forEach(seed => {
+        if (!existingIds.has(seed.id) && !existingCodes.has(String(seed.studentCode || '').toLowerCase())) {
+          trackingList.push(seed);
+        }
+      });
+      write(trackingKey, trackingList);
+      write('hutech.internSeedV2', true);
     }
 
     const formatVnDate = isoDate => {
