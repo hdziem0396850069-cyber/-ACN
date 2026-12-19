@@ -88,6 +88,36 @@
         </div>
       </div>
 
+      <div class="profile-card full" id="gps-location-card">
+        <div class="card-header">
+          <h3><i class="fas fa-location-crosshairs" style="color:#059669;"></i> Chỗ ở hiện tại & Định vị GPS</h3>
+          <span id="gpsNearbyBadge" style="font-size:12.5px;font-weight:700;color:#047857;background:#dcfce7;padding:4px 10px;border-radius:999px;">
+            <i class="fas fa-satellite"></i> Sẵn sàng định vị
+          </span>
+        </div>
+        <p style="font-size:13.5px;color:#64748b;margin-bottom:12px;">
+          Cung cấp chỗ ở hiện tại bằng GPS hoặc chọn trực tiếp trên bản đồ vệ tinh. Khi ứng tuyển, hệ thống sẽ tự động tính khoảng cách và hiển thị công ty trên vệ tinh xem có gần bạn hay không.
+        </p>
+        <div class="gps-profile-controls">
+          <input id="studentAddressInput" class="form-control" type="text" placeholder="Nhập chỗ ở hiện tại (VD: 475A Điện Biên Phủ, Bình Thạnh, TP.HCM)...">
+          <button type="button" id="btnGeocodeAddress" class="btn btn-outline"><i class="fas fa-magnifying-glass-location"></i> Tìm trên bản đồ</button>
+          <button type="button" id="btnDetectGPS" class="btn btn-primary"><i class="fas fa-location-crosshairs"></i> Định vị GPS tự động</button>
+        </div>
+        <div id="gpsStatusLine" class="gps-status-line">
+          <i class="fas fa-circle-info"></i> Chưa có tọa độ GPS. Hãy bấm <strong>Định vị GPS tự động</strong> hoặc nhấn vào bản đồ bên dưới để ghim chỗ ở hiện tại.
+        </div>
+        <div class="gps-map-wrap" style="height:310px;margin-top:10px;">
+          <div class="gps-map-layer-toggle" id="profileMapLayerToggle">
+            <button type="button" class="active" data-layer="satellite"><i class="fas fa-satellite"></i> Vệ tinh</button>
+            <button type="button" data-layer="street"><i class="fas fa-map"></i> Bản đồ</button>
+          </div>
+          <div id="studentProfileGpsMap" style="width:100%;height:100%;"></div>
+        </div>
+        <small style="display:block;margin-top:8px;color:#64748b;">
+          <i class="fas fa-hand-pointer"></i> Mẹo: Bạn có thể bấm trực tiếp lên bản đồ vệ tinh hoặc kéo ghim <strong>SV</strong> màu xanh để chọn chính xác vị trí chỗ ở của mình.
+        </small>
+      </div>
+
       <div class="profile-card full">
         <div class="card-header">
           <h3><i class="fas fa-code"></i> Kỹ năng</h3>
@@ -151,9 +181,161 @@
 
   <footer class="footer">
   </footer>
-  <script src="../css/js/data.js"></script>
+  <script src="../css/js/data.js?v=6"></script>
   <script src="../css/js/common.js?v=8"></script>
+  <script src="../css/js/gps-map.js?v=1"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=20"></script>
+  <script src="../css/js/portal.js?v=27"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.GPSMap) return;
+      GPSMap.injectStyles();
+
+      const addrInput = document.getElementById('studentAddressInput');
+      const statusEl = document.getElementById('gpsStatusLine');
+      const nearbyBadge = document.getElementById('gpsNearbyBadge');
+      const btnDetect = document.getElementById('btnDetectGPS');
+      const btnGeocode = document.getElementById('btnGeocodeAddress');
+      const mapEl = document.getElementById('studentProfileGpsMap');
+      if (!mapEl) return;
+
+      let mapApi = null;
+      let pin = null;
+
+      const syncAddressRow = address => {
+        document.querySelectorAll('.profile-card .info-row').forEach(row => {
+          const label = row.querySelector('span')?.textContent.trim();
+          if (label === 'Địa chỉ' && address) {
+            const strong = row.querySelector('strong');
+            if (strong) strong.textContent = address;
+          }
+        });
+      };
+
+      const renderLocationState = loc => {
+        if (!loc) return;
+        addrInput.value = loc.address || '';
+        syncAddressRow(loc.address);
+        const nearbyCount = (typeof DOANH_NGHIEP !== 'undefined' ? DOANH_NGHIEP : []).filter(c =>
+          Number.isFinite(c.Lat) && Number.isFinite(c.Lng) && GPSMap.haversineKm(loc.lat, loc.lng, c.Lat, c.Lng) <= 10
+        ).length;
+        nearbyBadge.innerHTML = `<i class="fas fa-building"></i> ${nearbyCount} công ty trong bán kính 10 km`;
+        statusEl.innerHTML = `<i class="fas fa-circle-check" style="color:#059669;"></i> Đã lưu chỗ ở: <strong>${escapeHTML(loc.address)}</strong> <span style="color:#64748b;">(${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}${loc.updatedAt ? ` · Cập nhật ${escapeHTML(loc.updatedAt)}` : ''})</span>`;
+
+        if (mapApi) {
+          const { L, map, studentIcon } = mapApi;
+          if (pin) {
+            pin.setLatLng([loc.lat, loc.lng]);
+          } else {
+            pin = L.marker([loc.lat, loc.lng], { icon: studentIcon, draggable: true }).addTo(map);
+            pin.on('dragend', async () => {
+              const pos = pin.getLatLng();
+              const rev = (await GPSMap.reverseGeocode(pos.lat, pos.lng)) || `Tọa độ (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)})`;
+              const saved = GPSMap.saveStudentLocation({ lat: pos.lat, lng: pos.lng, address: rev, source: 'map-drag' });
+              renderLocationState(saved);
+            });
+          }
+          pin.bindPopup(`<strong>Chỗ ở hiện tại của bạn</strong><br><small>${escapeHTML(loc.address)}</small>`).openPopup();
+          map.setView([loc.lat, loc.lng], 16);
+        }
+      };
+
+      const savedInit = GPSMap.getStudentLocation();
+      try {
+        mapApi = await GPSMap.mountSatelliteMap(mapEl, {
+          lat: savedInit ? savedInit.lat : 10.8019,
+          lng: savedInit ? savedInit.lng : 106.7145,
+          zoom: savedInit ? 16 : 13
+        });
+
+        document.querySelectorAll('#profileMapLayerToggle button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#profileMapLayerToggle button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            mapApi.setMode(btn.dataset.layer);
+          });
+        });
+
+        mapApi.map.on('click', async e => {
+          const { lat, lng } = e.latlng;
+          statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lấy địa chỉ tại vị trí bạn vừa chọn...';
+          const rev = (await GPSMap.reverseGeocode(lat, lng)) || `Tọa độ (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+          const saved = GPSMap.saveStudentLocation({ lat, lng, address: rev, source: 'map-click' });
+          renderLocationState(saved);
+        });
+
+        if (savedInit) {
+          renderLocationState(savedInit);
+        }
+        setTimeout(() => mapApi.map.invalidateSize(), 200);
+      } catch (err) {
+        mapEl.innerHTML = `<div style="color:#fff;padding:24px;text-align:center;">${escapeHTML(err.message)}</div>`;
+      }
+
+      btnDetect.addEventListener('click', async () => {
+        const oldHtml = btnDetect.innerHTML;
+        btnDetect.disabled = true;
+        btnDetect.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang định vị GPS...';
+        try {
+          const loc = await GPSMap.detectCurrentGPS();
+          const saved = GPSMap.saveStudentLocation(loc);
+          renderLocationState(saved);
+        } catch (err) {
+          statusEl.innerHTML = `<i class="fas fa-triangle-exclamation" style="color:#dc2626;"></i> ${escapeHTML(err.message)}`;
+        } finally {
+          btnDetect.disabled = false;
+          btnDetect.innerHTML = oldHtml;
+        }
+      });
+
+      const handleGeocode = async () => {
+        const q = addrInput.value.trim();
+        if (!q) return;
+        const oldHtml = btnGeocode.innerHTML;
+        btnGeocode.disabled = true;
+        btnGeocode.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tìm...';
+        try {
+          const found = await GPSMap.geocodeAddress(q);
+          if (!found) {
+            statusEl.innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#b45309;"></i> Không tìm thấy địa chỉ này. Hãy ghi rõ hơn (VD: Quận Bình Thạnh, TP. Hồ Chí Minh) hoặc bấm trực tiếp lên bản đồ.';
+          } else {
+            const saved = GPSMap.saveStudentLocation({ ...found, source: 'search' });
+            renderLocationState(saved);
+          }
+        } finally {
+          btnGeocode.disabled = false;
+          btnGeocode.innerHTML = oldHtml;
+        }
+      };
+
+      btnGeocode.addEventListener('click', handleGeocode);
+      addrInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleGeocode();
+        }
+      });
+    });
+  </script>
+  <style>
+    .gps-profile-controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto auto;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .gps-profile-controls .form-control { width: 100%; }
+    .gps-status-line {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #334155;
+    }
+    @media (max-width: 760px) {
+      .gps-profile-controls { grid-template-columns: 1fr; }
+    }
+  </style>
 </body>
 </html>

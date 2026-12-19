@@ -13,8 +13,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cb) cb.checked = true;
   }
 
+  document.querySelector('.sidebar')?.addEventListener('change', (e) => {
+    if (e.target.matches('.filter-lv, .filter-tinh, .filter-hinhthuc, #filter-luong')) {
+      applyFilter();
+    }
+  });
+
+  document.getElementById('reset-sidebar-filters')?.addEventListener('click', resetJobFilters);
+
   applyFilter();
 });
+
+function resetJobFilters() {
+  document.querySelectorAll('.filter-lv, .filter-tinh, .filter-hinhthuc').forEach(input => {
+    input.checked = false;
+  });
+  const salaryFilter = document.getElementById('filter-luong');
+  if (salaryFilter) salaryFilter.checked = false;
+  const sort = document.getElementById('sort-select');
+  if (sort) sort.value = 'moi';
+  if (location.search) history.replaceState(null, '', location.pathname);
+  applyFilter();
+}
 
 function applyFilter() {
   let jobs = getAllPortalJobs();
@@ -33,7 +53,7 @@ function applyFilter() {
     .some(value => String(value).toLocaleLowerCase('vi').includes(keyword)));
 
   const category = getQueryParam('linhvuc');
-  if (category && !/^\d+$/.test(category)) {
+  if (category && !/^\d+$/.test(category) && !lvChecked.length) {
     const normalizedCategory = category.toLocaleLowerCase('vi');
     const categoryIds = {
       'frontend developer': 1, 'backend developer': 1, 'fullstack developer': 1,
@@ -73,15 +93,5 @@ function applyFilter() {
     ? jobs.map(job => renderJobCard(job, matchScores.get(job.MaTin) ?? null)).join('')
     : `<div class="empty-state"><i class="fas fa-search"></i><h3>${sort === 'ai' ? 'Không còn tin đang tuyển phù hợp' : 'Không tìm thấy tin phù hợp'}</h3><button type="button" class="btn btn-primary" id="clear-job-filters">${sort === 'ai' ? 'Xem tin mới nhất' : 'Xóa bộ lọc'}</button></div>`;
 
-  document.getElementById('clear-job-filters')?.addEventListener('click', () => {
-    document.querySelectorAll('.filter-lv, .filter-tinh, .filter-hinhthuc').forEach(input => {
-      input.checked = false;
-    });
-    const salaryFilter = document.getElementById('filter-luong');
-    if (salaryFilter) salaryFilter.checked = false;
-    const sort = document.getElementById('sort-select');
-    if (sort) sort.value = 'moi';
-    if (location.search) history.replaceState(null, '', location.pathname);
-    applyFilter();
-  });
+  document.getElementById('clear-job-filters')?.addEventListener('click', resetJobFilters);
 }
