@@ -4337,17 +4337,50 @@
 
     const table = $('#lecturerApplicationTable');
     const renderApplications = () => {
-      table.innerHTML = applications.length ? applications.map(item => `<tr>
-        <td>${escapeHtml(item.TenUngVien || 'Nguyễn Văn A')}</td>
-        <td>${escapeHtml(item.TieuDe)}</td>
-        <td>${escapeHtml(item.TenDoanhNghiep)}</td>
-        <td>${item.Diem != null ? `${escapeHtml(item.Diem)}/100` : 'Chưa chấm AI'}</td>
-        <td>${renderStatusBadge(item.TrangThai)}</td>
-        <td>
-          <button class="btn btn-primary" data-lecturer-application-status="${item.MaDon}" data-next-status="DAT">Phê duyệt</button>
-          <button class="btn btn-outline" data-lecturer-application-status="${item.MaDon}" data-next-status="DA_XEM">Yêu cầu xem xét</button>
-        </td>
-      </tr>`).join('') : '<tr><td colspan="6">Chưa có đơn ứng tuyển để theo dõi.</td></tr>';
+      const mergedInterns = [];
+      const seenKeys = new Set();
+      (Array.isArray(trackingList) ? trackingList : []).forEach(item => {
+        const name = String(item.studentName || '').trim();
+        const company = String(item.company || '').trim();
+        const key = `${name.toLowerCase()}|${company.toLowerCase()}`;
+        if (!name || seenKeys.has(key)) return;
+        seenKeys.add(key);
+        const progress = Math.min(100, Math.max(0, Number(item.progress) || 0));
+        mergedInterns.push({
+          studentName: name,
+          studentCode: item.studentCode || '',
+          company: company || 'Doanh nghiệp',
+          position: item.position || 'Thực tập sinh CNTT',
+          period: item.startDate && item.endDate ? `${formatDate(item.startDate)} – ${formatDate(item.endDate)}` : 'Đang cập nhật',
+          progress,
+          done: progress >= 100
+        });
+      });
+      applications.filter(app => app.TrangThai === 'DAT').forEach(app => {
+        const name = String(app.TenUngVien || '').trim();
+        const company = String(app.TenDoanhNghiep || '').trim();
+        const key = `${name.toLowerCase()}|${company.toLowerCase()}`;
+        if (!name || seenKeys.has(key)) return;
+        seenKeys.add(key);
+        mergedInterns.push({
+          studentName: name,
+          studentCode: app.MaSV || '',
+          company: company || 'Doanh nghiệp',
+          position: app.TieuDe || 'Thực tập sinh CNTT',
+          period: app.NgayNop ? `Từ ${formatDate(app.NgayNop)}` : 'Đang cập nhật',
+          progress: 0,
+          done: false
+        });
+      });
+
+      table.innerHTML = mergedInterns.length ? mergedInterns.map(item => `<tr>
+        <td><strong>${escapeHtml(item.studentName)}</strong>${item.studentCode ? `<small>MSSV: ${escapeHtml(item.studentCode)}</small>` : ''}</td>
+        <td>${escapeHtml(item.company)}</td>
+        <td>${escapeHtml(item.position)}</td>
+        <td>${escapeHtml(item.period)}</td>
+        <td>${item.progress}%</td>
+        <td><span class="status-badge ${item.done ? 'status-dat' : 'status-phong_van'}">${item.done ? 'Đã hoàn thành' : 'Đang thực tập'}</span></td>
+      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Chưa có sinh viên đang hoặc đã thực tập tại doanh nghiệp.</td></tr>';
     };
     if (table) renderApplications();
 
