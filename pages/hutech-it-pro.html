@@ -131,26 +131,6 @@
           <button class="btn btn-outline" id="lecturerExportCsv"><i class="fas fa-download"></i> Xuất CSV</button>
         </div>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Sinh viên</th><th>Vị trí</th><th>Doanh nghiệp</th><th>Điểm AI</th><th>Trạng thái</th><th>Phê duyệt</th></tr></thead><tbody id="lecturerApplicationTable"></tbody></table></div>
-
-        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
-          <div class="panel-toolbar">
-            <div>
-              <h2><i class="fas fa-qrcode"></i> Theo dõi hàng tuần, Đánh giá & Cấp mã QR thực tập</h2>
-              <p class="tracking-subtitle">Theo dõi & nhận xét tiến độ hàng tuần, nhận kết quả đánh giá từ Doanh nghiệp, chấm điểm Giảng viên, sau đó tạo mã QR và gửi trực tiếp về tài khoản & email sinh viên.</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" id="lecturerCreateInternshipBtn"><i class="fas fa-plus"></i> Tạo kỳ thực tập</button>
-              <button type="button" class="btn btn-outline" id="lecturerQrRefresh"><i class="fas fa-rotate"></i> Làm mới</button>
-            </div>
-          </div>
-          <p id="lecturerQrStatus" style="margin:0 0 12px;font-size:13px;color:#047857;" hidden></p>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Sinh viên</th><th>Doanh nghiệp / Thời gian</th><th>Tiến độ hàng tuần</th><th>Đánh giá DN & GV</th><th>Mã QR & Thao tác</th></tr></thead>
-              <tbody id="lecturerQrTable"></tbody>
-            </table>
-          </div>
-        </div>
       </div>
 
       <div id="lecturerWeeklyReports" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
