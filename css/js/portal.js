@@ -373,9 +373,10 @@
 
     const hasSkill = reqSkill => {
       const key = normalizeSkill(reqSkill);
-      if (normCand.some(c => c === key || c.includes(key) || key.includes(c))) return true;
+      if (!key) return false;
+      if (normCand.some(c => c && (c === key || c.includes(key) || key.includes(c)))) return true;
       const aliases = skillAliases[key] || [];
-      if (aliases.some(a => normCand.some(c => c.includes(a)) || extraText.includes(a))) return true;
+      if (aliases.some(a => a && (normCand.some(c => c && c.includes(a)) || extraText.includes(a)))) return true;
       return extraText.includes(reqSkill.toLowerCase());
     };
 
@@ -695,25 +696,48 @@
     $('#aiQuickScanForm', overlay)?.addEventListener('submit', event => {
       event.preventDefault();
       const form = event.currentTarget;
-      const skills = form.skills.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      const candidateName = form.name.value.trim();
+      const rawSkills = form.skills.value.trim();
+      if (!candidateName) {
+        toast('Vui lòng nhập họ tên ứng viên.');
+        form.name.focus();
+        return;
+      }
+      if (!rawSkills) {
+        toast('Vui lòng nhập ít nhất 1 kỹ năng của ứng viên.');
+        form.skills.focus();
+        return;
+      }
+
+      const skills = rawSkills.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      const rawGpa = parseFloat(form.gpa.value);
+      const gpa = Number.isFinite(rawGpa) ? Math.max(0, Math.min(4, rawGpa)) : 0;
       const expText = form.exp.value.trim();
-      const hasCert = /(toeic|ielts|aws|google|azure|chứng chỉ|cert)/i.test(expText);
+      const certMatches = expText.match(/(toeic\s*\d*|ielts\s*[\d.]*|aws|google|azure|mos|jlpt|hsk|cisco|ccna|oracle|coursera|udemy|chứng chỉ|cert\w*)/gi) || [];
+      const uniqueCerts = [...new Set(certMatches.map(c => c.trim()))];
+
       const mockCandidate = {
-        TenUngVien: form.name.value.trim(),
-        GPA: Number(form.gpa.value) || 0,
+        TenUngVien: candidateName,
+        GPA: gpa,
         KyNang: skills,
         KinhNghiem: expText,
-        ChungChi: hasCert ? ['Chứng chỉ trong CV'] : []
+        ChungChi: uniqueCerts
       };
       const ai = aiReviewApplication(mockCandidate, job);
+      const recLabel = ai.recommendation === 'PHONG_VAN'
+        ? 'Đề xuất: Mời phỏng vấn'
+        : ai.recommendation === 'DA_XEM'
+          ? 'Đề xuất: Cần xem xét thêm'
+          : 'Đề xuất: Chưa phù hợp vị trí';
+      const requiredCount = (job.KyNang || []).length;
       const resultBox = $('#aiQuickScanResult', overlay);
       if (resultBox) {
         resultBox.innerHTML = `<article class="ai-candidate">
           <div class="ai-candidate-head">
             <div class="ai-candidate-identity">
-              <span class="ai-candidate-kicker">KẾT QUẢ QUÉT CV NHANH</span>
+              <span class="ai-candidate-kicker">KẾT QUẢ QUÉT CV NHANH · ${escapeHtml(recLabel.toUpperCase())}</span>
               <strong>${escapeHtml(mockCandidate.TenUngVien)}</strong>
-              <span>GPA: ${mockCandidate.GPA.toFixed(2)}/4.0 · ${skills.length} kỹ năng</span>
+              <span>GPA: ${mockCandidate.GPA.toFixed(2)}/4.0 · ${skills.length} kỹ năng khai báo${uniqueCerts.length ? ` · Chứng chỉ: ${escapeHtml(uniqueCerts.join(', '))}` : ''}</span>
             </div>
             <div class="ai-score-panel">
               <div class="ai-score ai-score-${ai.score >= 80 ? 'high' : ai.score >= 60 ? 'medium' : 'low'}">${ai.score}<small>/100</small></div>
@@ -722,8 +746,8 @@
           </div>
           <p class="ai-summary">${escapeHtml(ai.summary)}</p>
           <div class="ai-score-breakdown">
-            <div><span>Kỹ năng</span><strong>${ai.breakdown.skills}<small>/60</small></strong></div>
-            <div><span>GPA</span><strong>${ai.breakdown.gpa}<small>/15</small></strong></div>
+            <div><span>Kỹ năng (${ai.matched.length}/${requiredCount || skills.length})</span><strong>${ai.breakdown.skills}<small>/60</small></strong></div>
+            <div><span>GPA (${mockCandidate.GPA.toFixed(2)})</span><strong>${ai.breakdown.gpa}<small>/15</small></strong></div>
             <div><span>Kinh nghiệm</span><strong>${ai.breakdown.experience}<small>/15</small></strong></div>
             <div><span>Chứng chỉ</span><strong>${ai.breakdown.certificates}<small>/10</small></strong></div>
           </div>
@@ -739,7 +763,17 @@
             <summary><i class="fas fa-comments"></i> Gợi ý câu hỏi phỏng vấn từ AI (${ai.interviewQuestions.length})</summary>
             <ul>${ai.interviewQuestions.map(q => `<li>${escapeHtml(q)}</li>`).join('')}</ul>
           </details>
+          <div class="ai-actions">
+            <button type="button" class="btn btn-outline" id="aiQuickScanReset"><i class="fas fa-rotate-left"></i> Chấm CV khác</button>
+          </div>
         </article>`;
+        $('#aiQuickScanReset', resultBox)?.addEventListener('click', () => {
+          form.reset();
+          resultBox.innerHTML = '';
+          form.name.focus();
+        });
+        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        toast(`Đã chấm điểm AI cho ${mockCandidate.TenUngVien}: ${ai.score}/100 (${ai.level}).`);
       }
     });
   }
