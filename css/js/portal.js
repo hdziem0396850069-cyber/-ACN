@@ -3478,14 +3478,32 @@
           Profile: Profile && typeof Profile === 'object' && !Array.isArray(Profile) ? Profile : {}
         };
       });
-    let reports = read(reportKey, [
-      { id: 1, student: 'Nguyễn Văn A', title: 'Báo cáo thực tập tuần 1', due: '2026-10-12', status: 'CHO_DUYET', score: null },
-      { id: 2, student: 'Trần Thị B', title: 'Báo cáo tiến độ 1 tháng', due: '2026-10-15', status: 'CHO_DUYET', score: null },
-      { id: 3, student: 'Lê Minh C', title: 'Báo cáo tổng kết thực tập', due: '2026-10-18', status: 'DA_DUYET', score: 9.2 }
-    ]);
-    let notices = read(noticeKey, [
-      { id: 1, title: 'Hạn nộp báo cáo tuần', message: 'Sinh viên nộp báo cáo trước 17:00 thứ Sáu.', at: '2026-10-12' }
-    ]);
+    const legacyDemoStudents = new Set(['nguyễn văn a', 'trần thị b', 'lê minh c']);
+    const savedReportsRaw = read(reportKey, []);
+    const customReports = Array.isArray(savedReportsRaw)
+      ? savedReportsRaw.filter(r => r && !legacyDemoStudents.has(String(r.student || '').trim().toLowerCase()))
+      : [];
+    const realTracking = read('hutech.lecturerInternshipTracking', []);
+    const syncedFromTracking = (Array.isArray(realTracking) ? realTracking : []).map(item => {
+      const scoreVal = item.lecturerScore != null ? Number(item.lecturerScore) : (item.employerScore != null ? Number(item.employerScore) : null);
+      const hasScore = Number.isFinite(scoreVal);
+      return {
+        id: `trk-rep-${item.id || item.studentCode || item.studentName}`,
+        student: item.studentName || 'Sinh viên',
+        email: item.studentEmail || '',
+        title: `Báo cáo thực tập · ${item.position || 'Thực tập sinh'} (${item.company || 'Doanh nghiệp'})`,
+        due: item.endDate || new Date().toISOString().slice(0, 10),
+        status: hasScore ? 'DA_DUYET' : 'CHO_DUYET',
+        score: hasScore ? scoreVal : null,
+        comment: item.lecturerComment || item.employerComment || ''
+      };
+    });
+    const mergedReportMap = new Map();
+    syncedFromTracking.forEach(r => mergedReportMap.set(String(r.id), r));
+    customReports.forEach(r => mergedReportMap.set(String(r.id), r));
+    let reports = Array.from(mergedReportMap.values());
+    write(reportKey, reports);
+    let notices = read(noticeKey, []);
     const scoreValues = applications.map(item => Number(item.Diem)).filter(Number.isFinite);
     const averageScore = scoreValues.length ? Math.round(scoreValues.reduce((sum, score) => sum + score, 0) / scoreValues.length) : 0;
     const sets = {
