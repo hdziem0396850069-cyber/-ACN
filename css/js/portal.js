@@ -2257,8 +2257,48 @@
     const userTable = $('#adminUserTable');
     const applicationTable = $('#adminApplicationTable');
     if (!moderationTable || !userTable || !applicationTable) return;
+    const adminViewIds = ['adminDashboard', 'adminModeration', 'adminAccounts', 'adminApplications'];
+    const activateAdminView = (viewId, updateHash = false) => {
+      const targetId = adminViewIds.includes(viewId) ? viewId : 'adminDashboard';
+      adminViewIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = id !== targetId;
+      });
+      $$('.admin-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.adminView === targetId);
+      });
+      if (updateHash) {
+        history.replaceState(null, '', `${location.pathname}${location.search}#${targetId}`);
+      }
+    };
+    $$('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => activateAdminView(tab.dataset.adminView, true));
+    });
+    const syncAdminViewFromHash = () => {
+      const hashId = location.hash.slice(1);
+      activateAdminView(adminViewIds.includes(hashId) ? hashId : 'adminDashboard', false);
+    };
+    window.addEventListener('hashchange', syncAdminViewFromHash);
+    syncAdminViewFromHash();
+
     let users = read(PORTAL_KEYS.users, []);
     let applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
+    const syncApplicationsFromApi = async () => {
+      try {
+        const result = await apiRequest('/api/employer/applications');
+        if (Array.isArray(result.applications) && result.applications.length) {
+          const localApps = read(PORTAL_KEYS.applications, []);
+          const byId = new Map();
+          localApps.forEach(a => byId.set(String(a.MaDon), a));
+          result.applications.forEach(a => byId.set(String(a.MaDon), a));
+          applications = Array.from(byId.values());
+          write(PORTAL_KEYS.applications, applications);
+          render();
+        }
+      } catch {
+        // Fallback to localStorage data
+      }
+    };
     const renderStats = () => {
       users = read(PORTAL_KEYS.users, []);
       applications = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
@@ -2277,8 +2317,8 @@
       });
     };
     const renderModeration = () => {
-      const customJobs = read(PORTAL_KEYS.jobs, []);
-      const pending = customJobs.filter(job => job.TrangThai === 'CHO_DUYET');
+      const allJobsList = jobs();
+      const pending = allJobsList.filter(job => job.TrangThai === 'CHO_DUYET');
       const pendingCount = $('#adminPendingCount');
       if (pendingCount) pendingCount.textContent = `${pending.length} chờ duyệt`;
       moderationTable.innerHTML = pending.length ? pending.map(job => `<tr>
@@ -2286,7 +2326,7 @@
         <td><span class="badge-status cho-duyet">Chờ duyệt</span></td>
         <td><button class="btn btn-primary" data-admin-approve="${job.MaTin}">Duyệt</button>
           <button class="btn btn-outline" data-admin-reject="${job.MaTin}">Từ chối</button></td></tr>`).join('') :
-        '<tr><td colspan="4">Không có tin tuyển dụng chờ duyệt.</td></tr>';
+        '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px;">Không có tin tuyển dụng chờ duyệt.</td></tr>';
     };
     const renderUsers = () => {
       users = read(PORTAL_KEYS.users, []);
@@ -2313,12 +2353,13 @@
       const status = $('#adminApplicationStatus')?.value || 'ALL';
       const filtered = status === 'ALL' ? applications : applications.filter(item => item.TrangThai === status);
       applicationTable.innerHTML = filtered.length ? filtered.map(item => `<tr>
-        <td>${escapeHtml(item.TenUngVien || 'Nguyễn Văn A')}</td><td>${escapeHtml(item.TieuDe)}</td><td>${escapeHtml(item.TenDoanhNghiep)}</td>
+        <td>${escapeHtml(item.TenUngVien || 'Sinh viên')}</td><td>${escapeHtml(item.TieuDe)}</td><td>${escapeHtml(item.TenDoanhNghiep)}</td>
         <td>${item.Diem == null ? 'Chưa chấm' : `${escapeHtml(item.Diem)}/100`}</td><td>${renderStatusBadge(item.TrangThai)}</td>
       </tr>`).join('') : '<tr><td colspan="5">Không có đơn ứng tuyển phù hợp.</td></tr>';
     };
     const render = () => { renderStats(); renderModeration(); renderUsers(); renderApplications(); };
     render();
+    syncApplicationsFromApi();
     $('#adminUserSearch')?.addEventListener('input', renderUsers);
     $('#adminApplicationStatus')?.addEventListener('change', renderApplications);
     moderationTable.addEventListener('click', event => {

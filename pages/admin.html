@@ -33,7 +33,14 @@
   </div>
 
   <div class="container" style="padding:24px 16px;">
-    <div class="stats-grid admin-grid role-nav-anchor" id="adminDashboard">
+    <div class="admin-tabs" aria-label="Chức năng quản trị">
+      <button type="button" class="admin-tab active" data-admin-view="adminDashboard"><i class="fas fa-chart-line"></i> Tổng quan</button>
+      <button type="button" class="admin-tab" data-admin-view="adminModeration"><i class="fas fa-clipboard-check"></i> Kiểm duyệt tin</button>
+      <button type="button" class="admin-tab" data-admin-view="adminAccounts"><i class="fas fa-users-cog"></i> Quản lý tài khoản</button>
+      <button type="button" class="admin-tab" data-admin-view="adminApplications"><i class="fas fa-file-alt"></i> Đơn ứng tuyển</button>
+    </div>
+
+    <div class="stats-grid admin-grid role-nav-anchor admin-view" id="adminDashboard">
       <div class="stat-card">
         <i class="fas fa-user-graduate"></i>
         <div><strong data-admin-stat="students">0</strong><span>Sinh viên</span></div>
@@ -52,7 +59,7 @@
       </div>
     </div>
 
-    <div class="dashboard-panel role-nav-anchor" id="adminModeration">
+    <div class="dashboard-panel role-nav-anchor admin-view" id="adminModeration" hidden>
       <div class="admin-toolbar"><h3>Kiểm duyệt tin tuyển dụng</h3><span id="adminPendingCount" class="badge-status cho-duyet"></span></div>
       <table class="data-table">
         <thead>
@@ -67,13 +74,13 @@
       </table>
     </div>
 
-    <div class="dashboard-panel role-nav-anchor" id="adminAccounts">
+    <div class="dashboard-panel role-nav-anchor admin-view" id="adminAccounts" hidden>
       <div class="admin-toolbar"><h3>Quản lý tài khoản</h3><input id="adminUserSearch" name="search_admin_users" class="form-control" type="search" autocomplete="off" placeholder="Tìm theo tên hoặc email"></div>
       <div class="admin-toolbar admin-user-actions"><span id="adminUserCount"></span><button class="btn btn-outline" id="adminExportUsers"><i class="fas fa-file-pdf"></i> Xuất PDF</button></div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Người dùng</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminUserTable"></tbody></table></div>
     </div>
 
-    <div class="dashboard-panel role-nav-anchor" id="adminApplications">
+    <div class="dashboard-panel role-nav-anchor admin-view" id="adminApplications" hidden>
       <div class="admin-toolbar"><h3>Giám sát đơn ứng tuyển</h3>
         <select id="adminApplicationStatus" class="form-control" aria-label="Lọc đơn ứng tuyển">
           <option value="ALL">Tất cả trạng thái</option>
@@ -85,6 +92,10 @@
   </div>
 
   <style>
+    .admin-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:16px;background:#fff;border:1px solid var(--border);margin-bottom:20px;box-shadow:0 4px 14px rgba(15,23,42,0.04)}
+    .admin-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:#475467;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s ease}
+    .admin-tab:hover{background:#f8fafc;color:#0f172a}
+    .admin-tab.active{background:#ecfdf5;border-color:rgba(16,185,129,0.35);color:#047857}
     .admin-grid { margin-bottom: 24px; }
     .dashboard-panel {
       background: white; border: 1px solid var(--border); border-radius: 20px;
@@ -107,6 +118,6 @@
   <script src="../css/js/data.js"></script>
   <script src="../css/js/common.js?v=12"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=26"></script>
+  <script src="../css/js/portal.js?v=40"></script>
 </body>
 </html>
