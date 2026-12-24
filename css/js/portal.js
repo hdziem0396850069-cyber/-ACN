@@ -483,6 +483,18 @@
         </article>`).join('');
     };
 
+    const allSystemApps = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
+    const knownCandidates = [];
+    const seenCandidateNames = new Set();
+    for (const app of [...directApps, ...allSystemApps]) {
+      const name = String(app?.TenUngVien || '').trim();
+      const key = name.toLowerCase().replace(/\s+/g, ' ');
+      if (name && !seenCandidateNames.has(key)) {
+        seenCandidateNames.add(key);
+        knownCandidates.push(app);
+      }
+    }
+
     const overlay = document.createElement('div');
     overlay.className = 'portal-modal';
     overlay.innerHTML = `<section class="portal-dialog ai-review-dialog" role="dialog" aria-modal="true" aria-label="Xét duyệt CV bằng AI">
@@ -524,7 +536,7 @@
           <p class="ai-disclaimer"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Dán nội dung CV hoặc nhập kỹ năng của ứng viên bất kỳ để AI chấm điểm độ phù hợp với vị trí <strong>${escapeHtml(job.TieuDe)}</strong> ngay lập tức.</p>
           <form id="aiQuickScanForm" class="ai-scan-form">
             <div class="ai-scan-grid">
-              <div><label>Họ tên ứng viên</label><input class="form-control" name="name" type="text" placeholder="VD: Nguyễn Minh Khoa" required></div>
+              <div><label>Họ tên ứng viên</label><input class="form-control" name="name" type="text" list="aiQuickScanCandidates" autocomplete="off" placeholder="Nhập hoặc chọn tên ứng viên..." required><datalist id="aiQuickScanCandidates">${knownCandidates.map(c => `<option value="${escapeHtml(c.TenUngVien)}"></option>`).join('')}</datalist></div>
               <div><label>GPA (thang 4.0)</label><input class="form-control" name="gpa" type="number" step="0.01" min="0" max="4" value="3.35"></div>
             </div>
             <div><label>Kỹ năng (ngăn cách bởi dấu phẩy)</label><input class="form-control" name="skills" type="text" placeholder="VD: ${(job.KyNang || ['JavaScript', 'Git']).join(', ')}" required></div>
@@ -692,6 +704,31 @@
         }
       }
     });
+
+    const quickScanForm = $('#aiQuickScanForm', overlay);
+    if (quickScanForm) {
+      let lastAutofilledKey = '';
+      const autofillCandidateByName = () => {
+        const typedKey = quickScanForm.name.value.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (!typedKey || typedKey === lastAutofilledKey) return;
+        const matched = knownCandidates.find(c => String(c.TenUngVien || '').trim().toLowerCase().replace(/\s+/g, ' ') === typedKey);
+        if (!matched) return;
+        lastAutofilledKey = typedKey;
+        if (matched.GPA !== undefined && matched.GPA !== null && matched.GPA !== '') {
+          quickScanForm.gpa.value = Number(matched.GPA).toFixed(2);
+        }
+        const skillList = Array.isArray(matched.KyNang) ? matched.KyNang.filter(Boolean) : [];
+        quickScanForm.skills.value = skillList.join(', ');
+        const expParts = [];
+        if (matched.KinhNghiem) expParts.push(String(matched.KinhNghiem).trim());
+        const certs = Array.isArray(matched.ChungChi) ? matched.ChungChi.filter(Boolean) : [];
+        if (certs.length) expParts.push(`Chứng chỉ: ${certs.join(', ')}`);
+        quickScanForm.exp.value = expParts.join('\n');
+        toast(`Đã tự động điền thông tin hồ sơ của ${matched.TenUngVien}.`);
+      };
+      quickScanForm.name.addEventListener('input', autofillCandidateByName);
+      quickScanForm.name.addEventListener('change', autofillCandidateByName);
+    }
 
     $('#aiQuickScanForm', overlay)?.addEventListener('submit', event => {
       event.preventDefault();
