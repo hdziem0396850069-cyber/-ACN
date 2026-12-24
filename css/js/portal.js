@@ -352,6 +352,53 @@
     }
   }
 
+  function extractTextFromCvDataUrl(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== 'string') return '';
+    try {
+      const commaIdx = dataUrl.indexOf(',');
+      if (commaIdx < 0) return '';
+      const b64 = dataUrl.slice(commaIdx + 1);
+      const binary = atob(b64);
+      // Extract readable ASCII/UTF-8 text segments from PDF/DOCX/TXT binary
+      const chunks = binary.match(/[A-Za-z0-9À-ỹ+#._@/:,\-\s]{4,}/g) || [];
+      return chunks.join(' ').replace(/\s+/g, ' ').slice(0, 20000);
+    } catch {
+      return '';
+    }
+  }
+
+  function parseCvTextMetadata(cvText) {
+    const text = String(cvText || '');
+    if (!text.trim()) return { skills: [], gpa: 0, experience: '', certificates: [] };
+    const knownSkills = [
+      'JavaScript', 'TypeScript', 'ReactJS', 'React', 'Vue', 'Angular', 'Next.js',
+      'HTML/CSS', 'HTML', 'CSS', 'Tailwind', 'Bootstrap',
+      'Node.js', 'Express', 'Java', 'Spring Boot', 'Python', 'Django', 'FastAPI',
+      'C#', '.NET', 'ASP.NET', 'PHP', 'Laravel', 'Go', 'C++',
+      'SQL', 'MySQL', 'PostgreSQL', 'SQL Server', 'MongoDB', 'Redis',
+      'Power BI', 'Tableau', 'Excel', 'Pandas', 'NumPy', 'Machine Learning', 'AI',
+      'Flutter', 'React Native', 'Swift', 'Kotlin', 'Android', 'iOS',
+      'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Linux', 'CI/CD',
+      'Git', 'Figma', 'UI/UX', 'QA', 'Tester', 'Selenium', 'Cypress', 'Playwright', 'Postman'
+    ];
+    const lower = text.toLowerCase();
+    const skills = knownSkills.filter(sk => {
+      const escaped = sk.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^a-z0-9+#.])${escaped}([^a-z0-9+#.]|$)`, 'i').test(lower);
+    });
+    const gpaMatch = text.match(/gpa\s*[:\-]?\s*([0-4](?:[.,]\d{1,2})?)/i);
+    const gpa = gpaMatch ? Math.min(4, Math.max(0, Number(gpaMatch[1].replace(',', '.')))) : 0;
+    const hasExp = /(kinh nghiệm|experience|dự án|project|thực tập|intern|developer|engineer|analyst)/i.test(text);
+    const certMatches = text.match(/(toeic\s*\d*|ielts\s*[\d.]*|aws\s*\w*|google\s*\w*|azure\s*\w*|mos|jlpt\s*n?\d|hsk\s*\d|cisco|ccna|oracle|coursera|udemy|chứng chỉ)/gi) || [];
+    const certificates = [...new Set(certMatches.map(c => c.trim()))];
+    return {
+      skills,
+      gpa,
+      experience: hasExp ? 'Có đề cập kinh nghiệm / dự án trong CV' : '',
+      certificates
+    };
+  }
+
   function aiReviewApplication(application, job) {
     const normalizeSkill = s => String(s || '').trim().toLowerCase().replace(/[^a-z0-9+#.]/g, '');
     const skillAliases = {
@@ -366,9 +413,14 @@
       'c#': ['c#', 'csharp', 'dotnet', '.net', 'aspnet'],
       git: ['git', 'github', 'gitlab']
     };
+    const cvExtractedText = extractTextFromCvDataUrl(application.CVFileData);
+    const cvMeta = parseCvTextMetadata(cvExtractedText);
     const required = (job?.KyNang || []).map(skill => String(skill));
-    const candidateSkills = (application.KyNang || []).map(skill => String(skill));
-    const extraText = `${application.CV || ''} ${application.KinhNghiem || ''} ${application.LoiNhan || ''}`.toLowerCase();
+    const candidateSkills = [
+      ...(Array.isArray(application.KyNang) ? application.KyNang : []),
+      ...cvMeta.skills
+    ].map(skill => String(skill));
+    const extraText = `${cvExtractedText} ${application.KinhNghiem || ''} ${application.LoiNhan || ''}`.toLowerCase();
     const normCand = candidateSkills.map(normalizeSkill);
 
     const hasSkill = reqSkill => {
@@ -382,12 +434,13 @@
 
     const matched = required.filter(hasSkill);
     const missing = required.filter(skill => !hasSkill(skill));
-    const matchRatio = required.length ? matched.length / required.length : 0.7;
-    const gpa = Number(application.GPA || 0);
+    const matchRatio = required.length ? matched.length / required.length : 0;
+    const gpa = Number(application.GPA || cvMeta.gpa || 0);
     const gpaScore = gpa >= 3.2 ? 15 : gpa >= 2.8 ? 12 : gpa >= 2.5 ? 10 : gpa > 0 ? 5 : 0;
-    const expText = String(application.KinhNghiem || '').trim();
-    const experience = expText && !/không có/i.test(expText) ? 15 : 5;
-    const certificateScore = (application.ChungChi || []).length ? 10 : 0;
+    const expText = String(application.KinhNghiem || cvMeta.experience || '').trim();
+    const experience = expText && !/không có/i.test(expText) ? 15 : 0;
+    const certs = (Array.isArray(application.ChungChi) && application.ChungChi.length) ? application.ChungChi : cvMeta.certificates;
+    const certificateScore = certs.length ? 10 : 0;
     const skillScore = Math.round(matchRatio * 60);
     const score = Math.max(0, Math.min(100, skillScore + gpaScore + experience + certificateScore));
     const level = score >= 80 ? 'Rất phù hợp' : score >= 60 ? 'Cần xem xét' : 'Chưa phù hợp';
@@ -1028,7 +1081,7 @@
       const personal = profile['Thông tin cá nhân'] || {};
       const skills = Array.isArray(profile['Kỹ năng']) && profile['Kỹ năng'].length
         ? profile['Kỹ năng']
-        : ['JavaScript', 'ReactJS', 'SQL', 'Git'];
+        : [];
       openForm('Nộp đơn ứng tuyển nhanh', [
         {
           name: 'jobId',
@@ -1047,8 +1100,12 @@
       ], async values => {
         const job = allJobs.find(j => String(j.MaTin) === String(values.jobId)) || allJobs[0];
         if (!job) return;
-        const gpaMatch = String(personal.field3 || '3.2').match(/(\d+(?:[.,]\d+)?)/);
-        const gpa = gpaMatch ? Number(gpaMatch[1].replace(',', '.')) : 3.2;
+        const cvMeta = parseCvTextMetadata(extractTextFromCvDataUrl(values.cvFileData));
+        const gpaMatch = String(personal.field3 || '').match(/(\d+(?:[.,]\d+)?)/);
+        const gpa = cvMeta.gpa || (gpaMatch ? Number(gpaMatch[1].replace(',', '.')) : 0);
+        const finalSkills = cvMeta.skills.length ? cvMeta.skills : skills;
+        const finalExperience = cvMeta.experience || (Array.isArray(profile['Kinh nghiệm']) && profile['Kinh nghiệm'].length ? profile['Kinh nghiệm'].join('; ') : '');
+        const finalCertificates = cvMeta.certificates.length ? cvMeta.certificates : (Array.isArray(profile['Chứng chỉ']) ? profile['Chứng chỉ'] : []);
         const attachedName = values.cvFileName || `CV_${(personal.fullName || user.name || 'SinhVien').replace(/\s+/g, '_')}.pdf`;
         const payload = {
           jobId: job.MaTin,
@@ -1058,10 +1115,10 @@
           cvFileType: values.cvFileType || null,
           cvFileData: values.cvFileData || null,
           letter: (values.letter || '').trim(),
-          skills,
+          skills: finalSkills,
           gpa,
-          experience: Array.isArray(profile['Kinh nghiệm']) ? profile['Kinh nghiệm'].join('; ') : 'Dự án học thuật CNTT HUTECH',
-          certificates: Array.isArray(profile['Chứng chỉ']) ? profile['Chứng chỉ'] : ['TOEIC 700']
+          experience: finalExperience,
+          certificates: finalCertificates
         };
         let createdApp = null;
         try {
@@ -1238,20 +1295,20 @@
         { name: 'letter', label: 'Lời nhắn / Thư ứng tuyển gửi nhà tuyển dụng', type: 'textarea', required: false, value: generatedCoverLetter }
       ], async values => {
         const attachedCVName = values.cvFileName || 'CV_SinhVien.pdf';
-        const cvSkills = attachedCVName.includes('Frontend')
-          ? ['JavaScript', 'ReactJS', 'HTML/CSS', 'Git']
-          : ['JavaScript', 'ReactJS', 'Node.js', 'SQL', 'Git'];
+        const cvMeta = parseCvTextMetadata(extractTextFromCvDataUrl(values.cvFileData));
         const profile = read(PORTAL_KEYS.profile, {});
         const personal = profile['Thông tin cá nhân'] || {};
-        const profileSkills = Array.isArray(profile['Kỹ năng']) && profile['Kỹ năng'].length ? profile['Kỹ năng'] : cvSkills;
-        const gpaMatch = String(personal.field3 || '3.2').match(/(\d+(?:[.,]\d+)?)/);
-        const gpa = gpaMatch ? Number(gpaMatch[1].replace(',', '.')) : 3.2;
-        const experience = Array.isArray(profile['Kinh nghiệm']) && profile['Kinh nghiệm'].length
+        const profileSkills = cvMeta.skills.length
+          ? cvMeta.skills
+          : (Array.isArray(profile['Kỹ năng']) && profile['Kỹ năng'].length ? profile['Kỹ năng'] : []);
+        const gpaMatch = String(personal.field3 || '').match(/(\d+(?:[.,]\d+)?)/);
+        const gpa = cvMeta.gpa || (gpaMatch ? Number(gpaMatch[1].replace(',', '.')) : 0);
+        const experience = cvMeta.experience || (Array.isArray(profile['Kinh nghiệm']) && profile['Kinh nghiệm'].length
           ? profile['Kinh nghiệm'].join('; ')
-          : 'Dự án học thuật CNTT HUTECH';
-        const certificates = Array.isArray(profile['Chứng chỉ']) && profile['Chứng chỉ'].length
-          ? profile['Chứng chỉ']
-          : ['TOEIC 750', 'Google IT Support'];
+          : '');
+        const certificates = cvMeta.certificates.length
+          ? cvMeta.certificates
+          : (Array.isArray(profile['Chứng chỉ']) && profile['Chứng chỉ'].length ? profile['Chứng chỉ'] : []);
         let createdApp = null;
         try {
           const result = await apiRequest('/api/student/applications', {
