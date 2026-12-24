@@ -415,11 +415,7 @@
   function showAICandidateReview(job, applications) {
     $('.portal-modal')?.remove();
     const directApps = Array.isArray(applications) ? applications : [];
-    const fallbackPool = !directApps.length
-      ? read(PORTAL_KEYS.applications, DON_UNG_TUYEN).map(app => ({ ...app, _suggested: true }))
-      : [];
-    const sourceApps = directApps.length ? directApps : fallbackPool;
-    const ranked = sourceApps
+    const ranked = directApps
       .map(application => ({ application, ai: aiReviewApplication(application, job) }))
       .sort((a, b) => b.ai.score - a.ai.score);
 
@@ -434,6 +430,9 @@
         if (filterTier === 'LOW') return ai.score < 60;
         return true;
       });
+      if (!ranked.length) {
+        return '<div class="ai-empty-state"><i class="fas fa-user-group" aria-hidden="true"></i><strong>Chưa có ứng viên nào ứng tuyển vị trí này</strong><span>Khi có sinh viên nộp đơn, AI sẽ tự động phân tích và xếp hạng hồ sơ tại đây. Bạn cũng có thể dùng tab Quét & chấm điểm CV nhanh.</span></div>';
+      }
       if (!visible.length) {
         return '<div class="ai-empty-state"><i class="fas fa-user-group" aria-hidden="true"></i><strong>Không có ứng viên ở mức điểm này</strong><span>Thử chọn bộ lọc khác hoặc dùng tab Phân tích CV nhanh.</span></div>';
       }
@@ -501,7 +500,7 @@
         </div>
 
         <div data-ai-pane="candidates">
-          ${!directApps.length ? '<p class="ai-disclaimer"><i class="fas fa-sparkles" aria-hidden="true"></i> Vị trí này chưa có đơn nộp trực tiếp. AI tự động quét và xếp hạng các ứng viên tiềm năng trong hệ thống theo bộ kỹ năng của vị trí.</p>' : '<p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Điểm tham khảo theo kỹ năng (60), GPA (15), kinh nghiệm (15) và chứng chỉ (10). AI gợi ý câu hỏi phỏng vấn nhưng không tự quyết định thay doanh nghiệp.</p>'}
+          ${!directApps.length ? '<p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Vị trí này chưa có ứng viên nào nộp đơn. Khi có hồ sơ ứng tuyển, AI sẽ tự động chấm điểm và xếp hạng tại đây.</p>' : '<p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Điểm tham khảo theo kỹ năng (60), GPA (15), kinh nghiệm (15) và chứng chỉ (10). AI gợi ý câu hỏi phỏng vấn nhưng không tự quyết định thay doanh nghiệp.</p>'}
           <div class="ai-kpi-strip">
             <div><strong>${ranked.length}</strong><span>Hồ sơ phân tích</span></div>
             <div><strong>${highCount}</strong><span>Rất phù hợp (≥80)</span></div>
