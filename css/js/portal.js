@@ -498,10 +498,6 @@
               <strong>${escapeHtml(application.TenUngVien || 'Ứng viên')}</strong>
               <span>${escapeHtml(application.EmailUngVien || application.CV || 'Thông tin liên hệ chưa cập nhật')}</span>
             </div>
-            <div class="ai-score-panel">
-              <div class="ai-score ai-score-${ai.score >= 80 ? 'high' : ai.score >= 60 ? 'medium' : 'low'}">${ai.score}<small>/100</small></div>
-              <span>${escapeHtml(ai.level)}</span>
-            </div>
           </div>
           <div class="ai-candidate-meta">
             <span><i class="fas fa-briefcase" aria-hidden="true"></i> ${escapeHtml(application.TieuDe || job.TieuDe)}</span>
@@ -567,11 +563,10 @@
 
         <div data-ai-pane="candidates">
           ${!directApps.length ? '<p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Vị trí này chưa có ứng viên nào nộp đơn. Khi có hồ sơ ứng tuyển, AI sẽ tự động chấm điểm và xếp hạng tại đây.</p>' : '<p class="ai-disclaimer"><i class="fas fa-circle-info" aria-hidden="true"></i> Điểm tham khảo theo kỹ năng (60), GPA (15), kinh nghiệm (15) và chứng chỉ (10). AI gợi ý câu hỏi phỏng vấn nhưng không tự quyết định thay doanh nghiệp.</p>'}
-          <div class="ai-kpi-strip">
+          <div class="ai-kpi-strip" style="grid-template-columns:repeat(3,1fr);">
             <div><strong>${ranked.length}</strong><span>Hồ sơ phân tích</span></div>
             <div><strong>${highCount}</strong><span>Rất phù hợp (≥80)</span></div>
             <div><strong>${medCount}</strong><span>Cần xem xét (60-79)</span></div>
-            <div><strong>${avgScore}/100</strong><span>Điểm AI TB</span></div>
           </div>
           <div class="ai-filter-bar">
             <div class="ai-filter-pills">
@@ -580,7 +575,6 @@
               <button type="button" class="ai-pill" data-ai-filter="MEDIUM">Cần xem xét (${medCount})</button>
               <button type="button" class="ai-pill" data-ai-filter="LOW">Chưa phù hợp (${ranked.length - highCount - medCount})</button>
             </div>
-            ${highCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="aiBatchApprove"><i class="fas fa-bolt"></i> Duyệt nhanh ${highCount} UV ≥80đ</button>` : ''}
           </div>
           <div class="ai-candidate-list" id="aiCandidateList">${renderCandidateCards('ALL')}</div>
         </div>
