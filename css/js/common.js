@@ -186,9 +186,8 @@ const ROLE_NAVIGATION = {
     label: 'Chức năng sinh viên',
     links: [
       ['Việc làm', 'fa-solid fa-magnifying-glass', 'viec-lam.html'],
-      ['Tạo CV', 'fa-solid fa-file-circle-plus', 'cv.html'],
       ['Hồ sơ', 'fa-solid fa-user', 'ho-so.html'],
-      ['Đơn ứng tuyển', 'fa-solid fa-file-signature', 'ung-tuyen.html'],
+      ['Ứng tuyển & Quản lý CV', 'fa-solid fa-file-signature', 'ung-tuyen.html'],
       ['Giấy xác nhận thực tập', 'fa-solid fa-certificate', 'giay-xac-nhan.html'],
       ['Tin đã lưu', 'fa-solid fa-heart', 'yeu-thich.html']
     ]

@@ -73,8 +73,12 @@
       if (user?.email) {
         keysToSync.push(`${profileBaseKey}.${encodeURIComponent(user.email.trim().toLowerCase())}`);
       }
+      const sharedProfile = safeParse(localStorage.getItem(profileBaseKey), {}) || {};
       keysToSync.forEach(pKey => {
-        const profile = safeParse(localStorage.getItem(pKey), {}) || {};
+        const existing = safeParse(localStorage.getItem(pKey), null);
+        const profile = (existing && typeof existing === 'object' && Object.keys(existing).length > 0)
+          ? existing
+          : { ...sharedProfile };
         if (!profile['Thông tin cá nhân'] || typeof profile['Thông tin cá nhân'] !== 'object') {
           profile['Thông tin cá nhân'] = {};
         }

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="gEmerald" cx="14%" cy="12%" r="48%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#059669" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gSky" cx="88%" cy="18%" r="44%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#0284c7" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gTeal" cx="78%" cy="86%" r="46%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.13"/>
+      <stop offset="60%" stop-color="#0d9488" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gIndigo" cx="16%" cy="88%" r="40%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.04"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#0f172a" fill-opacity="0.045"/>
+    </pattern>
+  </defs>
+
+  <!-- Base subtle dot matrix -->
+  <rect width="1920" height="1080" fill="url(#dotGrid)"/>
+
+  <!-- Soft ambient aurora glows -->
+  <rect width="1920" height="1080" fill="url(#gEmerald)"/>
+  <rect width="1920" height="1080" fill="url(#gSky)"/>
+  <rect width="1920" height="1080" fill="url(#gTeal)"/>
+  <rect width="1920" height="1080" fill="url(#gIndigo)"/>
+
+  <!-- Flowing architectural silk curves -->
+  <g fill="none" stroke="url(#lineGrad)" stroke-width="1.4">
+    <path d="M-80 260 C 320 120, 640 420, 1080 280 C 1420 170, 1680 260, 2000 140"/>
+    <path d="M-80 310 C 340 175, 670 465, 1110 325 C 1450 215, 1700 305, 2000 190" stroke-opacity="0.7"/>
+    <path d="M-80 820 C 360 680, 740 940, 1180 790 C 1500 680, 1740 760, 2000 640" stroke-opacity="0.8"/>
+    <path d="M-80 870 C 380 735, 760 990, 1210 840 C 1520 735, 1760 810, 2000 695" stroke-opacity="0.5"/>
+  </g>
+
+  <!-- Subtle geometric orbital rings (top-right & bottom-left) -->
+  <g fill="none" stroke="#059669" stroke-opacity="0.065" stroke-width="1.2">
+    <circle cx="1680" cy="180" r="180"/>
+    <circle cx="1680" cy="180" r="270" stroke-dasharray="6 10"/>
+    <circle cx="1680" cy="180" r="360" stroke-opacity="0.04"/>
+  </g>
+  <g fill="none" stroke="#0284c7" stroke-opacity="0.06" stroke-width="1.2">
+    <circle cx="210" cy="910" r="160"/>
+    <circle cx="210" cy="910" r="245" stroke-dasharray="5 9"/>
+  </g>
+
+  <!-- Subtle floating tech nodes -->
+  <g fill="#059669" fill-opacity="0.14">
+    <circle cx="340" cy="215" r="3.5"/>
+    <circle cx="1080" cy="280" r="4"/>
+    <circle cx="1540" cy="220" r="3"/>
+    <circle cx="760" cy="835" r="3.5"/>
+    <circle cx="1480" cy="730" r="4"/>
+  </g>
+</svg>

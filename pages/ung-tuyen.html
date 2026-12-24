@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đơn ứng tuyển | ANDIEM Intern</title>
+  <title>Ứng tuyển & Quản lý CV | ANDIEM Intern</title>
   <link rel="icon" type="image/svg+xml" href="../assets/brand-logo.svg">
   <link rel="stylesheet" href="../css/style.css?v=7">
   <link rel="stylesheet" href="../css/depth-theme.css">
@@ -19,7 +19,7 @@
       <nav class="nav-main">
         <a href="viec-lam.html" class="nav-item">Việc làm</a>
         <a href="ho-so.html" class="nav-item">Hồ sơ</a>
-        <a href="ung-tuyen.html" class="nav-item active">Ứng tuyển</a>
+        <a href="ung-tuyen.html" class="nav-item active">Ứng tuyển &amp; CV</a>
         <a href="cong-ty.html" class="nav-item">Công ty</a>
       </nav>
       <div class="header-right">
@@ -33,69 +33,156 @@
   </header>
 
   <div class="page-header">
-    <div class="container">
-      <h1>Đơn ứng tuyển của tôi</h1>
+    <div class="container page-header-flex">
+      <div>
+        <h1>Ứng tuyển &amp; Quản lý CV</h1>
+        <p style="margin:4px 0 0;font-size:13.5px;">Theo dõi tiến độ đơn ứng tuyển, quản lý kho CV và kiểm tra mức độ phù hợp bằng AI trong cùng một giao diện.</p>
+      </div>
+      <div class="workspace-switcher" role="tablist" aria-label="Chuyển đổi khu vực làm việc">
+        <button type="button" class="ws-tab active" role="tab" aria-selected="true" data-ws-tab="applications">
+          <i class="fas fa-file-signature"></i> Đơn ứng tuyển
+        </button>
+        <button type="button" class="ws-tab" role="tab" aria-selected="false" data-ws-tab="cv">
+          <i class="fas fa-file-pdf"></i> Quản lý CV &amp; AI
+        </button>
+      </div>
     </div>
   </div>
 
   <main class="container applications-page">
-    <section class="application-stats" aria-label="Tổng quan đơn ứng tuyển">
-      <article class="application-stat">
-        <span class="application-stat-icon"><i class="fas fa-file-lines"></i></span>
-        <div><span>Tổng đơn</span><strong data-app-stat="total">0</strong></div>
-      </article>
-      <article class="application-stat">
-        <span class="application-stat-icon application-stat-icon--amber"><i class="fas fa-hourglass-half"></i></span>
-        <div><span>Đang xử lý</span><strong data-app-stat="pending">0</strong></div>
-      </article>
-      <article class="application-stat">
-        <span class="application-stat-icon application-stat-icon--blue"><i class="fas fa-calendar-check"></i></span>
-        <div><span>Phỏng vấn</span><strong data-app-stat="interview">0</strong></div>
-      </article>
-      <article class="application-stat">
-        <span class="application-stat-icon application-stat-icon--violet"><i class="fas fa-circle-check"></i></span>
-        <div><span>Đã có kết quả</span><strong data-app-stat="result">0</strong></div>
-      </article>
-    </section>
+    <!-- TAB 1: ĐƠN ỨNG TUYỂN -->
+    <div id="ws-panel-applications" class="ws-panel active">
+      <section class="application-stats" aria-label="Tổng quan đơn ứng tuyển">
+        <article class="application-stat">
+          <span class="application-stat-icon"><i class="fas fa-file-lines"></i></span>
+          <div><span>Tổng đơn</span><strong data-app-stat="total">0</strong></div>
+        </article>
+        <article class="application-stat">
+          <span class="application-stat-icon application-stat-icon--amber"><i class="fas fa-hourglass-half"></i></span>
+          <div><span>Đang xử lý</span><strong data-app-stat="pending">0</strong></div>
+        </article>
+        <article class="application-stat">
+          <span class="application-stat-icon application-stat-icon--blue"><i class="fas fa-calendar-check"></i></span>
+          <div><span>Phỏng vấn</span><strong data-app-stat="interview">0</strong></div>
+        </article>
+        <article class="application-stat">
+          <span class="application-stat-icon application-stat-icon--violet"><i class="fas fa-circle-check"></i></span>
+          <div><span>Đã có kết quả</span><strong data-app-stat="result">0</strong></div>
+        </article>
+      </section>
 
-    <section class="application-list-section" aria-label="Danh sách đơn ứng tuyển">
-      <div class="application-list-heading">
-        <div class="application-tools-left">
-          <input id="appSearchInput" name="search_applications" class="form-control" type="search" autocomplete="off" placeholder="Tìm theo vị trí, công ty, mã đơn...">
-          <select id="appSortSelect" class="form-control" aria-label="Sắp xếp đơn ứng tuyển">
-            <option value="newest">Mới nhất</option>
-            <option value="score">Điểm AI cao nhất</option>
-            <option value="company">Theo công ty (A-Z)</option>
-          </select>
+      <section class="application-list-section" aria-label="Danh sách đơn ứng tuyển">
+        <div class="application-list-heading">
+          <div class="application-tools-left">
+            <input id="appSearchInput" name="search_applications" class="form-control" type="search" autocomplete="off" placeholder="Tìm theo vị trí, công ty, mã đơn...">
+            <select id="appSortSelect" class="form-control" aria-label="Sắp xếp đơn ứng tuyển">
+              <option value="newest">Mới nhất</option>
+              <option value="score">Điểm AI cao nhất</option>
+              <option value="company">Theo công ty (A-Z)</option>
+            </select>
+          </div>
+          <div class="application-tools-right">
+            <button type="button" class="btn btn-outline" id="quickApplyBtn"><i class="fas fa-paper-plane"></i> Nộp đơn nhanh</button>
+            <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc</a>
+          </div>
         </div>
-        <div class="application-tools-right">
-          <button type="button" class="btn btn-outline" id="quickApplyBtn"><i class="fas fa-paper-plane"></i> Nộp đơn nhanh</button>
-          <a class="btn btn-primary" href="viec-lam.html"><i class="fas fa-magnifying-glass"></i> Tìm việc</a>
-        </div>
-      </div>
 
-      <div class="tabs application-tabs" role="tablist" aria-label="Lọc đơn theo trạng thái">
-        <button class="tab active" type="button" data-status="ALL">Tất cả <span data-status-count="ALL">0</span></button>
-        <button class="tab" type="button" data-status="DA_NOP">Đã nộp <span data-status-count="DA_NOP">0</span></button>
-        <button class="tab" type="button" data-status="DA_XEM">Đã xem <span data-status-count="DA_XEM">0</span></button>
-        <button class="tab" type="button" data-status="PHONG_VAN">Phỏng vấn <span data-status-count="PHONG_VAN">0</span></button>
-        <button class="tab" type="button" data-status="DAT">Đạt <span data-status-count="DAT">0</span></button>
-        <button class="tab" type="button" data-status="KHONG_DAT">Không đạt <span data-status-count="KHONG_DAT">0</span></button>
-        <button class="tab" type="button" data-status="DA_RUT">Đã rút <span data-status-count="DA_RUT">0</span></button>
+        <div class="tabs application-tabs" role="tablist" aria-label="Lọc đơn theo trạng thái">
+          <button class="tab active" type="button" data-status="ALL">Tất cả <span data-status-count="ALL">0</span></button>
+          <button class="tab" type="button" data-status="DA_NOP">Đã nộp <span data-status-count="DA_NOP">0</span></button>
+          <button class="tab" type="button" data-status="DA_XEM">Đã xem <span data-status-count="DA_XEM">0</span></button>
+          <button class="tab" type="button" data-status="PHONG_VAN">Phỏng vấn <span data-status-count="PHONG_VAN">0</span></button>
+          <button class="tab" type="button" data-status="DAT">Đạt <span data-status-count="DAT">0</span></button>
+          <button class="tab" type="button" data-status="KHONG_DAT">Không đạt <span data-status-count="KHONG_DAT">0</span></button>
+          <button class="tab" type="button" data-status="DA_RUT">Đã rút <span data-status-count="DA_RUT">0</span></button>
+        </div>
+        <div class="don-list" id="don-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: QUẢN LÝ CV & AI PHÂN TÍCH -->
+    <div id="ws-panel-cv" class="ws-panel" hidden>
+      <div class="cv-workspace-bar">
+        <div>
+          <h2 style="margin:0;font-size:19px;">CV của tôi</h2>
+          <p style="margin:2px 0 0;font-size:13px;color:#64748b;">Tải lên CV PDF/DOCX, chọn CV mặc định khi ứng tuyển hoặc dùng AI chấm điểm chi tiết.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="btnUploadCv"><i class="fas fa-upload"></i> Tải CV lên</button>
       </div>
-      <div class="don-list" id="don-list" aria-live="polite"></div>
-    </section>
+      <div class="cv-workspace-body">
+        <div class="cv-grid"></div>
+      </div>
+    </div>
   </main>
 
   <script src="../css/js/data.js?v=6"></script>
-  <script src="../css/js/common.js?v=8"></script>
-  <script src="../css/js/gps-map.js?v=1"></script>
-  <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=27"></script>
+  <script src="../css/js/common.js?v=9"></script>
+  <script src="../css/js/gps-map.js?v=2"></script>
+  <script src="../css/js/ai-assistant.js?v=4"></script>
+  <script src="../css/js/portal.js?v=30"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabs = document.querySelectorAll('[data-ws-tab]');
+      const panels = {
+        applications: document.getElementById('ws-panel-applications'),
+        cv: document.getElementById('ws-panel-cv')
+      };
+      const activateTab = (name, updateUrl = true) => {
+        const target = name === 'cv' ? 'cv' : 'applications';
+        tabs.forEach(btn => {
+          const isActive = btn.dataset.wsTab === target;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        Object.entries(panels).forEach(([key, el]) => {
+          if (!el) return;
+          const isActive = key === target;
+          el.classList.toggle('active', isActive);
+          el.hidden = !isActive;
+        });
+        if (updateUrl) {
+          const url = new URL(location.href);
+          if (target === 'cv') url.searchParams.set('tab', 'cv');
+          else url.searchParams.delete('tab');
+          history.replaceState(null, '', url.toString());
+        }
+      };
+
+      tabs.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.wsTab)));
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('tab') === 'cv' || location.hash === '#cv') {
+        activateTab('cv', false);
+      }
+
+      window.addEventListener('hutech:analyze-cv', () => activateTab('cv'));
+    });
+  </script>
   <style>
+    .page-header-flex { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .workspace-switcher {
+      display: inline-flex; padding: 5px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.05); border: 1px solid rgba(15, 23, 42, 0.08); gap: 4px;
+    }
+    .ws-tab {
+      border: 0; background: transparent; color: #475569; font-weight: 700; font-size: 13.5px;
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: .2s;
+    }
+    .ws-tab:hover { color: #059669; }
+    .ws-tab.active {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.35);
+    }
+    .cv-workspace-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    /* Applications styles */
     .applications-page { padding: 28px 16px 56px; }
-    .application-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
-    .application-stat { display: flex; align-items: center; gap: 13px; min-height: 92px; padding: 18px; border: 1px solid #e8edf2; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(15, 23, 42, .04); }
+    .application-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .application-stat { display: flex; align-items: center; gap: 13px; min-height: 92px; padding: 18px; border: 1px solid #e8edf2; border-radius: 16px; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); box-shadow: 0 5px 18px rgba(15, 23, 42, .04); }
     .application-stat-icon { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 14px; background: #dcfce7; color: #047857; font-size: 18px; }
     .application-stat-icon--amber { background: #fef3c7; color: #b45309; }
     .application-stat-icon--blue { background: #dbeafe; color: #1d4ed8; }
@@ -103,7 +190,7 @@
     .application-stat div { display: grid; gap: 3px; }
     .application-stat div span { color: #64748b; font-size: 13px; }
     .application-stat strong { color: #0f172a; font-size: 24px; line-height: 1.1; }
-    .application-list-section { padding: 24px; border: 1px solid #e8edf2; border-radius: 20px; background: #fff; box-shadow: 0 8px 26px rgba(15, 23, 42, .04); }
+    .application-list-section { padding: 24px; border: 1px solid #e8edf2; border-radius: 20px; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); box-shadow: 0 8px 26px rgba(15, 23, 42, .04); }
     .application-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .application-tools-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; }
     .application-tools-left input { flex: 1; min-width: 180px; }
@@ -141,7 +228,111 @@
     .application-empty h3 { margin: 4px 0 0; color: #0f172a; font-size: 18px; }
     .application-empty p { max-width: 460px; margin: 0 0 6px; color: #64748b; font-size: 14px; }
     .application-empty--compact { padding: 32px 16px; }
+
+    /* CV & AI Analyzer styles */
+    .cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .cv-card {
+      background: white; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; text-align: center; position: relative; transition: .2s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cv-card:hover { box-shadow: var(--shadow); }
+    .cv-card.default { border-color: var(--primary); }
+    .cv-icon {
+      width: 56px; height: 56px; margin: 0 auto 12px;
+      background: #fef2f2; color: #ef4444; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .cv-icon.online { background: var(--primary-light); color: var(--primary); }
+    .cv-icon.docx { background: #eff6ff; color: #2563eb; }
+    .cv-card h3 { font-size: 15px; margin-bottom: 4px; word-break: break-word; }
+    .cv-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .badge-default {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--primary); color: white;
+      font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .cv-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .btn-cv-sm {
+      padding: 6px 10px !important; font-size: 12.5px !important; line-height: 1.2 !important;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-cv-ai { color: #047857 !important; border-color: #a7f3d0 !important; background: #ecfdf5 !important; }
+    .btn-cv-ai:hover { background: #d1fae5 !important; }
+    .btn-cv-del { color: var(--danger) !important; }
+    .cv-card.add-new {
+      border-style: dashed; cursor: pointer; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 185px;
+    }
+    .cv-card.add-new:hover { border-color: var(--primary); color: var(--primary); }
+    .cv-card.add-new i { font-size: 32px; margin-bottom: 8px; }
+
+    .ai-cv-controls {
+      display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.2fr) auto;
+      gap: 12px; align-items: end; margin-top: 14px;
+    }
+    .ai-cv-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: #334155; }
+    .ai-cv-field .form-control { width: 100%; height: 42px; }
+    .ai-cv-run-btn { height: 42px; white-space: nowrap; }
+    .ai-cv-source-tag {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+      color: #047857; background: #dcfce7; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .ai-cv-verdict { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #1e293b; }
+    .ai-cv-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+    .ai-cv-section h5 { margin: 0 0 10px; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .ai-pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .ai-pillar-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .ai-pillar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+    .ai-pillar-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 6px; }
+    .ai-pillar-bar span { display: block; height: 100%; border-radius: inherit; transition: width .35s ease; }
+    .ai-pillar-item small { display: block; font-size: 12px; color: #64748b; line-height: 1.45; }
+    .ai-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ai-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .ai-chip.ok { background: #dcfce7; color: #166534; }
+    .ai-chip.warn { background: #fef3c7; color: #92400e; }
+    .ai-chip.muted { background: #f1f5f9; color: #64748b; }
+    .ai-cv-col.neutral { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .ai-ats-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+    .ai-ats-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; padding: 6px 8px; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; }
+    .ai-ats-list li.ok i { color: #059669; }
+    .ai-ats-list li.warn i { color: #d97706; }
+    .ai-ats-list li small { margin-left: auto; color: #64748b; font-size: 11.5px; white-space: nowrap; }
+    .ai-action-list { display: grid; gap: 8px; margin-top: 8px; }
+    .ai-action-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .ai-prio { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+    .ai-prio.high { background: #fee2e2; color: #b91c1c; }
+    .ai-prio.med { background: #fef3c7; color: #92400e; }
+    .ai-action-item strong { display: block; font-size: 13px; color: #0f172a; margin-bottom: 2px; }
+    .ai-action-item p { margin: 0; font-size: 12.5px; color: #475569; }
+    .ai-job-match-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .ai-job-match-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; text-decoration: none; color: inherit; transition: .15s; }
+    .ai-job-match-card:hover { border-color: var(--primary); background: #f0fdf4; }
+    .ai-job-match-card strong { display: block; font-size: 13.5px; color: #0f172a; }
+    .ai-job-match-card small { color: #64748b; font-size: 12px; }
+    .ai-job-fit-pill { background: #dcfce7; color: #166534; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .ai-gemini-text { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; color: #1e293b; }
+
+    .sample-cv-section { margin-top: 32px; }
+    .sample-cv-head { margin-bottom: 16px; }
+    .sample-cv-head h2 { font-size: 20px; margin: 6px 0 4px; }
+    .sample-cv-head p { font-size: 13.5px; color: #64748b; margin: 0; }
+    .sample-cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .sample-cv-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: .2s; }
+    .sample-cv-card:hover { box-shadow: var(--shadow); border-color: #a7f3d0; }
+    .sample-cv-top { display: flex; justify-content: space-between; align-items: center; }
+    .sample-cv-tag { font-size: 11.5px; font-weight: 700; color: #047857; background: #dcfce7; padding: 3px 10px; border-radius: 999px; }
+    .sample-cv-gpa { font-size: 12px; font-weight: 700; color: #475569; }
+    .sample-cv-card h3 { font-size: 15px; margin: 0; color: #0f172a; }
+    .sample-cv-summary { font-size: 13px; color: #475569; margin: 0; line-height: 1.5; flex: 1; }
+    .sample-cv-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sample-cv-skills span { font-size: 11.5px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .sample-cv-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .sample-cv-actions .btn { flex: 1; justify-content: center; }
+
     @media (max-width: 900px) { .application-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .ai-cv-controls { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       .applications-page { padding-top: 20px; }
       .application-list-section { padding: 17px 14px; border-radius: 16px; }

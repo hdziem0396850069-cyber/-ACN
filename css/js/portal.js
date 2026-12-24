@@ -2279,49 +2279,73 @@
     const grid = $('.profile-grid');
     if (!grid) return;
     const cards = $$('.profile-card', grid);
-    let profileKey = PORTAL_KEYS.profile;
-    try {
-      const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null');
-      if (typeof user?.email === 'string' && user.email.trim()) {
-        profileKey = `${PORTAL_KEYS.profile}.${encodeURIComponent(user.email.trim().toLowerCase())}`;
-      }
-    } catch { /* Use the shared profile key when no valid session is available. */ }
-    const isProfileRecord = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
-    let state = read(profileKey, null);
-    if (!isProfileRecord(state) && profileKey !== PORTAL_KEYS.profile) {
-      const sharedState = read(PORTAL_KEYS.profile, null);
-      if (isProfileRecord(sharedState)) {
-        state = sharedState;
-      }
-    }
-    if (!isProfileRecord(state)) {
-      // Fallback: if logged out and shared key was previously cleared, recover the latest saved per-user profile
+    const getActiveProfileKey = () => {
       try {
-        const prefix = `${PORTAL_KEYS.profile}.`;
-        for (let i = 0; i < localStorage.length; i += 1) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith(prefix)) {
-            const candidate = read(k, null);
-            if (isProfileRecord(candidate)) {
-              state = candidate;
-              write(PORTAL_KEYS.profile, state);
-              break;
-            }
-          }
+        const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null');
+        if (typeof user?.email === 'string' && user.email.trim()) {
+          return `${PORTAL_KEYS.profile}.${encodeURIComponent(user.email.trim().toLowerCase())}`;
         }
-      } catch { /* ignore storage scan error */ }
+      } catch { /* Use the shared profile key when no valid session is available. */ }
+      return PORTAL_KEYS.profile;
+    };
+    const profileKey = getActiveProfileKey();
+    const isProfileRecord = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
+    const hasPersonalDetails = record => {
+      const info = record?.['Thông tin cá nhân'];
+      if (!info || typeof info !== 'object') return false;
+      return Boolean(info.fullName || info.mssv || info.email || info.field0 || info.field1 || info.field2 || info.field3 || info.field4 || info.field5);
+    };
+    const getProfileScore = record => {
+      if (!isProfileRecord(record)) return -1;
+      const ts = Number(record._updatedAt || 0);
+      if (Number.isFinite(ts) && ts > 0) return ts;
+      return hasPersonalDetails(record) ? 2 : 1;
+    };
+
+    const candidates = [];
+    const pushCandidate = record => {
+      if (isProfileRecord(record)) candidates.push(record);
+    };
+    pushCandidate(read(PORTAL_KEYS.profile, null));
+    if (profileKey !== PORTAL_KEYS.profile) {
+      pushCandidate(read(profileKey, null));
     }
-    if (!isProfileRecord(state)) state = {};
+    try {
+      const prefix = `${PORTAL_KEYS.profile}.`;
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+          pushCandidate(read(k, null));
+        }
+      }
+    } catch { /* ignore storage scan error */ }
+
+    let state = {};
+    if (candidates.length) {
+      candidates.sort((a, b) => getProfileScore(b) - getProfileScore(a));
+      state = { ...candidates[0] };
+      // Preserve GPS location if it was saved in another record
+      if (!state['Chỗ ở hiện tại']) {
+        const withLoc = candidates.find(c => c['Chỗ ở hiện tại']);
+        if (withLoc) state['Chỗ ở hiện tại'] = withLoc['Chỗ ở hiện tại'];
+      }
+    }
 
     const saveProfileState = () => {
-      write(profileKey, state);
-      if (profileKey !== PORTAL_KEYS.profile) {
-        write(PORTAL_KEYS.profile, state);
+      const currentKey = getActiveProfileKey();
+      const latestShared = read(PORTAL_KEYS.profile, null);
+      if (!state['Chỗ ở hiện tại'] && latestShared?.['Chỗ ở hiện tại']) {
+        state['Chỗ ở hiện tại'] = latestShared['Chỗ ở hiện tại'];
+      }
+      state._updatedAt = Date.now();
+      write(PORTAL_KEYS.profile, state);
+      if (currentKey !== PORTAL_KEYS.profile) {
+        write(currentKey, state);
       }
       const editedEmail = String(state?.['Thông tin cá nhân']?.email || '').trim().toLowerCase();
       if (editedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editedEmail)) {
         const emailKey = `${PORTAL_KEYS.profile}.${encodeURIComponent(editedEmail)}`;
-        if (emailKey !== profileKey) write(emailKey, state);
+        if (emailKey !== currentKey) write(emailKey, state);
       }
     };
 
@@ -2421,11 +2445,224 @@
   function initCVs() {
     const grid = $('.cv-grid');
     if (!grid) return;
+    const SAMPLE_CV_TEMPLATES = [
+      {
+        templateId: 'frontend-intern',
+        name: 'CV Frontend Developer Intern (Mẫu chuẩn ATS)',
+        type: 'PDF',
+        role: 'Frontend Developer Intern',
+        tag: 'Frontend / Web',
+        summary: 'Sinh viên năm cuối Kỹ thuật phần mềm có nền tảng vững về ReactJS, TypeScript, Tailwind CSS và tối ưu hiệu năng giao diện web.',
+        fullName: 'Nguyễn Minh Quân',
+        email: 'minhquan.fe@hutech.edu.vn',
+        phone: '0912 345 678',
+        location: 'Quận Bình Thạnh, TP. Hồ Chí Minh',
+        github: 'github.com/minhquan-dev',
+        gpa: '3.52',
+        major: 'Kỹ thuật phần mềm (2022 – 2026)',
+        skills: ['JavaScript', 'TypeScript', 'ReactJS', 'Next.js', 'HTML/CSS', 'Tailwind CSS', 'Redux', 'REST API', 'Git', 'Figma'],
+        projects: [
+          {
+            title: 'Cổng tuyển dụng thực tập sinh IT (ANDIEM Intern)',
+            role: 'Frontend Lead (Nhóm 3 người)',
+            tech: 'ReactJS, TypeScript, Tailwind CSS, REST API',
+            desc: 'Xây dựng giao diện tìm kiếm việc làm, bộ lọc thông minh, bản đồ GPS vệ tinh và quản lý hồ sơ. Tối ưu Lighthouse Performance đạt 94/100.'
+          },
+          {
+            title: 'Hệ thống thương mại điện tử TechStore',
+            role: 'Frontend Developer',
+            tech: 'Next.js, Redux Toolkit, Stripe API',
+            desc: 'Phát triển giỏ hàng realtime, tìm kiếm gợi ý tức thì và giao diện responsive trên mobile, giảm 30% thời gian tải trang.'
+          }
+        ],
+        experience: [
+          'Cộng tác viên Frontend · CLB IT HUTECH (03/2025 – 08/2025): Xây dựng landing page sự kiện với 2.500+ lượt truy cập.'
+        ],
+        certificates: ['TOEIC 780 (IIG Vietnam, 2025)', 'Meta Front-End Developer Certificate (Coursera, 2025)']
+      },
+      {
+        templateId: 'backend-intern',
+        name: 'CV Backend Developer Intern (Node.js / Java)',
+        type: 'PDF',
+        role: 'Backend Developer Intern',
+        tag: 'Backend / API',
+        summary: 'Sinh viên CNTT định hướng Backend, có kinh nghiệm thiết kế RESTful API, tối ưu truy vấn SQL, xác thực JWT và triển khai Docker.',
+        fullName: 'Trần Hoàng Nam',
+        email: 'hoangnam.be@hutech.edu.vn',
+        phone: '0938 222 456',
+        location: 'TP. Thủ Đức, TP. Hồ Chí Minh',
+        github: 'github.com/hoangnam-backend',
+        gpa: '3.40',
+        major: 'Công nghệ thông tin (2022 – 2026)',
+        skills: ['Node.js', 'Express', 'Java', 'Spring Boot', 'PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'REST API', 'Git'],
+        projects: [
+          {
+            title: 'Hệ thống API Đặt lịch khám bệnh trực tuyến',
+            role: 'Backend Developer',
+            tech: 'Node.js, Express, PostgreSQL, Redis, Docker',
+            desc: 'Thiết kế 35+ REST API chuẩn OpenAPI, phân quyền RBAC + JWT, caching Redis giúp giảm 45% thời gian phản hồi truy vấn lịch trống.'
+          },
+          {
+            title: 'Microservice Quản lý kho & Đơn hàng',
+            role: 'Backend Developer',
+            tech: 'Java Spring Boot, MySQL, RabbitMQ',
+            desc: 'Xây dựng dịch vụ xử lý đơn hàng bất đồng bộ, viết 60+ unit test với JUnit đạt độ phủ 82%.'
+          }
+        ],
+        experience: [
+          'Trợ giảng môn Cơ sở dữ liệu · Khoa CNTT HUTECH (09/2024 – 05/2025): Hướng dẫn 40+ sinh viên thiết kế ERD và tối ưu SQL.'
+        ],
+        certificates: ['TOEIC 720 (IIG, 2025)', 'AWS Cloud Practitioner Essentials (2025)']
+      },
+      {
+        templateId: 'fullstack-intern',
+        name: 'CV Fullstack Developer Intern (MERN / Next.js)',
+        type: 'ONLINE',
+        role: 'Fullstack Developer Intern',
+        tag: 'Fullstack',
+        summary: 'Sinh viên có khả năng phát triển trọn vẹn từ giao diện React/Next.js đến API Node.js/NestJS và cơ sở dữ liệu MongoDB/SQL.',
+        fullName: 'Lê Thảo Vy',
+        email: 'thaovy.fs@hutech.edu.vn',
+        phone: '0909 876 543',
+        location: 'Quận 3, TP. Hồ Chí Minh',
+        github: 'github.com/thaovy-fullstack',
+        gpa: '3.65',
+        major: 'Hệ thống thông tin quản lý (2022 – 2026)',
+        skills: ['JavaScript', 'TypeScript', 'ReactJS', 'Node.js', 'NestJS', 'MongoDB', 'SQL', 'Docker', 'CI/CD', 'Git'],
+        projects: [
+          {
+            title: 'Nền tảng Quản lý dự án & Kanban nhóm (TaskFlow)',
+            role: 'Fullstack Developer (Dự án cá nhân)',
+            tech: 'Next.js, NestJS, PostgreSQL, Socket.io',
+            desc: 'Hỗ trợ kéo thả công việc realtime, thông báo tức thì và xuất báo cáo tiến độ PDF. Triển khai CI/CD tự động trên GitHub Actions.'
+          },
+          {
+            title: 'Website Quản lý thư viện thông minh',
+            role: 'Fullstack Developer',
+            tech: 'ReactJS, Node.js, MongoDB, JWT',
+            desc: 'Xây dựng module mượn/trả sách, quét mã QR và dashboard thống kê trực quan.'
+          }
+        ],
+        experience: [
+          'Freelancer Web Developer (06/2025 – 10/2025): Hoàn thành 3 website giới thiệu doanh nghiệp và hệ thống đặt lịch.'
+        ],
+        certificates: ['IELTS 6.5 (2025)', 'Full-Stack Web Development (freeCodeCamp, 2024)']
+      },
+      {
+        templateId: 'mobile-intern',
+        name: 'CV Mobile Developer Intern (Flutter / React Native)',
+        type: 'PDF',
+        role: 'Mobile Developer Intern',
+        tag: 'Mobile App',
+        summary: 'Đam mê phát triển ứng dụng di động đa nền tảng với Flutter và React Native, chú trọng trải nghiệm mượt mà và Clean Architecture.',
+        fullName: 'Phạm Gia Huy',
+        email: 'giahuy.mobile@hutech.edu.vn',
+        phone: '0977 111 222',
+        location: 'Quận Gò Vấp, TP. Hồ Chí Minh',
+        github: 'github.com/giahuy-flutter',
+        gpa: '3.35',
+        major: 'Kỹ thuật phần mềm (2022 – 2026)',
+        skills: ['Flutter', 'Dart', 'React Native', 'Firebase', 'REST API', 'Provider/Bloc', 'SQLite', 'Git', 'UI/UX'],
+        projects: [
+          {
+            title: 'Ứng dụng Đặt đồ ăn & Theo dõi giao hàng (FoodNow)',
+            role: 'Mobile Developer',
+            tech: 'Flutter, Bloc, Firebase Auth, Google Maps API',
+            desc: 'Tích hợp bản đồ theo dõi shipper realtime, giỏ hàng offline và thông báo đẩy FCM.'
+          },
+          {
+            title: 'App Quản lý chi tiêu cá nhân SmartBudget',
+            role: 'Mobile Developer',
+            tech: 'React Native, TypeScript, SQLite',
+            desc: 'Biểu đồ thống kê chi tiêu theo danh mục, xuất file Excel và đồng bộ đám mây.'
+          }
+        ],
+        experience: [
+          'Thành viên nhóm Mobile Lab · HUTECH (2024 – 2025): Tham gia cuộc thi Hackathon sinh viên đạt giải Khuyến khích.'
+        ],
+        certificates: ['TOEIC 680 (2025)', 'Flutter & Dart Complete Guide (Udemy, 2024)']
+      },
+      {
+        templateId: 'qa-tester-intern',
+        name: 'CV QA / Tester Intern (Manual & Automation)',
+        type: 'PDF',
+        role: 'QA / Tester Intern',
+        tag: 'QA / Testing',
+        summary: 'Cẩn thận, tư duy phản biện tốt, thành thạo viết Test Plan, Test Case, kiểm thử API bằng Postman và Automation với Selenium/Playwright.',
+        fullName: 'Võ Ngọc Hân',
+        email: 'ngochan.qa@hutech.edu.vn',
+        phone: '0966 333 888',
+        location: 'Quận Tân Bình, TP. Hồ Chí Minh',
+        github: 'github.com/ngochan-qa',
+        gpa: '3.48',
+        major: 'Công nghệ thông tin (2022 – 2026)',
+        skills: ['Manual Testing', 'Test Case', 'Postman', 'SQL', 'Selenium', 'Playwright', 'Jira', 'API Testing', 'Agile/Scrum', 'Git'],
+        projects: [
+          {
+            title: 'Kiểm thử toàn diện Website Thương mại điện tử',
+            role: 'QA Engineer (Đồ án chuyên ngành)',
+            tech: 'Jira, Postman, Playwright, SQL',
+            desc: 'Viết 180+ Test Cases (Functional, UI, Regression), phát hiện 42 bug (8 critical) và tự động hóa 25 kịch bản Smoke Test.'
+          }
+        ],
+        experience: [
+          'Cộng tác viên kiểm thử phần mềm · Dự án nội bộ khoa CNTT (04/2025 – 09/2025).'
+        ],
+        certificates: ['ISTQB Foundation Level (Đang ôn thi)', 'TOEIC 750 (2025)']
+      },
+      {
+        templateId: 'data-ai-intern',
+        name: 'CV Data / AI Intern (Python, SQL, Machine Learning)',
+        type: 'PDF',
+        role: 'Data / AI Intern',
+        tag: 'Data / AI',
+        summary: 'Sinh viên Khoa học dữ liệu có nền tảng tốt về Python, SQL, trực quan hóa Power BI và xây dựng mô hình Machine Learning / NLP.',
+        fullName: 'Đặng Quốc Bảo',
+        email: 'quocbao.ai@hutech.edu.vn',
+        phone: '0944 555 777',
+        location: 'Quận 7, TP. Hồ Chí Minh',
+        github: 'github.com/quocbao-ai',
+        gpa: '3.72',
+        major: 'Khoa học dữ liệu & Trí tuệ nhân tạo (2022 – 2026)',
+        skills: ['Python', 'SQL', 'Pandas', 'Scikit-learn', 'TensorFlow', 'Power BI', 'NLP', 'FastAPI', 'Git', 'Statistics'],
+        projects: [
+          {
+            title: 'Hệ thống Gợi ý việc làm IT bằng NLP & Cosine Similarity',
+            role: 'AI Developer',
+            tech: 'Python, Scikit-learn, FastAPI, PostgreSQL',
+            desc: 'Xây dựng pipeline trích xuất kỹ năng từ CV và gợi ý việc làm phù hợp với độ chính xác Top-5 đạt 88%.'
+          },
+          {
+            title: 'Dashboard Phân tích hành vi khách hàng bán lẻ',
+            role: 'Data Analyst',
+            tech: 'SQL, Python, Power BI',
+            desc: 'Phân khúc khách hàng theo mô hình RFM trên 120.000 dòng dữ liệu giao dịch.'
+          }
+        ],
+        experience: [
+          'Nghiên cứu khoa học sinh viên HUTECH (2025): Đề tài ứng dụng LLM hỗ trợ phân tích hồ sơ tuyển dụng.'
+        ],
+        certificates: ['IELTS 7.0 (2025)', 'Google Data Analytics Professional Certificate (2024)']
+      }
+    ];
+    window.SAMPLE_CV_TEMPLATES = SAMPLE_CV_TEMPLATES;
+
     const initial = [
-      { id: 1, name: 'CV Frontend Developer', type: 'PDF', date: '05/10/2026', default: true, data: '' },
-      { id: 2, name: 'CV Online - Fullstack', type: 'ONLINE', date: '01/09/2026', default: false, data: '' }
+      { id: 1, name: 'CV Frontend Developer', type: 'PDF', date: '05/10/2026', default: true, data: '', sampleData: SAMPLE_CV_TEMPLATES[0] },
+      { id: 2, name: 'CV Online - Fullstack', type: 'ONLINE', date: '01/09/2026', default: false, data: '', sampleData: SAMPLE_CV_TEMPLATES[2] }
     ];
     let cvs = read(PORTAL_KEYS.cvs, initial);
+    // Attach default sampleData to built-in sample CVs if missing
+    cvs = cvs.map(cv => {
+      if (cv.sampleData || cv.data) return cv;
+      if (/frontend/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[0] };
+      if (/backend/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[1] };
+      if (/fullstack/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[2] };
+      if (/mobile|flutter/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[3] };
+      if (/qa|test/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[4] };
+      if (/data|ai/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[5] };
+      return cv;
+    });
     // Older versions copied each application attachment into the CV library too.
     // The application remains the canonical copy, so drop only those exact duplicates.
     const applicationFiles = new Set(read(PORTAL_KEYS.applications, []).map(item => item.CVFileData).filter(Boolean));
@@ -2444,24 +2681,30 @@
     upload.hidden = true;
     document.body.append(upload);
     const renderSampleCV = cv => {
-      const isOnline = cv.type === 'ONLINE';
-      const role = /frontend/i.test(cv.name) ? 'Frontend Developer' : 'Fullstack Developer';
-      const skills = isOnline
-        ? 'JavaScript · ReactJS · Node.js · SQL · Git'
-        : 'HTML · CSS · JavaScript · ReactJS · Git';
+      const tpl = cv.sampleData || (/frontend/i.test(cv.name) ? SAMPLE_CV_TEMPLATES[0] : SAMPLE_CV_TEMPLATES[2]);
+      const skillsText = Array.isArray(tpl.skills) ? tpl.skills.join(' · ') : String(tpl.skills || '');
+      const projectsHtml = (tpl.projects || []).map(p => `
+        <div style="margin-bottom:12px;">
+          <h3 style="margin:0 0 2px;">${escapeHtml(p.title)}</h3>
+          <p style="margin:0 0 4px;font-size:13px;color:#047857;"><strong>${escapeHtml(p.role)}</strong> · Công nghệ: ${escapeHtml(p.tech)}</p>
+          <p style="margin:0;">${escapeHtml(p.desc)}</p>
+        </div>
+      `).join('');
+      const expHtml = (tpl.experience || []).map(e => `<p>• ${escapeHtml(e)}</p>`).join('');
+      const certHtml = (tpl.certificates || []).map(c => `<p>• ${escapeHtml(c)}</p>`).join('');
       return `<article class="cv-preview-page">
         <header class="cv-preview-header">
-          <div><h1>Nguyễn Văn A</h1><p>${role} · Sinh viên Công nghệ thông tin</p></div>
+          <div><h1>${escapeHtml(tpl.fullName)}</h1><p>${escapeHtml(tpl.role)} · Sinh viên Công nghệ thông tin</p></div>
           <span>CV MẪU</span>
         </header>
-        <section><h2>Thông tin liên hệ</h2><p>Email: nguyenvana@example.com · Điện thoại: 0900 000 000</p><p>TP. Hồ Chí Minh · github.com/nguyenvana</p></section>
-        <section><h2>Mục tiêu nghề nghiệp</h2><p>Mong muốn phát triển kỹ năng ${role} thông qua các dự án thực tế, đồng thời đóng góp vào sản phẩm và học hỏi trong môi trường làm việc chuyên nghiệp.</p></section>
-        <section><h2>Học vấn</h2><h3>Đại học Công nghệ TP. Hồ Chí Minh (HUTECH)</h3><p>Công nghệ thông tin · 2022 – 2026</p><p>GPA: 3.2/4.0</p></section>
-        <section><h2>Kỹ năng</h2><p>${skills}</p></section>
-        <section><h2>Dự án tiêu biểu</h2><h3>Website quản lý tuyển dụng thực tập</h3><p>Xây dựng giao diện tìm kiếm việc làm, quản lý hồ sơ và theo dõi đơn ứng tuyển.</p><p><strong>Công nghệ:</strong> ${skills}</p></section>
-        <section><h2>Kinh nghiệm</h2><h3>Thực tập sinh phát triển phần mềm</h3><p>Hỗ trợ phát triển giao diện, kiểm thử chức năng và phối hợp với nhóm theo quy trình Agile.</p></section>
-        <section><h2>Hoạt động</h2><p>Thành viên câu lạc bộ Công nghệ thông tin HUTECH · Tham gia hoạt động học thuật và dự án nhóm.</p></section>
-        <footer>Nội dung minh họa cho CV chưa có tệp đính kèm.</footer>
+        <section><h2>Thông tin liên hệ</h2><p>Email: ${escapeHtml(tpl.email)} · Điện thoại: ${escapeHtml(tpl.phone)}</p><p>${escapeHtml(tpl.location)} · ${escapeHtml(tpl.github)}</p></section>
+        <section><h2>Mục tiêu nghề nghiệp</h2><p>${escapeHtml(tpl.summary)}</p></section>
+        <section><h2>Học vấn</h2><h3>Đại học Công nghệ TP. Hồ Chí Minh (HUTECH)</h3><p>${escapeHtml(tpl.major)}</p><p>GPA: ${escapeHtml(tpl.gpa)} / 4.0</p></section>
+        <section><h2>Kỹ năng chuyên môn</h2><p>${escapeHtml(skillsText)}</p></section>
+        <section><h2>Dự án tiêu biểu</h2>${projectsHtml}</section>
+        <section><h2>Kinh nghiệm & Hoạt động</h2>${expHtml}</section>
+        <section><h2>Chứng chỉ</h2>${certHtml}</section>
+        <footer>Mẫu CV chuẩn ATS dành cho sinh viên thực tập IT · ANDIEM Intern.</footer>
       </article>`;
     };
     const extractDocxText = async dataUrl => {
@@ -2600,19 +2843,103 @@
       }
       $('.cv-preview-dialog', overlay).focus();
     };
+    const getCvIconInfo = type => {
+      const t = String(type || '').toUpperCase();
+      if (t === 'ONLINE') return { cls: 'online', icon: 'fa-globe' };
+      if (t === 'DOCX' || t === 'DOC') return { cls: 'docx', icon: 'fa-file-word' };
+      return { cls: '', icon: 'fa-file-pdf' };
+    };
     const render = () => {
-      grid.innerHTML = cvs.map(cv => `<article class="cv-card ${cv.default ? 'default' : ''}" data-cv-id="${cv.id}">
-        <div class="cv-icon"><i class="fas ${cv.type === 'ONLINE' ? 'fa-globe' : 'fa-file-pdf'}"></i></div>
+      grid.innerHTML = cvs.map(cv => {
+        const iconInfo = getCvIconInfo(cv.type);
+        return `<article class="cv-card ${cv.default ? 'default' : ''}" data-cv-id="${cv.id}">
+        <div class="cv-icon ${iconInfo.cls}"><i class="fas ${iconInfo.icon}"></i></div>
         <h3>${escapeHtml(cv.name)}</h3><p class="cv-meta">${escapeHtml(cv.type)} · ${escapeHtml(cv.date)}</p>
         ${cv.default ? '<span class="badge-default">Mặc định</span>' : ''}
-        <div class="cv-actions"><button class="btn btn-outline" data-cv-action="view" title="Xem"><i class="fas fa-eye"></i> Xem</button>
-          ${cv.data ? '<button class="btn btn-outline" data-cv-action="download" title="Tải xuống"><i class="fas fa-download"></i></button>' : ''}
-          ${!cv.default ? '<button class="btn btn-outline" data-cv-action="default">Đặt mặc định</button>' : ''}
-          <button class="btn btn-outline" data-cv-action="delete" title="Xóa"><i class="fas fa-trash"></i></button></div></article>`).join('') +
-        '<button class="cv-card add-new" type="button" data-cv-upload><i class="fas fa-plus-circle"></i><span>Thêm CV mới</span></button>';
+        <div class="cv-actions">
+          <button class="btn btn-outline btn-cv-sm" data-cv-action="view" title="Xem CV"><i class="fas fa-eye"></i> Xem</button>
+          <button class="btn btn-outline btn-cv-sm btn-cv-ai" data-cv-action="analyze" title="Phân tích AI"><i class="fas fa-wand-magic-sparkles"></i> AI</button>
+          ${cv.data ? '<button class="btn btn-outline btn-cv-sm" data-cv-action="download" title="Tải xuống"><i class="fas fa-download"></i></button>' : ''}
+          ${!cv.default ? '<button class="btn btn-outline btn-cv-sm" data-cv-action="default" title="Đặt làm CV mặc định"><i class="fas fa-star"></i> Mặc định</button>' : ''}
+          <button class="btn btn-outline btn-cv-sm btn-cv-del" data-cv-action="delete" title="Xóa"><i class="fas fa-trash"></i></button>
+        </div></article>`;
+      }).join('') +
+        '<button class="cv-card add-new" type="button" data-cv-upload><i class="fas fa-plus-circle"></i><span>Thêm CV mới</span><small style="margin-top:4px;font-size:12px;">Hỗ trợ PDF, DOC, DOCX</small></button>';
       write(PORTAL_KEYS.cvs, cvs);
+      window.dispatchEvent(new CustomEvent('hutech:cvs-updated', { detail: cvs }));
     };
-    $('.page-header .btn-primary')?.addEventListener('click', () => upload.click());
+
+    // Kho CV ví dụ chuẩn IT
+    let sampleSection = $('#sampleCvLibrary');
+    if (!sampleSection && grid.parentElement) {
+      sampleSection = document.createElement('section');
+      sampleSection.id = 'sampleCvLibrary';
+      sampleSection.className = 'sample-cv-section';
+      sampleSection.innerHTML = `
+        <div class="sample-cv-head">
+          <div>
+            <span class="ai-pill"><i class="fas fa-file-lines"></i> Kho CV Ví Dụ Chuẩn ATS</span>
+            <h2>CV mẫu theo chuyên ngành IT</h2>
+            <p>Tham khảo cấu trúc chuẩn hoặc thêm nhanh vào danh sách CV của bạn để dùng thử tính năng chấm điểm AI.</p>
+          </div>
+        </div>
+        <div class="sample-cv-grid">
+          ${SAMPLE_CV_TEMPLATES.map(tpl => `
+            <article class="sample-cv-card" data-template-id="${escapeHtml(tpl.templateId)}">
+              <div class="sample-cv-top">
+                <span class="sample-cv-tag">${escapeHtml(tpl.tag)}</span>
+                <span class="sample-cv-gpa">GPA ${escapeHtml(tpl.gpa)}</span>
+              </div>
+              <h3>${escapeHtml(tpl.name)}</h3>
+              <p class="sample-cv-summary">${escapeHtml(tpl.summary)}</p>
+              <div class="sample-cv-skills">
+                ${tpl.skills.slice(0, 5).map(s => `<span>${escapeHtml(s)}</span>`).join('')}
+                ${tpl.skills.length > 5 ? `<span>+${tpl.skills.length - 5}</span>` : ''}
+              </div>
+              <div class="sample-cv-actions">
+                <button type="button" class="btn btn-outline btn-cv-sm" data-sample-action="preview"><i class="fas fa-eye"></i> Xem mẫu</button>
+                <button type="button" class="btn btn-primary btn-cv-sm" data-sample-action="add"><i class="fas fa-plus"></i> Thêm vào CV của tôi</button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+      grid.parentElement.append(sampleSection);
+      sampleSection.addEventListener('click', event => {
+        const btn = event.target.closest('[data-sample-action]');
+        if (!btn) return;
+        const card = btn.closest('[data-template-id]');
+        const tpl = SAMPLE_CV_TEMPLATES.find(t => t.templateId === card?.dataset.templateId);
+        if (!tpl) return;
+        if (btn.dataset.sampleAction === 'preview') {
+          openCVPreview({ name: tpl.name, type: tpl.type, sampleData: tpl });
+          return;
+        }
+        if (btn.dataset.sampleAction === 'add') {
+          const newCv = {
+            id: Date.now(),
+            name: tpl.name,
+            type: tpl.type,
+            date: new Date().toLocaleDateString('vi-VN'),
+            default: cvs.length === 0,
+            data: '',
+            sampleData: tpl
+          };
+          cvs.unshift(newCv);
+          render();
+          toast(`Đã thêm "${tpl.name}" vào danh sách CV của bạn.`);
+        }
+      });
+    }
+
+    window.HutechCV = {
+      getCVs: () => cvs,
+      extractDocxText,
+      openCVPreview
+    };
+
+    const uploadTrigger = $('#btnUploadCv') || $('.page-header .btn-primary');
+    uploadTrigger?.addEventListener('click', () => upload.click());
     upload.addEventListener('change', () => {
       const file = upload.files[0];
       if (!file) return;
@@ -2623,6 +2950,7 @@
         toast('Đã tải CV lên.');
       };
       reader.readAsDataURL(file);
+      upload.value = '';
     });
     grid.addEventListener('click', event => {
       if (event.target.closest('[data-cv-upload]')) { upload.click(); return; }
@@ -2640,6 +2968,9 @@
         const link = document.createElement('a'); link.href = cv.data; link.download = cv.name; link.click(); return;
       } else if (action.dataset.cvAction === 'view') {
         openCVPreview(cv);
+        return;
+      } else if (action.dataset.cvAction === 'analyze') {
+        window.dispatchEvent(new CustomEvent('hutech:analyze-cv', { detail: { cvId: cv.id } }));
         return;
       }
       render();

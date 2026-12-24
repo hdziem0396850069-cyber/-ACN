@@ -247,43 +247,266 @@
       `Trân trọng,\n${name}`;
   }
 
-  function analyzeCV(cv, profile = getStudentProfile()) {
-    const skills = normalizeSkills(profile.skills);
-    const gpa = parseFloat(profile.gpa || '3.2');
-    let score = 62;
+  const KNOWN_IT_SKILLS = [
+    'JavaScript', 'TypeScript', 'ReactJS', 'React', 'Next.js', 'Vue', 'Angular', 'HTML/CSS', 'HTML', 'CSS', 'Tailwind CSS',
+    'Node.js', 'Express', 'NestJS', 'Java', 'Spring Boot', 'C#', '.NET', 'Python', 'Django', 'FastAPI', 'PHP', 'Laravel',
+    'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Docker', 'Kubernetes', 'CI/CD', 'AWS', 'Git',
+    'Flutter', 'Dart', 'React Native', 'Android', 'Swift', 'REST API', 'GraphQL', 'Redux', 'Figma', 'UI/UX',
+    'Manual Testing', 'Selenium', 'Playwright', 'Postman', 'Jira', 'API Testing', 'Agile/Scrum',
+    'Pandas', 'Scikit-learn', 'TensorFlow', 'Power BI', 'NLP', 'Machine Learning', 'Linux'
+  ];
+
+  function extractSkillsFromText(text) {
+    const raw = String(text || '').toLowerCase();
+    if (!raw) return [];
+    const found = [];
+    KNOWN_IT_SKILLS.forEach(skill => {
+      const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+      if (regex.test(raw)) found.push(skill);
+    });
+    return [...new Set(found)];
+  }
+
+  function analyzeCV(cv, profile = getStudentProfile(), options = {}) {
+    const targetJob = options?.targetJob || null;
+    const extractedText = String(options?.extractedText || '').trim();
+    const tpl = cv?.sampleData || null;
+
+    // Combine skills from CV sampleData, extracted DOCX text, and student profile
+    const profileSkills = normalizeSkills(profile.skills);
+    const tplSkills = Array.isArray(tpl?.skills) ? tpl.skills : [];
+    const textSkills = extractSkillsFromText(`${extractedText} ${cv?.name || ''}`);
+    const detectedSkills = [...new Set([...tplSkills, ...textSkills, ...profileSkills])];
+
+    const gpaVal = parseFloat(tpl?.gpa || profile.gpa || '0');
+    const hasGpa = !Number.isNaN(gpaVal) && gpaVal > 0;
+    const projectsText = tpl?.projects
+      ? tpl.projects.map(p => `${p.title} ${p.role} ${p.tech} ${p.desc}`).join(' | ')
+      : (extractedText || String(profile.projects || ''));
+    const projectCount = tpl?.projects ? tpl.projects.length : (projectsText.length > 80 ? 2 : projectsText.length > 15 ? 1 : 0);
+    const hasGithub = /github\.com|gitlab\.com|portfolio|vercel\.app|netlify\.app/i.test(`${tpl?.github || ''} ${projectsText} ${extractedText}`);
+    const hasMetrics = /\d+%|\d+\+|\d+\s*(người|user|api|test|bug|dòng|lượt)/i.test(`${projectsText} ${extractedText}`);
+    const hasCert = Boolean((tpl?.certificates && tpl.certificates.length) || /toeic|ielts|aws|coursera|istqb|google|meta|chứng chỉ/i.test(`${extractedText} ${profile.rawText || ''}`));
+    const hasContact = Boolean((tpl?.email && tpl?.phone) || (profile.email) || /@/.test(extractedText));
+    const isPdf = String(cv?.type || '').toUpperCase() === 'PDF';
+    const isDocx = String(cv?.type || '').toUpperCase() === 'DOCX';
+
+    // Target job keywords
+    const allJobs = typeof getAllPortalJobs === 'function' ? getAllPortalJobs().filter(isJobOpen) : [];
+    const effectiveProfile = {
+      ...profile,
+      skills: detectedSkills,
+      gpa: hasGpa ? String(gpaVal) : profile.gpa,
+      projects: projectsText,
+      desiredPosition: tpl?.role || profile.desiredPosition
+    };
+
+    const rankedJobs = allJobs
+      .map(job => ({ job, fit: computeJobFit(job, effectiveProfile) }))
+      .sort((a, b) => b.fit.score - a.fit.score);
+
+    const topJobs = rankedJobs.slice(0, 3);
+    const focusJob = targetJob || topJobs[0]?.job || null;
+    const focusFit = focusJob ? computeJobFit(focusJob, effectiveProfile) : null;
+
+    let matchedSkills = focusFit?.matched || detectedSkills.slice(0, 6);
+    let missingSkills = focusFit?.missing || [];
+    if (!focusJob && detectedSkills.length < 5) {
+      missingSkills = ['Git', 'SQL', 'REST API', 'TypeScript', 'Docker'].filter(s => !detectedSkills.some(d => d.toLowerCase() === s.toLowerCase())).slice(0, 4);
+    }
+
+    // 6 Comprehensive Pillars (each out of 100)
+    const skillScore = Math.min(100, Math.round(
+      (Math.min(detectedSkills.length, 8) / 8) * 65 +
+      (focusJob && (matchedSkills.length + missingSkills.length) > 0
+        ? (matchedSkills.length / (matchedSkills.length + missingSkills.length)) * 35
+        : Math.min(35, detectedSkills.length * 5))
+    ));
+
+    const projectScore = Math.min(100,
+      (projectCount >= 2 ? 55 : projectCount === 1 ? 35 : 10) +
+      (hasMetrics ? 25 : 0) +
+      (hasGithub ? 20 : 0)
+    );
+
+    const eduScore = Math.min(100,
+      (hasGpa ? (gpaVal >= 3.5 ? 65 : gpaVal >= 3.2 ? 55 : gpaVal >= 3.0 ? 45 : 30) : 25) +
+      (hasCert ? 35 : 10)
+    );
+
+    const jobFitScore = focusFit ? Math.min(100, focusFit.score) : Math.min(100, Math.round(skillScore * 0.7 + projectScore * 0.3));
+
+    const atsScore = Math.min(100,
+      (isPdf ? 45 : isDocx ? 35 : 28) +
+      (hasContact ? 25 : 5) +
+      (detectedSkills.length >= 4 ? 15 : 5) +
+      (projectCount >= 1 ? 15 : 0)
+    );
+
+    const bonusScore = Math.min(100,
+      (hasGithub ? 35 : 0) +
+      (hasMetrics ? 35 : 0) +
+      (hasCert ? 30 : 0)
+    );
+
+    const pillars = [
+      {
+        label: 'Kỹ năng chuyên môn & Từ khóa ATS',
+        score: skillScore,
+        detail: detectedSkills.length
+          ? `Nhận diện ${detectedSkills.length} kỹ năng (${detectedSkills.slice(0, 5).join(', ')}${detectedSkills.length > 5 ? '...' : ''}).`
+          : 'Chưa nhận diện được kỹ năng kỹ thuật rõ ràng trong CV.'
+      },
+      {
+        label: 'Dự án thực tế & Kết quả định lượng',
+        score: projectScore,
+        detail: projectCount >= 2
+          ? `Có ${projectCount} dự án tiêu biểu${hasMetrics ? ', có số liệu định lượng ấn tượng' : ', nên thêm số liệu kết quả cụ thể'}.`
+          : 'Cần bổ sung ít nhất 2 dự án thực tế kèm vai trò và công nghệ sử dụng.'
+      },
+      {
+        label: 'Học vấn, GPA & Chứng chỉ',
+        score: eduScore,
+        detail: `${hasGpa ? `GPA ${gpaVal.toFixed(2)}/4.0` : 'Chưa nêu rõ GPA'}${hasCert ? ' · Có chứng chỉ ngoại ngữ/chuyên môn.' : ' · Nên bổ sung TOEIC/IELTS hoặc chứng chỉ IT.'}`
+      },
+      {
+        label: targetJob ? `Độ phù hợp: ${targetJob.TieuDe}` : 'Mức độ phù hợp vị trí thực tập IT',
+        score: jobFitScore,
+        detail: focusJob
+          ? `Khớp ${matchedSkills.length} kỹ năng yêu cầu${missingSkills.length ? `, còn thiếu ${missingSkills.length} từ khóa quan trọng.` : ', đáp ứng rất tốt yêu cầu tuyển dụng.'}`
+          : 'Phù hợp tốt với các vị trí thực tập sinh IT phổ biến.'
+      },
+      {
+        label: 'Định dạng & Chuẩn lọc ATS',
+        score: atsScore,
+        detail: isPdf
+          ? 'Định dạng PDF chuẩn ATS, giữ nguyên bố cục khi HR mở xem.'
+          : `Đang ở định dạng ${cv?.type || 'khác'} — nên xuất thêm bản PDF chuẩn ATS.`
+      },
+      {
+        label: 'Điểm cộng nổi bật (GitHub, Số liệu, Chứng chỉ)',
+        score: bonusScore,
+        detail: [
+          hasGithub ? 'Có GitHub/Portfolio' : 'Thiếu link GitHub',
+          hasMetrics ? 'Có số liệu định lượng' : 'Thiếu số liệu kết quả',
+          hasCert ? 'Có chứng chỉ' : 'Chưa có chứng chỉ'
+        ].join(' · ')
+      }
+    ];
+
+    const score = Math.min(98, Math.max(25, Math.round(
+      skillScore * 0.25 +
+      projectScore * 0.22 +
+      jobFitScore * 0.20 +
+      eduScore * 0.13 +
+      atsScore * 0.12 +
+      bonusScore * 0.08
+    )));
+
+    let verdict = 'Cần nâng cấp nhiều trước khi nộp';
+    let levelClass = 'weak';
+    if (score >= 85) {
+      verdict = 'Xuất sắc — Sẵn sàng ứng tuyển doanh nghiệp lớn';
+      levelClass = 'excellent';
+    } else if (score >= 72) {
+      verdict = 'Khá tốt — Tinh chỉnh thêm vài điểm để tối ưu tỷ lệ phỏng vấn';
+      levelClass = 'good';
+    } else if (score >= 58) {
+      verdict = 'Trung bình — Nên bổ sung kỹ năng & dự án trước khi nộp';
+      levelClass = 'fair';
+    }
+
     const strengths = [];
     const improvements = [];
+    const actionPlan = [];
 
-    if (skills.length >= 4) {
-      score += 14;
-      strengths.push(`Liệt kê tốt ${skills.length} kỹ năng chuyên môn (${skills.slice(0, 4).join(', ')}).`);
+    if (detectedSkills.length >= 5) {
+      strengths.push(`Sở hữu bộ ${detectedSkills.length} kỹ năng kỹ thuật rõ ràng (${detectedSkills.slice(0, 5).join(', ')}).`);
     } else {
-      improvements.push('Nên bổ sung ít nhất 4–6 kỹ năng kỹ thuật (ví dụ: Git, SQL, ReactJS hoặc Java) để tăng tỷ lệ qua bộ lọc ATS.');
+      improvements.push('Bổ sung ít nhất 5–8 kỹ năng kỹ thuật cốt lõi (ngôn ngữ, framework, CSDL, Git) để vượt qua bộ lọc ATS.');
+      actionPlan.push({ priority: 'Cao', title: 'Mở rộng mục Kỹ năng chuyên môn', desc: `Thêm các từ khóa liên quan như ${missingSkills.slice(0, 4).join(', ') || 'Git, SQL, REST API'}.` });
     }
 
-    if (!Number.isNaN(gpa) && gpa >= 3.0) {
-      score += 10;
-      strengths.push(`Điểm trung bình GPA ${gpa.toFixed(2)}/4.0 là điểm cộng tốt với nhà tuyển dụng.`);
+    if (projectCount >= 2) {
+      strengths.push('Có từ 2 dự án thực tế trở lên, giúp nhà tuyển dụng đánh giá rõ năng lực triển khai.');
     } else {
-      improvements.push('Nếu GPA chưa cao, hãy nhấn mạnh các đồ án thực tế hoặc chứng chỉ chuyên môn.');
+      improvements.push('Thêm tối thiểu 2 dự án (đồ án môn học hoặc dự án cá nhân) mô tả rõ vai trò, công nghệ và bài toán giải quyết.');
+      actionPlan.push({ priority: 'Cao', title: 'Bổ sung dự án thực tế theo công thức STAR', desc: 'Mỗi dự án nên ghi rõ: Bối cảnh → Công nghệ → Vai trò của bạn → Kết quả đạt được.' });
     }
 
-    if (profile.projects && String(profile.projects).trim().length > 10) {
-      score += 10;
-      strengths.push('Có mô tả dự án thực tế giúp chứng minh năng lực triển khai.');
+    if (hasMetrics) {
+      strengths.push('Biết sử dụng số liệu định lượng trong mô tả dự án/kinh nghiệm — điểm cộng lớn với HR.');
     } else {
-      improvements.push('Thêm 1–2 dự án kèm đường dẫn GitHub và vai trò cụ thể của bạn trong nhóm.');
+      improvements.push('Thêm số liệu đo lường vào dự án (VD: tối ưu tốc độ tải 30%, xây dựng 20+ API, đạt 90+ điểm Lighthouse).');
+      actionPlan.push({ priority: 'Trung bình', title: 'Định lượng hóa thành tích dự án', desc: 'Thay mô tả chung chung bằng con số cụ thể để tăng tính thuyết phục.' });
     }
 
-    if (cv?.type === 'PDF') {
-      score += 4;
-      strengths.push('Định dạng PDF chuyên nghiệp, giữ nguyên bố cục khi nhà tuyển dụng xem.');
+    if (hasGithub) {
+      strengths.push('Có gắn liên kết GitHub/Portfolio giúp Technical Interviewer xem trực tiếp mã nguồn.');
     } else {
-      improvements.push('Nên xuất thêm một bản PDF chuẩn ATS để nộp cho các doanh nghiệp lớn.');
+      improvements.push('Gắn link GitHub/Portfolio công khai có README rõ ràng và ảnh demo dự án.');
+      actionPlan.push({ priority: 'Cao', title: 'Cập nhật liên kết GitHub / Demo live', desc: 'Đặt link GitHub ngay phần thông tin liên hệ và cạnh tên từng dự án.' });
     }
 
-    score = Math.min(97, score);
-    return { score, strengths, improvements };
+    if (hasGpa && gpaVal >= 3.2) {
+      strengths.push(`GPA ${gpaVal.toFixed(2)}/4.0 nổi bật, tạo lợi thế cạnh tranh khi xét tuyển thực tập.`);
+    } else if (!hasGpa) {
+      improvements.push('Ghi rõ chuyên ngành, niên khóa và điểm GPA hiện tại (nếu >= 3.0/4.0).');
+    }
+
+    if (hasCert) {
+      strengths.push('Có chứng chỉ ngoại ngữ hoặc chuyên môn giúp tăng độ tin cậy của hồ sơ.');
+    } else {
+      improvements.push('Bổ sung chứng chỉ tiếng Anh (TOEIC/IELTS) hoặc chứng chỉ online (Coursera, AWS, Google, freeCodeCamp).');
+      actionPlan.push({ priority: 'Trung bình', title: 'Bổ sung chứng chỉ bổ trợ', desc: 'Ngay cả chứng chỉ khóa học online uy tín cũng giúp CV sinh viên nổi bật hơn.' });
+    }
+
+    if (isPdf) {
+      strengths.push('Định dạng PDF chuẩn ATS, không bị lỗi font hay vỡ bố cục trên thiết bị của nhà tuyển dụng.');
+    } else {
+      improvements.push(`CV đang ở định dạng ${cv?.type || 'không phải PDF'}. Nên xuất sang PDF 1–2 trang để nộp cho doanh nghiệp.`);
+      actionPlan.push({ priority: 'Trung bình', title: 'Xuất CV sang định dạng PDF chuẩn ATS', desc: 'Tránh dùng bảng phức tạp hoặc chữ nằm trong ảnh khiến hệ thống ATS không đọc được.' });
+    }
+
+    if (missingSkills.length && targetJob) {
+      improvements.push(`So với tin "${targetJob.TieuDe}", CV còn thiếu các từ khóa: ${missingSkills.join(', ')}.`);
+      actionPlan.unshift({
+        priority: 'Cao',
+        title: `Tối ưu từ khóa cho vị trí ${targetJob.TieuDe}`,
+        desc: `Bổ sung hoặc làm nổi bật các kỹ năng còn thiếu: ${missingSkills.join(', ')}.`
+      });
+    }
+
+    const atsChecklist = [
+      { label: 'Định dạng PDF chuẩn ATS', ok: isPdf, note: isPdf ? 'Đạt chuẩn' : `Hiện tại: ${cv?.type || 'Chưa rõ'}` },
+      { label: 'Thông tin liên hệ đầy đủ (Email/SĐT)', ok: hasContact, note: hasContact ? 'Đầy đủ' : 'Cần kiểm tra lại' },
+      { label: 'Từ khóa kỹ thuật (>= 5 kỹ năng)', ok: detectedSkills.length >= 5, note: `${detectedSkills.length} kỹ năng` },
+      { label: 'Có dự án thực tế & số liệu', ok: projectCount >= 1 && hasMetrics, note: `${projectCount} dự án` },
+      { label: 'Có liên kết GitHub / Portfolio', ok: hasGithub, note: hasGithub ? 'Đã có' : 'Chưa có' },
+      { label: 'Có GPA hoặc Chứng chỉ', ok: (hasGpa && gpaVal >= 3.0) || hasCert, note: hasGpa ? `GPA ${gpaVal.toFixed(2)}` : (hasCert ? 'Có chứng chỉ' : 'Chưa rõ') }
+    ];
+
+    const contentSource = tpl
+      ? 'Phân tích từ nội dung CV mẫu chuẩn ATS'
+      : (extractedText ? 'Phân tích trực tiếp từ nội dung tệp DOCX + Hồ sơ sinh viên' : 'Phân tích từ thông tin tệp CV + Hồ sơ sinh viên');
+
+    return {
+      score,
+      verdict,
+      levelClass,
+      pillars,
+      detectedSkills,
+      matchedSkills,
+      missingSkills,
+      strengths,
+      improvements,
+      actionPlan: actionPlan.slice(0, 5),
+      atsChecklist,
+      topJobs,
+      targetJob: focusJob,
+      contentSource
+    };
   }
 
   async function callGeminiIfConfigured(prompt) {
@@ -781,54 +1004,232 @@
     panel.innerHTML = `
       <div class="ai-cv-panel-head">
         <div>
-          <span class="ai-pill"><i class="fas fa-wand-magic-sparkles"></i> AI Đánh giá & Chấm điểm CV</span>
-          <h3>Kiểm tra mức độ sẵn sàng của CV trước khi nộp</h3>
-          <p>AI phân tích kỹ năng, GPA, dự án và định dạng CV theo chuẩn ATS tuyển dụng IT.</p>
+          <span class="ai-pill"><i class="fas fa-wand-magic-sparkles"></i> AI Đánh giá & Kiểm tra mức độ phù hợp CV</span>
+          <h3>Phân tích chuyên sâu CV theo chuẩn ATS & Vị trí ứng tuyển</h3>
+          <p>Chấm điểm toàn diện 6 tiêu chí, đối chiếu từ khóa kỹ năng, kiểm tra chuẩn ATS và đề xuất lộ trình nâng cấp CV.</p>
         </div>
-        <button type="button" class="btn btn-primary" id="runAiCvReviewBtn">
-          <i class="fas fa-magnifying-glass-chart"></i> Phân tích CV ngay
+      </div>
+      <div class="ai-cv-controls">
+        <label class="ai-cv-field">
+          <span><i class="fas fa-file-lines"></i> Chọn CV cần phân tích</span>
+          <select id="aiCvSelect" class="form-control"></select>
+        </label>
+        <label class="ai-cv-field">
+          <span><i class="fas fa-bullseye"></i> Vị trí / Tin tuyển dụng mục tiêu</span>
+          <select id="aiJobTargetSelect" class="form-control"></select>
+        </label>
+        <button type="button" class="btn btn-primary ai-cv-run-btn" id="runAiCvReviewBtn">
+          <i class="fas fa-magnifying-glass-chart"></i> Phân tích toàn diện
         </button>
       </div>
       <div id="aiCvReviewOutput" class="ai-cv-output hidden"></div>
     `;
     wrapper.prepend(panel);
 
-    document.getElementById('runAiCvReviewBtn').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      const output = document.getElementById('aiCvReviewOutput');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang chấm điểm...';
+    const cvSelect = document.getElementById('aiCvSelect');
+    const jobSelect = document.getElementById('aiJobTargetSelect');
+    const runBtn = document.getElementById('runAiCvReviewBtn');
+    const output = document.getElementById('aiCvReviewOutput');
 
-      const cvs = typeof readPortalValue === 'function' ? readPortalValue(PORTAL_KEYS.cvs, []) : [];
-      const activeCv = cvs.find(c => c.default) || cvs[0] || { name: 'CV Mặc định', type: 'PDF' };
-      const review = analyzeCV(activeCv);
+    const getAvailableCVs = () => {
+      if (window.HutechCV && typeof window.HutechCV.getCVs === 'function') {
+        return window.HutechCV.getCVs();
+      }
+      return typeof readPortalValue === 'function' ? readPortalValue(PORTAL_KEYS.cvs, []) : [];
+    };
 
-      await new Promise(r => setTimeout(r, 350));
+    const populateCvSelect = (preferredId = null) => {
+      const cvs = getAvailableCVs();
+      const prev = preferredId || cvSelect.value;
+      if (!cvs.length) {
+        cvSelect.innerHTML = '<option value="">Chưa có CV nào (hãy tải lên hoặc thêm CV mẫu)</option>';
+        return;
+      }
+      cvSelect.innerHTML = cvs.map(c =>
+        `<option value="${escapeHTML(String(c.id))}">${escapeHTML(c.name)} (${escapeHTML(c.type || 'PDF')}${c.default ? ' · Mặc định' : ''})</option>`
+      ).join('');
+      if (prev && cvs.some(c => String(c.id) === String(prev))) {
+        cvSelect.value = String(prev);
+      } else {
+        const def = cvs.find(c => c.default) || cvs[0];
+        if (def) cvSelect.value = String(def.id);
+      }
+    };
+
+    const populateJobSelect = () => {
+      const jobs = typeof getAllPortalJobs === 'function' ? getAllPortalJobs().filter(isJobOpen) : [];
+      jobSelect.innerHTML = `<option value="">Đánh giá tổng quan theo hồ sơ & ngành IT</option>` +
+        jobs.map(j => {
+          const company = typeof getCompanyById === 'function' ? getCompanyById(j.MaDoanhNghiep)?.TenCongTy : '';
+          return `<option value="${escapeHTML(String(j.MaTin))}">${escapeHTML(j.TieuDe)}${company ? ` — ${escapeHTML(company)}` : ''}</option>`;
+        }).join('');
+    };
+
+    populateCvSelect();
+    populateJobSelect();
+    window.addEventListener('hutech:cvs-updated', () => populateCvSelect());
+
+    const runAnalysis = async () => {
+      const cvs = getAvailableCVs();
+      const selectedCv = cvs.find(c => String(c.id) === String(cvSelect.value)) || cvs.find(c => c.default) || cvs[0] || { name: 'CV Mặc định', type: 'PDF' };
+      const allJobs = typeof getAllPortalJobs === 'function' ? getAllPortalJobs().filter(isJobOpen) : [];
+      const targetJob = jobSelect.value ? allJobs.find(j => String(j.MaTin) === String(jobSelect.value)) || null : null;
+
+      runBtn.disabled = true;
+      runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang phân tích...';
+
+      let extractedText = '';
+      if (selectedCv.type === 'DOCX' && selectedCv.data && window.HutechCV?.extractDocxText) {
+        try {
+          const lines = await window.HutechCV.extractDocxText(selectedCv.data);
+          extractedText = lines.join('\n');
+        } catch { /* ignore docx parse failure */ }
+      }
+
+      const profile = getStudentProfile();
+      const review = analyzeCV(selectedCv, profile, { targetJob, extractedText });
+      await new Promise(r => setTimeout(r, 300));
+
+      const pillarsHtml = review.pillars.map(p => {
+        const barColor = p.score >= 80 ? '#059669' : p.score >= 60 ? '#d97706' : '#dc2626';
+        return `
+          <div class="ai-pillar-item">
+            <div class="ai-pillar-top">
+              <strong>${escapeHTML(p.label)}</strong>
+              <span style="color:${barColor};font-weight:700;">${p.score}/100</span>
+            </div>
+            <div class="ai-pillar-bar"><span style="width:${p.score}%;background:${barColor};"></span></div>
+            <small>${escapeHTML(p.detail)}</small>
+          </div>
+        `;
+      }).join('');
+
+      const matchedHtml = review.matchedSkills.length
+        ? review.matchedSkills.map(s => `<span class="ai-chip ok"><i class="fas fa-check"></i> ${escapeHTML(s)}</span>`).join('')
+        : '<span class="ai-chip muted">Chưa khớp kỹ năng nào</span>';
+
+      const missingHtml = review.missingSkills.length
+        ? review.missingSkills.map(s => `<span class="ai-chip warn"><i class="fas fa-plus"></i> ${escapeHTML(s)}</span>`).join('')
+        : '<span class="ai-chip ok"><i class="fas fa-star"></i> Không thiếu từ khóa trọng tâm</span>';
+
+      const atsHtml = review.atsChecklist.map(item => `
+        <li class="${item.ok ? 'ok' : 'warn'}">
+          <i class="fas ${item.ok ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i>
+          <span>${escapeHTML(item.label)}</span>
+          <small>${escapeHTML(item.note)}</small>
+        </li>
+      `).join('');
+
+      const actionPlanHtml = review.actionPlan.length
+        ? review.actionPlan.map(item => `
+          <div class="ai-action-item">
+            <span class="ai-prio ${item.priority === 'Cao' ? 'high' : 'med'}">Ưu tiên ${escapeHTML(item.priority)}</span>
+            <div>
+              <strong>${escapeHTML(item.title)}</strong>
+              <p>${escapeHTML(item.desc)}</p>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="margin:0;color:#047857;font-size:13.5px;"><i class="fas fa-circle-check"></i> CV của bạn đã rất hoàn thiện, không có mục ưu tiên cần sửa gấp.</p>';
+
+      const topJobsHtml = review.topJobs.length
+        ? review.topJobs.map(({ job, fit }) => {
+          const company = typeof getCompanyById === 'function' ? getCompanyById(job.MaDoanhNghiep)?.TenCongTy : '';
+          return `
+            <a class="ai-job-match-card" href="chi-tiet-tin.html?id=${encodeURIComponent(job.MaTin)}">
+              <div>
+                <strong>${escapeHTML(job.TieuDe)}</strong>
+                <small>${escapeHTML(company || 'Doanh nghiệp IT')} · ${escapeHTML(job.DiaDiem || 'TP.HCM')}</small>
+              </div>
+              <span class="ai-job-fit-pill">${fit.score}% phù hợp</span>
+            </a>
+          `;
+        }).join('')
+        : '<p style="margin:0;color:#64748b;font-size:13px;">Chưa có tin tuyển dụng đang mở để đối chiếu.</p>';
 
       output.innerHTML = `
-        <div class="ai-cv-score-row">
+        <div class="ai-cv-score-row level-${review.levelClass}">
           <div class="ai-cv-score-badge">
             <strong>${review.score}</strong><span>/100</span>
           </div>
-          <div>
-            <h4>Kết quả phân tích: ${escapeHTML(activeCv.name || 'CV của bạn')}</h4>
-            <p>${review.score >= 85 ? 'CV rất ấn tượng, sẵn sàng ứng tuyển các doanh nghiệp lớn!' : 'CV đạt mức khá, nên bổ sung thêm các điểm dưới đây để tăng tỷ lệ phỏng vấn.'}</p>
+          <div style="flex:1;min-width:220px;">
+            <span class="ai-cv-source-tag"><i class="fas fa-microchip"></i> ${escapeHTML(review.contentSource)}</span>
+            <h4>${escapeHTML(selectedCv.name || 'CV của bạn')}</h4>
+            <p class="ai-cv-verdict">${escapeHTML(review.verdict)}</p>
           </div>
         </div>
+
+        <div class="ai-cv-section">
+          <h5><i class="fas fa-chart-bar"></i> Chấm điểm chi tiết theo 6 tiêu chí</h5>
+          <div class="ai-pillars-grid">${pillarsHtml}</div>
+        </div>
+
         <div class="ai-cv-columns">
           <div class="ai-cv-col ok">
-            <h5><i class="fas fa-circle-check"></i> Điểm mạnh</h5>
-            <ul>${review.strengths.map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul>
+            <h5><i class="fas fa-tags"></i> Kỹ năng khớp (${review.matchedSkills.length})</h5>
+            <div class="ai-chip-wrap">${matchedHtml}</div>
           </div>
           <div class="ai-cv-col warn">
-            <h5><i class="fas fa-lightbulb"></i> Gợi ý cải thiện</h5>
+            <h5><i class="fas fa-puzzle-piece"></i> Từ khóa nên bổ sung (${review.missingSkills.length})</h5>
+            <div class="ai-chip-wrap">${missingHtml}</div>
+          </div>
+        </div>
+
+        <div class="ai-cv-columns">
+          <div class="ai-cv-col ok">
+            <h5><i class="fas fa-circle-check"></i> Điểm mạnh nổi bật</h5>
+            <ul>${(review.strengths.length ? review.strengths : ['CV có cấu trúc cơ bản rõ ràng.']).map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul>
+          </div>
+          <div class="ai-cv-col warn">
+            <h5><i class="fas fa-lightbulb"></i> Điểm cần cải thiện</h5>
             <ul>${(review.improvements.length ? review.improvements : ['Không có điểm cần khắc phục thêm.']).map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul>
           </div>
         </div>
+
+        <div class="ai-cv-columns">
+          <div class="ai-cv-col neutral">
+            <h5><i class="fas fa-clipboard-check"></i> Checklist chuẩn lọc ATS</h5>
+            <ul class="ai-ats-list">${atsHtml}</ul>
+          </div>
+          <div class="ai-cv-col neutral">
+            <h5><i class="fas fa-route"></i> Lộ trình nâng cấp CV đề xuất</h5>
+            <div class="ai-action-list">${actionPlanHtml}</div>
+          </div>
+        </div>
+
+        <div class="ai-cv-section">
+          <h5><i class="fas fa-briefcase"></i> Top vị trí thực tập phù hợp nhất với CV này</h5>
+          <div class="ai-job-match-list">${topJobsHtml}</div>
+        </div>
+
+        <div id="aiGeminiDeepBox" class="ai-cv-section hidden"></div>
       `;
       output.classList.remove('hidden');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-rotate-right"></i> Phân tích lại';
+
+      // Optional Gemini deep commentary if API key is configured
+      try {
+        const geminiPrompt = `Bạn là chuyên gia tuyển dụng IT (Technical Recruiter). Hãy nhận xét ngắn gọn (4 gạch đầu dòng tiếng Việt, thực tế, dễ áp dụng) để nâng cấp CV "${selectedCv.name}" cho vị trí "${targetJob ? targetJob.TieuDe : 'Thực tập sinh IT'}". Kỹ năng hiện có: ${review.detectedSkills.join(', ') || 'chưa rõ'}. Điểm hiện tại: ${review.score}/100. Kỹ năng còn thiếu: ${review.missingSkills.join(', ') || 'không có'}.`;
+        const geminiText = await callGeminiIfConfigured(geminiPrompt);
+        if (geminiText) {
+          const box = document.getElementById('aiGeminiDeepBox');
+          if (box) {
+            box.innerHTML = `<h5><i class="fas fa-sparkles"></i> Tư vấn chuyên sâu từ Gemini AI</h5><div class="ai-gemini-text">${escapeHTML(geminiText).replace(/\n/g, '<br>')}</div>`;
+            box.classList.remove('hidden');
+          }
+        }
+      } catch { /* fallback silently to local comprehensive analysis */ }
+
+      runBtn.disabled = false;
+      runBtn.innerHTML = '<i class="fas fa-rotate-right"></i> Phân tích lại';
+    };
+
+    runBtn.addEventListener('click', runAnalysis);
+
+    window.addEventListener('hutech:analyze-cv', event => {
+      const cvId = event.detail?.cvId;
+      if (cvId) populateCvSelect(cvId);
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      runAnalysis();
     });
   }
 
