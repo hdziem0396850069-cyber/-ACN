@@ -41,6 +41,7 @@
         <button class="lecturer-tab active" data-lecturer-view="overview"><i class="fas fa-chart-line"></i> Tổng quan</button>
         <button class="lecturer-tab" data-lecturer-view="students"><i class="fas fa-users"></i> Sinh viên</button>
         <button class="lecturer-tab" data-lecturer-view="internships"><i class="fas fa-briefcase"></i> Quản lý thực tập</button>
+        <button class="lecturer-tab" data-lecturer-view="weekly"><i class="fas fa-calendar-week"></i> Báo cáo tuần</button>
         <button class="lecturer-tab" data-lecturer-view="reports"><i class="fas fa-file-signature"></i> Báo cáo & đánh giá</button>
       </div>
 
@@ -149,6 +150,57 @@
               <tbody id="lecturerQrTable"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <div id="lecturerWeeklyReports" class="dashboard-panel lecturer-view role-nav-anchor" hidden>
+        <div class="panel-header">
+          <div>
+            <h2><i class="fas fa-calendar-week"></i> Sinh viên báo cáo tiến độ theo tuần</h2>
+            <p class="tracking-subtitle">Theo dõi nhật ký công việc hàng tuần, phần trăm hoàn thành và gửi nhận xét trực tiếp cho từng sinh viên.</p>
+          </div>
+          <div class="tracking-tools">
+            <button type="button" class="btn btn-primary" id="weeklyAddReportBtn"><i class="fas fa-plus"></i> Thêm báo cáo tuần</button>
+          </div>
+        </div>
+        <div class="report-filter-bar" style="margin-bottom:14px;">
+          <input id="weeklyReportSearch" name="search_weekly_reports" class="form-control" type="search" autocomplete="off" placeholder="Tìm theo tên sinh viên, MSSV, nội dung công việc...">
+          <select id="weeklyWeekFilter" class="form-control" aria-label="Lọc theo tuần">
+            <option value="ALL">Tất cả các tuần</option>
+            <option value="1">Tuần 1</option>
+            <option value="2">Tuần 2</option>
+            <option value="3">Tuần 3</option>
+            <option value="4">Tuần 4</option>
+            <option value="5">Tuần 5</option>
+            <option value="6">Tuần 6</option>
+            <option value="7">Tuần 7</option>
+            <option value="8">Tuần 8</option>
+            <option value="9">Tuần 9</option>
+            <option value="10">Tuần 10</option>
+            <option value="11">Tuần 11</option>
+            <option value="12">Tuần 12</option>
+          </select>
+          <select id="weeklyStatusFilter" class="form-control" aria-label="Lọc trạng thái báo cáo tuần">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="CHO_DUYET">Chờ giảng viên duyệt</option>
+            <option value="DA_DUYET">Đã duyệt</option>
+            <option value="CAN_BO_SUNG">Cần bổ sung</option>
+          </select>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sinh viên</th>
+                <th>Tuần</th>
+                <th>Công việc đã làm &amp; Khó khăn</th>
+                <th>Tiến độ</th>
+                <th>Trạng thái &amp; Nhận xét GV</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="lecturerWeeklyTable"></tbody>
+          </table>
         </div>
       </div>
 
@@ -320,7 +372,7 @@
   <script src="../css/js/data.js?v=2"></script>
   <script src="../css/js/common.js?v=12"></script>
   <script src="../css/js/ai-assistant.js?v=3"></script>
-  <script src="../css/js/portal.js?v=31"></script>
-  <script src="../css/js/certificates.js?v=11"></script>
+  <script src="../css/js/portal.js?v=37"></script>
+  <script src="../css/js/certificates.js?v=12"></script>
 </body>
 </html>

@@ -3505,6 +3505,7 @@
       lecturerOverview: 'overview',
       lecturerStudents: 'students',
       lecturerInternships: 'internships',
+      lecturerWeeklyReports: 'weekly',
       lecturerReports: 'reports'
     };
     const activateLecturerView = (viewId, updateLocation = false) => {
@@ -4367,6 +4368,187 @@
       refreshLecturerStats();
     };
     renderReports();
+    const weeklyTableEl = $('#lecturerWeeklyTable');
+    if (weeklyTableEl) {
+      const weeklyKey = 'hutech.weeklyProgressReports';
+      const defaultWeekly = [
+        {
+          id: 'wk-1',
+          studentName: students[0]?.name || 'Nguyễn Thị Hồng Diễm',
+          studentCode: students[0]?.studentNumber || '2380600284',
+          company: trackingList[0]?.company || 'One Mount Group',
+          week: 1,
+          progress: 20,
+          tasks: 'Làm quen môi trường thực tập, cài đặt công cụ SQL Server & Power BI, tìm hiểu cấu trúc dữ liệu.',
+          issues: 'Chưa có quyền truy cập đầy đủ bảng dữ liệu staging.',
+          submittedAt: new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10),
+          status: 'DA_DUYET',
+          lecturerComment: 'Khởi đầu tốt, em chủ động liên hệ mentor để cấp quyền sớm nhé.'
+        },
+        {
+          id: 'wk-2',
+          studentName: students[0]?.name || 'Nguyễn Thị Hồng Diễm',
+          studentCode: students[0]?.studentNumber || '2380600284',
+          company: trackingList[0]?.company || 'One Mount Group',
+          week: 2,
+          progress: 40,
+          tasks: 'Viết truy vấn SQL tổng hợp doanh thu theo tuần và dựng 3 biểu đồ KPI trên Power BI.',
+          issues: 'Cần tối ưu thời gian chạy truy vấn với bảng lớn.',
+          submittedAt: new Date().toISOString().slice(0, 10),
+          status: 'CHO_DUYET',
+          lecturerComment: ''
+        }
+      ];
+      let weeklyReports = read(weeklyKey, null);
+      if (!Array.isArray(weeklyReports)) {
+        weeklyReports = defaultWeekly;
+        write(weeklyKey, weeklyReports);
+      }
+
+      const weeklyStatusBadge = status => {
+        if (status === 'DA_DUYET') return '<span class="status-badge status-dat">Đã duyệt</span>';
+        if (status === 'CAN_BO_SUNG') return '<span class="status-badge status-khong_dat">Cần bổ sung</span>';
+        return '<span class="status-badge status-da_nop">Chờ duyệt</span>';
+      };
+
+      const renderWeeklyReports = () => {
+        const kw = ($('#weeklyReportSearch')?.value || '').trim().toLowerCase();
+        const weekFilter = $('#weeklyWeekFilter')?.value || 'ALL';
+        const statusFilter = $('#weeklyStatusFilter')?.value || 'ALL';
+        const filtered = weeklyReports.filter(item => {
+          const matchWeek = weekFilter === 'ALL' || String(item.week) === String(weekFilter);
+          const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
+          const matchKw = !kw || [item.studentName, item.studentCode, item.company, item.tasks, item.issues, item.lecturerComment]
+            .some(v => String(v || '').toLowerCase().includes(kw));
+          return matchWeek && matchStatus && matchKw;
+        });
+
+        weeklyTableEl.innerHTML = filtered.length ? filtered.map(item => `
+          <tr>
+            <td>
+              <strong>${escapeHtml(item.studentName)}</strong>
+              <small>MSSV: ${escapeHtml(item.studentCode || 'Chưa cập nhật')} · ${escapeHtml(item.company || 'Doanh nghiệp')}</small>
+            </td>
+            <td>
+              <strong>Tuần ${escapeHtml(item.week)}</strong>
+              <small>Nộp ${formatDate(item.submittedAt)}</small>
+            </td>
+            <td style="max-width:300px;">
+              <div>${escapeHtml(item.tasks)}</div>
+              ${item.issues ? `<small style="color:#b45309;"><i class="fas fa-triangle-exclamation"></i> Khó khăn: ${escapeHtml(item.issues)}</small>` : ''}
+            </td>
+            <td>
+              <div style="min-width:90px;">
+                <strong>${Number(item.progress) || 0}%</strong>
+                <div style="height:6px;background:#e2e8f0;border-radius:999px;margin-top:4px;overflow:hidden;">
+                  <div style="height:100%;width:${Math.min(100, Math.max(0, Number(item.progress) || 0))}%;background:#10b981;"></div>
+                </div>
+              </div>
+            </td>
+            <td style="max-width:220px;">
+              ${weeklyStatusBadge(item.status)}
+              ${item.lecturerComment ? `<small>${escapeHtml(item.lecturerComment)}</small>` : '<small>Chưa có nhận xét GV</small>'}
+            </td>
+            <td>
+              ${item.status !== 'DA_DUYET' ? `<button type="button" class="btn btn-primary btn-sm" data-weekly-approve="${escapeHtml(item.id)}"><i class="fas fa-check"></i> Duyệt</button>` : ''}
+              <button type="button" class="btn btn-outline btn-sm" data-weekly-comment="${escapeHtml(item.id)}"><i class="fas fa-comment-dots"></i> Nhận xét</button>
+              <button type="button" class="btn btn-outline btn-sm" data-weekly-delete="${escapeHtml(item.id)}" aria-label="Xóa"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Chưa có báo cáo tiến độ tuần nào phù hợp bộ lọc.</td></tr>';
+      };
+
+      renderWeeklyReports();
+      $('#weeklyReportSearch')?.addEventListener('input', renderWeeklyReports);
+      $('#weeklyWeekFilter')?.addEventListener('change', renderWeeklyReports);
+      $('#weeklyStatusFilter')?.addEventListener('change', renderWeeklyReports);
+
+      $('#weeklyAddReportBtn')?.addEventListener('click', () => {
+        const studentOpts = students.length
+          ? students.map(s => ({ value: `${s.name}||${s.studentNumber || ''}`, label: `${s.name}${s.studentNumber ? ` (${s.studentNumber})` : ''}` }))
+          : [{ value: 'Nguyễn Thị Hồng Diễm||2380600284', label: 'Nguyễn Thị Hồng Diễm (2380600284)' }];
+        openForm('Thêm báo cáo tiến độ tuần của sinh viên', [
+          { name: 'student', label: 'Chọn sinh viên', type: 'select', options: studentOpts },
+          { name: 'company', label: 'Đơn vị thực tập', type: 'text', value: trackingList[0]?.company || 'Doanh nghiệp thực tập' },
+          { name: 'week', label: 'Tuần báo cáo (1 – 12)', type: 'number', value: '1' },
+          { name: 'progress', label: 'Tiến độ hoàn thành (%)', type: 'number', value: '25' },
+          { name: 'tasks', label: 'Công việc đã thực hiện trong tuần', type: 'textarea', value: '' },
+          { name: 'issues', label: 'Khó khăn / Đề xuất hỗ trợ (không bắt buộc)', type: 'textarea', required: false, value: '' }
+        ], values => {
+          const [studentName, studentCode] = String(values.student || '').split('||');
+          const weekNum = Math.max(1, Math.min(12, Number(values.week) || 1));
+          const progressNum = Math.max(0, Math.min(100, Number(values.progress) || 0));
+          weeklyReports = [{
+            id: `wk-${Date.now()}`,
+            studentName: studentName || 'Sinh viên',
+            studentCode: studentCode || 'Chưa cập nhật',
+            company: (values.company || '').trim() || 'Doanh nghiệp thực tập',
+            week: weekNum,
+            progress: progressNum,
+            tasks: (values.tasks || '').trim(),
+            issues: (values.issues || '').trim(),
+            submittedAt: new Date().toISOString().slice(0, 10),
+            status: 'CHO_DUYET',
+            lecturerComment: ''
+          }, ...weeklyReports];
+          write(weeklyKey, weeklyReports);
+          renderWeeklyReports();
+          toast(`Đã thêm báo cáo Tuần ${weekNum} cho ${studentName || 'sinh viên'}.`);
+        });
+      });
+
+      weeklyTableEl.addEventListener('click', event => {
+        const approveBtn = event.target.closest('[data-weekly-approve]');
+        const commentBtn = event.target.closest('[data-weekly-comment]');
+        const deleteBtn = event.target.closest('[data-weekly-delete]');
+
+        if (approveBtn) {
+          const id = approveBtn.dataset.weeklyApprove;
+          weeklyReports = weeklyReports.map(r => r.id === id ? { ...r, status: 'DA_DUYET', lecturerComment: r.lecturerComment || 'Đã duyệt báo cáo tiến độ tuần.' } : r);
+          write(weeklyKey, weeklyReports);
+          renderWeeklyReports();
+          toast('Đã duyệt báo cáo tiến độ tuần.');
+          return;
+        }
+
+        if (commentBtn) {
+          const id = commentBtn.dataset.weeklyComment;
+          const target = weeklyReports.find(r => r.id === id);
+          if (!target) return;
+          openForm(`Nhận xét báo cáo Tuần ${target.week} · ${target.studentName}`, [
+            {
+              name: 'status',
+              label: 'Trạng thái duyệt',
+              type: 'select',
+              value: target.status,
+              options: [
+                { value: 'DA_DUYET', label: 'Đã duyệt' },
+                { value: 'CAN_BO_SUNG', label: 'Yêu cầu bổ sung' },
+                { value: 'CHO_DUYET', label: 'Chờ duyệt' }
+              ]
+            },
+            { name: 'lecturerComment', label: 'Nhận xét của Giảng viên', type: 'textarea', value: target.lecturerComment || '' }
+          ], values => {
+            weeklyReports = weeklyReports.map(r => r.id === id
+              ? { ...r, status: values.status || r.status, lecturerComment: (values.lecturerComment || '').trim() }
+              : r);
+            write(weeklyKey, weeklyReports);
+            renderWeeklyReports();
+            toast(`Đã lưu nhận xét Tuần ${target.week} cho ${target.studentName}.`);
+          });
+          return;
+        }
+
+        if (deleteBtn) {
+          const id = deleteBtn.dataset.weeklyDelete;
+          weeklyReports = weeklyReports.filter(r => r.id !== id);
+          write(weeklyKey, weeklyReports);
+          renderWeeklyReports();
+          toast('Đã xóa báo cáo tuần.');
+        }
+      });
+    }
+
     $('#lecturerReportSearch')?.addEventListener('input', renderReports);
     $('#lecturerReportStatus')?.addEventListener('change', renderReports);
 
