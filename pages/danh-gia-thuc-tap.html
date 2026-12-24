@@ -81,13 +81,19 @@
     .certificate-status{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#ecfdf3;color:#067647;font-size:14px;font-weight:600}
     .certificate-status.error{background:#fef3f2;color:#b42318}
     .eval-modal-backdrop{position:fixed;inset:0;z-index:1300;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
-    .eval-modal{width:min(540px,100%);background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(15,23,42,0.28)}
-    .eval-modal h3{margin:0 0 4px;font-size:19px;color:#0f172a}
-    .eval-modal-sub{margin:0 0 16px;font-size:13px;color:#64748b}
-    .eval-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .eval-modal-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .eval-modal{width:min(600px,100%);background:#fff;border-radius:20px;padding:24px 26px;box-shadow:0 24px 60px rgba(15,23,42,0.28);max-height:90vh;overflow-y:auto}
+    .eval-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #e2e8f0}
+    .eval-modal-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+    .eval-modal h3{margin:0 0 4px;font-size:19px;line-height:1.35;color:#0f172a}
+    .eval-modal-sub{margin:0;font-size:13px;color:#64748b}
+    .eval-modal-close{background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:#475569;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .eval-modal-close:hover{background:#e2e8f0;color:#0f172a}
+    .eval-modal-alert{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+    .eval-modal-grid{display:grid;grid-template-columns:190px 1fr;gap:14px}
+    .eval-modal-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
     .eval-modal-field label{font-size:13px;font-weight:700;color:#334155}
-    .eval-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+    .eval-modal-check{display:flex;align-items:center;gap:9px;font-size:13px;color:#334155;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:2px}
+    .eval-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #f1f5f9}
     @media(max-width:760px){
       .eval-hero-stats{grid-template-columns:repeat(2,1fr);width:100%}
       .eval-toolbar,.eval-modal-grid{grid-template-columns:1fr}
@@ -96,6 +102,6 @@
   <script src="../css/js/data.js?v=4"></script>
   <script src="../css/js/common.js?v=12"></script>
   <script src="../css/js/portal.js?v=31"></script>
-  <script src="../css/js/certificates.js?v=11"></script>
+  <script src="../css/js/certificates.js?v=12"></script>
 </body>
 </html>

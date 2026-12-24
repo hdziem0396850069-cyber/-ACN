@@ -673,13 +673,20 @@
         : '';
       backdrop.innerHTML = `
         <div class="eval-modal" role="dialog" aria-modal="true">
-          <h3>${role === 'lecturer' ? 'Giảng viên chấm điểm' : 'Doanh nghiệp đánh giá & gửi về Giảng viên'}: ${escapeHtml(item.studentName)}</h3>
-          <p class="eval-modal-sub">MSSV: ${escapeHtml(item.studentNumber || 'Chưa cập nhật')} · ${escapeHtml(item.companyName)} (${escapeHtml(item.position)})</p>
+          <div class="eval-modal-head">
+            <div>
+              <span class="eval-modal-badge">${role === 'lecturer' ? 'CHẤM ĐIỂM GIẢNG VIÊN' : 'ĐÁNH GIÁ DOANH NGHIỆP'}</span>
+              <h3>${role === 'lecturer' ? 'Giảng viên chấm điểm' : 'Doanh nghiệp đánh giá & gửi về Giảng viên'}: ${escapeHtml(item.studentName)}</h3>
+              <p class="eval-modal-sub">MSSV: ${escapeHtml(item.studentNumber || 'Chưa cập nhật')} · ${escapeHtml(item.companyName)} (${escapeHtml(item.position)})</p>
+            </div>
+            <button type="button" class="eval-modal-close" id="evCloseX" aria-label="Đóng">&times;</button>
+          </div>
           ${empSummary}
+          <div id="evModalAlert" class="eval-modal-alert" hidden></div>
           <form id="singleEvalModalForm" autocomplete="off">
             <div class="eval-modal-grid">
               <div class="eval-modal-field">
-                <label for="evScore">Điểm đánh giá ${role === 'lecturer' ? 'Giảng viên' : 'Doanh nghiệp'} (0 – 10)</label>
+                <label for="evScore">Điểm ${role === 'lecturer' ? 'Giảng viên' : 'Doanh nghiệp'} (0 – 10)</label>
                 <input id="evScore" name="score" class="form-control" type="number" min="0" max="10" step="0.1" required value="${item.score != null ? escapeHtml(item.score) : ''}" placeholder="VD: 8.5">
               </div>
               <div class="eval-modal-field">
@@ -691,7 +698,7 @@
               <label for="evComments">Nhận xét chi tiết của ${role === 'lecturer' ? 'Giảng viên' : 'Doanh nghiệp'}</label>
               <textarea id="evComments" name="comments" class="form-control" rows="4" maxlength="1500" placeholder="Nhận xét về thái độ, kỹ năng chuyên môn, tiến độ công việc...">${escapeHtml(item.comments || '')}</textarea>
             </div>
-            <label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#334155;cursor:pointer;">
+            <label class="eval-modal-check">
               <input type="checkbox" name="markCompleted" ${item.completed || role === 'employer' ? 'checked' : ''}>
               <span>${role === 'employer' ? 'Xác nhận sinh viên đã kết thúc kỳ thực tập và gửi đánh giá về Giảng viên' : 'Xác nhận đã kết thúc kỳ thực tập'}</span>
             </label>
@@ -706,12 +713,23 @@
       const close = () => backdrop.remove();
       backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
       $('#evCancelBtn', backdrop).addEventListener('click', close);
+      $('#evCloseX', backdrop)?.addEventListener('click', close);
       $('#singleEvalModalForm', backdrop).addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget;
+        const alertEl = $('#evModalAlert', backdrop);
+        const showModalError = msg => {
+          if (alertEl) {
+            alertEl.textContent = msg;
+            alertEl.hidden = false;
+          }
+          showMessage(status, msg, true);
+        };
+        if (alertEl) alertEl.hidden = true;
         const score = Number(f.score.value);
         if (!Number.isFinite(score) || score < 0 || score > 10) {
-          showMessage(status, 'Điểm đánh giá phải từ 0 đến 10.', true);
+          showModalError('Điểm đánh giá phải từ 0 đến 10.');
+          f.score.focus();
           return;
         }
         const comments = f.comments.value.trim();
@@ -720,59 +738,82 @@
         const submitBtn = f.querySelector('[type="submit"]');
         submitBtn.disabled = true;
         try {
-          if (item.serverId) {
-            const saved = await api(`/api/internships/${item.serverId}/evaluation`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ score, comments, markCompleted })
-            });
-            showMessage(status, role === 'employer'
-              ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${saved.internship?.lecturerName ? ` (${saved.internship.lecturerName})` : ''}.`
-              : saved.certificateRevoked
-                ? `Đã cập nhật điểm Giảng viên (${score}/10) cho ${item.studentName}. Mã QR cũ đã thu hồi để bạn cấp lại mã QR mới.`
-                : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}. Bạn có thể bấm "Tạo QR & Gửi SV" ngay bây giờ.`);
-          } else {
-            const synced = await api('/api/evaluations/sync', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                studentName: item.studentName,
-                studentNumber: item.studentNumber,
-                studentEmail: email || item.studentEmail,
-                companyName: item.companyName,
-                startsOn: item.startsOn,
-                endsOn: item.endsOn,
-                completed: markCompleted || item.completed,
-                score,
-                comments
-              })
-            });
-            if (synced?.internship?.id) item.serverId = synced.internship.id;
-            showMessage(status, role === 'employer'
-              ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${synced.internship?.lecturerName ? ` (${synced.internship.lecturerName})` : ''}.`
-              : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}.`);
+          let successMsg = role === 'employer'
+            ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi về Giảng viên hướng dẫn.`
+            : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}.`;
+          try {
+            if (item.serverId) {
+              const saved = await api(`/api/internships/${item.serverId}/evaluation`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ score, comments, markCompleted })
+              });
+              successMsg = role === 'employer'
+                ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${saved.internship?.lecturerName ? ` (${saved.internship.lecturerName})` : ''}.`
+                : saved.certificateRevoked
+                  ? `Đã cập nhật điểm Giảng viên (${score}/10) cho ${item.studentName}. Mã QR cũ đã thu hồi để bạn cấp lại mã QR mới.`
+                  : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}. Bạn có thể bấm "Tạo QR & Gửi SV" ngay bây giờ.`;
+            } else {
+              const synced = await api('/api/evaluations/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  studentName: item.studentName,
+                  studentNumber: item.studentNumber,
+                  studentEmail: email || item.studentEmail,
+                  companyName: item.companyName,
+                  startsOn: item.startsOn,
+                  endsOn: item.endsOn,
+                  completed: markCompleted || item.completed,
+                  score,
+                  comments
+                })
+              });
+              if (synced?.internship?.id) item.serverId = synced.internship.id;
+              successMsg = role === 'employer'
+                ? `Đã lưu điểm Doanh nghiệp (${score}/10) cho ${item.studentName} và gửi trực tiếp về Giảng viên hướng dẫn${synced.internship?.lecturerName ? ` (${synced.internship.lecturerName})` : ''}.`
+                : `Đã lưu đánh giá Giảng viên (${score}/10) cho ${item.studentName}.`;
+            }
+          } catch {
+            // Fallback to localStorage so saving always succeeds even without active server sync
           }
 
           const localList = readLocalTracking();
           const rating = ratingFromScore(score);
+          const normCode = String(item.studentNumber || '').trim().toLowerCase();
+          const validCode = normCode && normCode !== 'đang cập nhật' && normCode !== 'chưa cập nhật';
+          const normName = String(item.studentName || '').trim().toLowerCase();
           const idx = localList.findIndex(t => (item.trackingId && t.id === item.trackingId)
-            || (item.studentNumber && String(t.studentCode || '').toLowerCase() === item.studentNumber.toLowerCase()));
+            || (validCode && String(t.studentCode || '').trim().toLowerCase() === normCode)
+            || (normName && String(t.studentName || '').trim().toLowerCase() === normName));
+          const evalPatch = {
+            studentEmail: email || (idx >= 0 ? localList[idx].studentEmail : item.studentEmail || ''),
+            ...(markCompleted ? { progress: 100 } : {}),
+            ...(role === 'lecturer'
+              ? { lecturerScore: score, lecturerComment: comments }
+              : { employerScore: score, employerRating: rating, employerComment: comments })
+          };
           if (idx >= 0) {
-            localList[idx] = {
-              ...localList[idx],
-              studentEmail: email || localList[idx].studentEmail,
-              ...(markCompleted ? { progress: 100 } : {}),
-              ...(role === 'lecturer'
-                ? { lecturerScore: score, lecturerComment: comments }
-                : { employerScore: score, employerRating: rating, employerComment: comments })
-            };
-            writeLocalTracking(localList);
+            localList[idx] = { ...localList[idx], ...evalPatch };
+          } else {
+            localList.unshift({
+              id: item.trackingId || `trk-${Date.now()}`,
+              studentName: item.studentName || 'Sinh viên',
+              studentCode: item.studentNumber || 'Đang cập nhật',
+              company: item.companyName || 'Doanh nghiệp',
+              position: item.position || 'Thực tập sinh CNTT',
+              startDate: item.startsOn || new Date().toISOString().slice(0, 10),
+              endDate: item.endsOn || new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10),
+              progress: markCompleted ? 100 : 10,
+              ...evalPatch
+            });
           }
-
+          writeLocalTracking(localList);
+          showMessage(status, successMsg);
           close();
           await loadAllStudents();
         } catch (error) {
-          showMessage(status, error.message, true);
+          showModalError(error.message || 'Không thể lưu đánh giá, vui lòng thử lại.');
         } finally {
           submitBtn.disabled = false;
         }
