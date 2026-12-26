@@ -729,3 +729,109 @@ button.btn {
     display: none;
   }
 }
+
+/* ===== HERO BANNER CAROUSEL ("HÌNH NHẢY") ===== */
+.topcv-carousel {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(2, 44, 34, 0.22);
+}
+.topcv-carousel-track {
+  position: relative;
+  height: 100%;
+}
+.topcv-slide {
+  display: none !important;
+  height: 100%;
+  border-radius: 16px;
+  box-shadow: none !important;
+  animation: slideFadeIn 0.45s ease;
+}
+.topcv-slide.active {
+  display: grid !important;
+}
+.topcv-slide.slide-gold {
+  grid-template-columns: 1fr 270px;
+  background: linear-gradient(115deg, #fffbeb 0%, #fef3c7 52%, #fde68a 100%);
+}
+.topcv-slide.slide-gold h2 {
+  color: #92400e;
+}
+.topcv-promo-pill-tag {
+  display: inline-block;
+  background: #92400e;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.topcv-promo-cta.cta-gold {
+  background: #92400e;
+  box-shadow: 0 8px 18px rgba(146, 64, 14, 0.28);
+}
+.topcv-promo-cta.cta-gold:hover {
+  background: #78350f;
+}
+.topcv-slide.slide-tech {
+  background: linear-gradient(115deg, #eff6ff 0%, #ecfdf5 55%, #d1fae5 100%);
+}
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.carousel-arrow:hover {
+  background: #00b14f;
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+.carousel-prev { left: 10px; }
+.carousel-next { right: 10px; }
+.carousel-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.carousel-dot {
+  width: 22px;
+  height: 5px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+.carousel-dot.active {
+  width: 32px;
+  background: #00b14f;
+}
+@keyframes slideFadeIn {
+  from { opacity: 0.4; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (max-width: 960px) {
+  .topcv-slide.slide-gold {
+    grid-template-columns: 1fr;
+  }
+}
