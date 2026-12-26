@@ -17,11 +17,20 @@ body {
   min-height: 100vh;
   color: #1e293b;
   background-color: #f6f9fc;
-  background-image: url('../assets/hutech-bg.jpg');
+  background-image:
+    linear-gradient(rgba(248, 250, 252, 0.28), rgba(248, 250, 252, 0.36)),
+    url('../assets/hutech-thuduc-bg.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
   background-repeat: no-repeat;
+}
+
+body.bg-saigon {
+  background-image:
+    linear-gradient(rgba(248, 250, 252, 0.28), rgba(248, 250, 252, 0.36)),
+    url('../assets/hutech-saigon-bg.jpg');
+  background-position: center 22%;
 }
 
 /* Subtle glassmorphic premium surface upgrade */
