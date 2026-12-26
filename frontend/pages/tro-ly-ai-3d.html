@@ -141,6 +141,46 @@
       backdrop-filter: blur(8px);
     }
     .stage-actions { pointer-events: auto; display: flex; gap: 8px; }
+    .stage-cute-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cute-3d-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(2, 18, 28, 0.74);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all .18s;
+    }
+    .cute-3d-btn:hover,
+    .cute-3d-btn.active {
+      background: #00b14f;
+      border-color: #00e66b;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+    .stage-hint-float {
+      position: absolute;
+      left: 16px;
+      bottom: 62px;
+      z-index: 4;
+      pointer-events: none;
+      font-size: 11.5px;
+      padding: 5px 11px;
+    }
+    .stage-card.bg-pastel {
+      background: radial-gradient(circle at 50% 42%, #f5d0fe 0%, #c4b5fd 52%, #7c3aed 100%);
+    }
+    .stage-card.bg-garden {
+      background: radial-gradient(circle at 50% 42%, #a7f3d0 0%, #34d399 48%, #065f46 100%);
+    }
     .stage-voice-btn {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 9px 18px; border-radius: 999px; border: none;
@@ -297,11 +337,17 @@
       <canvas id="studio3dCanvas"></canvas>
 
       <div class="stage-bottom-bar">
-        <span class="stage-hint" id="studioStatus"><i class="fas fa-cube"></i> Kéo chuột để xoay 360° · Cuộn để phóng to/thu nhỏ</span>
+        <div class="stage-cute-actions" id="studioCuteActions">
+          <button type="button" class="cute-3d-btn" data-action="wave" title="Vẫy tay chào">👋 Vẫy tay</button>
+          <button type="button" class="cute-3d-btn" data-action="dance" title="Nhảy múa">💃 Nhảy múa</button>
+          <button type="button" class="cute-3d-btn" data-action="hearts" title="Thả tim 3D">💖 Thả tim</button>
+          <button type="button" class="cute-3d-btn" id="studioBgBtn" title="Đổi nền không gian 3D">🌌 Đổi nền</button>
+        </div>
         <div class="stage-actions">
           <button type="button" class="stage-voice-btn" id="studioVoiceBtn"><i class="fas fa-microphone"></i> Nói chuyện ngay</button>
         </div>
       </div>
+      <span class="stage-hint stage-hint-float" id="studioStatus"><i class="fas fa-cube"></i> Kéo xoay 360° · Cuộn zoom</span>
     </section>
 
     <section class="chat-card" aria-label="Trò chuyện với Trợ lý AI 3D">
@@ -468,6 +514,52 @@
       ring2.rotation.x = Math.PI * 0.52; ring2.rotation.y = 0.35;
       scene.add(ring1, ring2);
 
+      // Floating 3D Hearts / Sparkles Particle Pool
+      const heartParticles = [];
+      const heartGeo = new THREE.OctahedronGeometry(0.09, 0);
+      function spawnHeartBurst() {
+        for (let i = 0; i < 14; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? 0xff5c8a : 0xfde047,
+            transparent: true,
+            opacity: 0.95
+          });
+          const p = new THREE.Mesh(heartGeo, mat);
+          p.position.set((Math.random() - 0.5) * 1.4, -0.3 + Math.random() * 0.6, (Math.random() - 0.5) * 1.2);
+          p.userData = {
+            vy: 0.018 + Math.random() * 0.022,
+            vx: (Math.random() - 0.5) * 0.014,
+            life: 1.0
+          };
+          scene.add(p);
+          heartParticles.push(p);
+        }
+      }
+
+      let activeAction = '';
+      let actionUntil = 0;
+      const bgThemes = ['', 'bg-pastel', 'bg-garden'];
+      let bgIdx = 0;
+
+      document.querySelectorAll('#studioCuteActions [data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.action;
+          activeAction = act;
+          actionUntil = performance.now() + (act === 'dance' ? 4500 : 2400);
+          if (act === 'hearts') {
+            spawnHeartBurst();
+            currentMood = 'love';
+          }
+          document.querySelectorAll('#studioCuteActions [data-action]').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('studioBgBtn')?.addEventListener('click', () => {
+        stage.classList.remove('bg-pastel', 'bg-garden');
+        bgIdx = (bgIdx + 1) % bgThemes.length;
+        if (bgThemes[bgIdx]) stage.classList.add(bgThemes[bgIdx]);
+      });
+
       function applySkinById(id) {
         const idx = SKINS.findIndex(s => s.id === id);
         if (idx < 0) return;
@@ -542,11 +634,43 @@
           else if (currentMood === 'happy' || currentMood === 'love') amp = (idx === 0 || idx === 4) ? 0.9 : 0.5;
           bar.scale.y = amp;
         });
-        headGroup.rotation.z = currentMood === 'wink' ? 0.1 : Math.sin(t * 1.8) * 0.04;
+        if (activeAction && performance.now() > actionUntil) {
+          activeAction = '';
+          document.querySelectorAll('#studioCuteActions [data-action]').forEach(b => b.classList.remove('active'));
+        }
+
+        if (activeAction === 'wave') {
+          rightArm.rotation.z = -2.35 + Math.sin(t * 16) * 0.38;
+          leftArm.rotation.z = 0.34;
+          headGroup.rotation.z = 0.14;
+        } else if (activeAction === 'dance') {
+          robot.position.y = Math.abs(Math.sin(t * 9)) * 0.24;
+          robot.rotation.z = Math.sin(t * 9) * 0.12;
+          leftArm.rotation.z = 1.1 + Math.sin(t * 12) * 0.65;
+          rightArm.rotation.z = -1.1 + Math.sin(t * 12) * 0.65;
+          headGroup.rotation.z = Math.sin(t * 9) * 0.18;
+        } else {
+          robot.rotation.z += (0 - robot.rotation.z) * 0.12;
+          headGroup.rotation.z = currentMood === 'wink' ? 0.1 : Math.sin(t * 1.8) * 0.04;
+          leftArm.rotation.z = 0.34 + (speaking || currentMood === 'love' ? Math.sin(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
+          rightArm.rotation.z = -0.34 - (speaking || currentMood === 'love' ? Math.cos(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
+        }
+
+        for (let i = heartParticles.length - 1; i >= 0; i--) {
+          const p = heartParticles[i];
+          p.position.y += p.userData.vy;
+          p.position.x += p.userData.vx;
+          p.rotation.y += 0.08;
+          p.userData.life -= 0.015;
+          p.material.opacity = Math.max(0, p.userData.life);
+          if (p.userData.life <= 0) {
+            scene.remove(p);
+            heartParticles.splice(i, 1);
+          }
+        }
+
         headGroup.rotation.x = speaking ? Math.sin(t * 7) * 0.08 : 0;
-        leftArm.rotation.z = 0.34 + (speaking || currentMood === 'love' ? Math.sin(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
-        rightArm.rotation.z = -0.34 - (speaking || currentMood === 'love' ? Math.cos(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
-        ring1.rotation.z = t * (speaking ? 1.4 : 0.45);
+        ring1.rotation.z = t * (speaking || activeAction === 'dance' ? 1.8 : 0.45);
         ring2.rotation.z = -t * (listening ? 1.8 : 0.32);
 
         if (listening) statusEl.innerHTML = '<i class="fas fa-microphone"></i> Đang lắng nghe bạn nói...';
