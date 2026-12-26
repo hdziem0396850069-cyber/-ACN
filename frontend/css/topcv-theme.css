@@ -1004,3 +1004,36 @@ button.btn {
     max-height: 190px !important;
   }
 }
+
+/* ===== CATEGORY CARD COMPACT SPACING & WORKING PAGINATION BUTTONS ===== */
+.topcv-cat-card {
+  padding: 8px 0 10px !important;
+  overflow: hidden;
+}
+.topcv-cat-list li a {
+  padding: 8.5px 14px !important;
+  font-size: 13.5px !important;
+}
+.topcv-cat-footer {
+  padding: 8px 16px 2px !important;
+}
+.topcv-cat-nav button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.topcv-cat-nav button.active,
+.topcv-cat-nav button:hover {
+  border-color: #00b14f;
+  color: #00b14f;
+  background: #e8f8ef;
+}

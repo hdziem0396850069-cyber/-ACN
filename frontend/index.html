@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=8">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=9">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -194,20 +194,28 @@
       </form>
 
       <div class="topcv-hero-grid">
-        <aside class="topcv-cat-card" aria-label="Danh mục ngành nghề IT">
-          <ul class="topcv-cat-list">
+        <aside class="topcv-cat-card" id="heroCatCard" aria-label="Danh mục ngành nghề IT">
+          <ul class="topcv-cat-list" data-cat-page="1">
             <li><a href="pages/viec-lam.html?linhvuc=Frontend+Developer"><span>Frontend Developer</span><i class="fas fa-chevron-right"></i></a></li>
             <li><a href="pages/viec-lam.html?linhvuc=Backend+Developer"><span>Backend Developer</span><i class="fas fa-chevron-right"></i></a></li>
             <li><a href="pages/viec-lam.html?linhvuc=Fullstack+Developer"><span>Fullstack Developer</span><i class="fas fa-chevron-right"></i></a></li>
             <li><a href="pages/viec-lam.html?linhvuc=Mobile+Developer"><span>Mobile Developer</span><i class="fas fa-chevron-right"></i></a></li>
-            <li><a href="pages/viec-lam.html?linhvuc=AI+Engineer"><span>AI Engineer &amp; Data Analyst</span><i class="fas fa-chevron-right"></i></a></li>
-            <li><a href="pages/viec-lam.html?linhvuc=QA+Tester"><span>QA Tester &amp; DevOps</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=AI+Engineer"><span>AI Engineer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Data+Analyst"><span>Data Analyst</span><i class="fas fa-chevron-right"></i></a></li>
+          </ul>
+          <ul class="topcv-cat-list hidden" data-cat-page="2">
+            <li><a href="pages/viec-lam.html?linhvuc=QA+Tester"><span>QA Tester</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=DevOps+Engineer"><span>DevOps Engineer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Cyber+Security"><span>Cyber Security</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=UI%2FUX+Designer"><span>UI/UX Designer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Cloud+Engineer"><span>Cloud Engineer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html"><span>Xem tất cả việc làm IT</span><i class="fas fa-chevron-right"></i></a></li>
           </ul>
           <div class="topcv-cat-footer">
-            <span>1/2</span>
+            <span id="catPageIndicator">1/2</span>
             <div class="topcv-cat-nav">
-              <a href="pages/viec-lam.html" aria-label="Xem tất cả"><i class="fas fa-chevron-left"></i></a>
-              <a href="pages/viec-lam.html" class="active" aria-label="Xem thêm"><i class="fas fa-chevron-right"></i></a>
+              <button type="button" id="catPrevBtn" aria-label="Trang trước"><i class="fas fa-chevron-left"></i></button>
+              <button type="button" id="catNextBtn" class="active" aria-label="Trang tiếp theo"><i class="fas fa-chevron-right"></i></button>
             </div>
           </div>
         </aside>
@@ -1504,6 +1512,27 @@
       carousel.addEventListener('mouseenter', stopAuto);
       carousel.addEventListener('mouseleave', startAuto);
       startAuto();
+    })();
+
+    // Hero Left Category Card Pagination (1/2 <-> 2/2)
+    (function initCatCardPagination() {
+      const card = document.getElementById('heroCatCard');
+      if (!card) return;
+      const pages = Array.from(card.querySelectorAll('.topcv-cat-list'));
+      const indicator = document.getElementById('catPageIndicator');
+      const prevBtn = document.getElementById('catPrevBtn');
+      const nextBtn = document.getElementById('catNextBtn');
+      let page = 0;
+      function renderPage(nextIdx) {
+        page = Math.max(0, Math.min(pages.length - 1, nextIdx));
+        pages.forEach((ul, i) => ul.classList.toggle('hidden', i !== page));
+        if (indicator) indicator.textContent = `${page + 1}/${pages.length}`;
+        prevBtn?.classList.toggle('active', page > 0);
+        nextBtn?.classList.toggle('active', page < pages.length - 1);
+      }
+      prevBtn?.addEventListener('click', () => renderPage(page - 1));
+      nextBtn?.addEventListener('click', () => renderPage(page + 1));
+      renderPage(0);
     })();
   </script>
 </body>
