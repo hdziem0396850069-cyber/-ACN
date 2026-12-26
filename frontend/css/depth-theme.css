@@ -12,25 +12,28 @@
   --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.09), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
 }
 
-body {
+body,
+body.bg-saigon {
   position: relative;
   min-height: 100vh;
   color: #1e293b;
   background-color: #f6f9fc;
   background-image:
-    linear-gradient(rgba(248, 250, 252, 0.28), rgba(248, 250, 252, 0.36)),
+    linear-gradient(
+      90deg,
+      rgba(248, 250, 252, 0.06) 0%,
+      rgba(248, 250, 252, 0.22) 26%,
+      rgba(248, 250, 252, 0.88) 46%,
+      rgba(248, 250, 252, 0.88) 54%,
+      rgba(248, 250, 252, 0.22) 74%,
+      rgba(248, 250, 252, 0.06) 100%
+    ),
+    url('../assets/hutech-saigon-bg.jpg'),
     url('../assets/hutech-thuduc-bg.jpg');
-  background-size: cover;
-  background-position: center;
+  background-size: 100% 100%, 52% auto, auto 100%;
+  background-position: center, left 22%, right center;
   background-attachment: fixed;
   background-repeat: no-repeat;
-}
-
-body.bg-saigon {
-  background-image:
-    linear-gradient(rgba(248, 250, 252, 0.28), rgba(248, 250, 252, 0.36)),
-    url('../assets/hutech-saigon-bg.jpg');
-  background-position: center 22%;
 }
 
 /* Subtle glassmorphic premium surface upgrade */

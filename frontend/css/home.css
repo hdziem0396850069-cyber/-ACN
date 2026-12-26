@@ -87,16 +87,28 @@ body.home-page {
 }
 .home-page-bg-img {
   position: absolute;
-  inset: -4%;
-  background: url('../assets/hutech-thuduc-bg.jpg') center center / cover no-repeat;
+  inset: 0;
+  background-color: #f6f9fc;
+  background-image:
+    url('../assets/hutech-saigon-bg.jpg'),
+    url('../assets/hutech-thuduc-bg.jpg');
+  background-size: 52% auto, auto 100%;
+  background-position: left 22%, right center;
+  background-repeat: no-repeat;
   filter: saturate(1.06) contrast(1.04);
-  animation: heroKenBurns 28s ease-in-out infinite alternate;
-  will-change: transform;
 }
 .home-page-bg-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(248, 250, 252, 0.22) 0%, rgba(248, 250, 252, 0.30) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(248, 250, 252, 0.06) 0%,
+    rgba(248, 250, 252, 0.22) 26%,
+    rgba(248, 250, 252, 0.88) 46%,
+    rgba(248, 250, 252, 0.88) 54%,
+    rgba(248, 250, 252, 0.22) 74%,
+    rgba(248, 250, 252, 0.06) 100%
+  );
 }
 body.home-page .header {
   background: rgba(255, 255, 255, 0.78);
