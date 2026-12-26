@@ -1136,3 +1136,21 @@ button.btn {
   transform: translateY(-4px);
   box-shadow: 0 16px 34px rgba(0, 177, 79, 0.14);
 }
+
+/* ===== TRANSLUCENT GLASS HERO (LETS CAMPUS BACKGROUND SHINE THROUGH) ===== */
+.hero {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+.hero-bg-overlay {
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(16, 185, 129, 0.22), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 88% 15%, rgba(56, 189, 248, 0.20), transparent 55%),
+    linear-gradient(125deg, rgba(11, 24, 42, 0.56) 0%, rgba(15, 36, 54, 0.42) 50%, rgba(11, 24, 42, 0.58) 100%) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.hero h1 {
+  color: #ffffff !important;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.35);
+}
