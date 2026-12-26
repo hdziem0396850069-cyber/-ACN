@@ -8,8 +8,8 @@ body {
   color: #1e293b;
   background-color: #f6f9fc;
   background-image:
-    linear-gradient(rgba(248, 250, 252, 0.36), rgba(248, 250, 252, 0.46)),
-    url('../assets/modern-campus-bg.jpg');
+    linear-gradient(rgba(246, 249, 252, 0.78), rgba(246, 249, 252, 0.82)),
+    url('../assets/hutech-bg.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
