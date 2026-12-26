@@ -696,3 +696,36 @@ button.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== HEADER WIDE & EMPLOYER PILL BUTTON (IMAGE 2 STYLE) ===== */
+.header .container.header-inner {
+  max-width: 1360px;
+}
+.topcv-nav-link:hover,
+.topcv-nav-item:hover > .topcv-nav-link {
+  color: #00b14f;
+  background: transparent;
+}
+.employer-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.employer-pill-btn:hover {
+  background: #e2e8f0;
+  color: #00b14f;
+  transform: translateY(-1px);
+}
+@media (max-width: 1120px) {
+  .employer-pill-btn {
+    display: none;
+  }
+}

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=4">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=5">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -51,7 +51,7 @@
 
       <nav class="topcv-nav" aria-label="Điều hướng chính">
         <div class="topcv-nav-item has-dropdown">
-          <a href="pages/viec-lam.html" class="topcv-nav-link active">Việc làm <i class="fas fa-chevron-down"></i></a>
+          <a href="pages/viec-lam.html" class="topcv-nav-link">Việc làm <i class="fas fa-chevron-down"></i></a>
           <div class="topcv-dropdown">
             <a href="pages/viec-lam.html"><i class="fas fa-search"></i> Tìm việc làm thực tập</a>
             <a href="pages/ung-tuyen.html" data-requires-auth="student"><i class="fas fa-paper-plane"></i> Việc làm đã ứng tuyển</a>
@@ -114,8 +114,8 @@
 
       <div class="header-right">
         <div class="auth-logged-out">
-          <button class="btn btn-auth btn-outline" data-auth="login">Đăng nhập</button>
-          <button class="btn btn-auth btn-primary" data-auth="register">Đăng ký</button>
+          <button class="btn btn-auth btn-outline" data-auth="register">Đăng ký</button>
+          <button class="btn btn-auth btn-primary" data-auth="login">Đăng nhập</button>
         </div>
 
         <div class="auth-logged-in hidden">
@@ -145,10 +145,7 @@
           </div>
         </div>
 
-        <a href="pages/dang-tin.html" class="employer-cta" data-requires-auth="employer">
-          <span class="employer-cta-sub">Bạn là nhà tuyển dụng?</span>
-          <strong class="employer-cta-main">Đăng tuyển ngay &raquo;</strong>
-        </a>
+        <a href="pages/dang-tin.html" class="employer-pill-btn" data-requires-auth="employer">Đăng tuyển &amp; tìm hồ sơ</a>
       </div>
     </div>
   </header>
