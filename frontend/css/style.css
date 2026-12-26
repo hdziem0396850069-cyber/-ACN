@@ -7,9 +7,7 @@ body {
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #1e293b;
   background-color: #f6f9fc;
-  background-image:
-    linear-gradient(rgba(246, 249, 252, 0.62), rgba(246, 249, 252, 0.68)),
-    url('../assets/hutech-bg.jpg');
+  background-image: url('../assets/hutech-bg.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
