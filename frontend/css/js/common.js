@@ -680,7 +680,17 @@ if (document.readyState === 'loading') {
   };
 
   const allowedRoles = PAGE_ROLES[pageName];
-  if (!allowedRoles) return;
+  const renderGuestHeader = () => {
+    const headerRight = document.querySelector('.header-right');
+    if (!headerRight) return;
+    const nextTarget = encodeURIComponent(pageName + (window.location.search || ''));
+    headerRight.innerHTML = `
+      <div class="auth-logged-out" style="display:flex;align-items:center;gap:10px;">
+        <a href="../index.html?portal=student&next=${nextTarget}" class="btn btn-auth btn-outline">Đăng nhập</a>
+        <a href="../index.html?portal=student&next=${nextTarget}" class="btn btn-auth btn-primary">Đăng ký</a>
+      </div>
+    `;
+  };
 
   try {
     const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
@@ -690,13 +700,17 @@ if (document.readyState === 'loading') {
     if (!user) {
       localStorage.removeItem('HUTECH IT_user');
       sessionStorage.removeItem('HUTECH IT_user');
-      const requiredRole = allowedRoles[0] || 'student';
-      const nextTarget = encodeURIComponent(pageName + (window.location.search || ''));
-      window.location.replace(`../index.html?portal=${requiredRole}&next=${nextTarget}`);
+      if (allowedRoles) {
+        const requiredRole = allowedRoles[0] || 'student';
+        const nextTarget = encodeURIComponent(pageName + (window.location.search || ''));
+        window.location.replace(`../index.html?portal=${requiredRole}&next=${nextTarget}`);
+        return;
+      }
+      renderGuestHeader();
       return;
     }
 
-    if (!allowedRoles.includes(user.role)) {
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
       const roleNames = {
         student: 'Sinh viên',
         employer: 'Doanh nghiệp',
@@ -705,13 +719,23 @@ if (document.readyState === 'loading') {
       };
       alert(`Tài khoản ${roleNames[user.role] || user.role} không có quyền truy cập trang này.`);
       window.location.replace('../index.html');
+      return;
     }
+
+    document.querySelectorAll('.header-right .user-name').forEach((el) => {
+      if (user.name) el.textContent = user.name;
+    });
   } catch {
-    // If offline/unreachable, fall back to localStorage check
     let localUser = null;
     try { localUser = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch {}
-    if (!localUser || !allowedRoles.includes(localUser.role)) {
-      window.location.replace(`../index.html?portal=${allowedRoles[0] || 'student'}`);
+    if (!localUser) {
+      if (allowedRoles) {
+        window.location.replace(`../index.html?portal=${allowedRoles[0] || 'student'}`);
+        return;
+      }
+      renderGuestHeader();
+    } else if (allowedRoles && !allowedRoles.includes(localUser.role)) {
+      window.location.replace('../index.html');
     }
   }
 })();
