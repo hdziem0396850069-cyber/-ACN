@@ -88,7 +88,7 @@ body.home-page {
 .home-page-bg-img {
   position: absolute;
   inset: -4%;
-  background: url('../assets/home-bg-interview.jpg') center center / cover no-repeat;
+  background: url('../assets/hutech-bg.jpg') center center / cover no-repeat;
   filter: saturate(1.04) contrast(1.02);
   animation: heroKenBurns 28s ease-in-out infinite alternate;
   will-change: transform;
