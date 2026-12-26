@@ -1676,3 +1676,36 @@ button.btn {
   transform: translateY(-3px);
   box-shadow: 0 12px 28px rgba(0, 177, 79, 0.35);
 }
+
+/* ===== CUTE CLICK SPARKLES & PLAYFUL SPRINGY BUTTONS ===== */
+.ui-click-sparkle {
+  position: fixed;
+  z-index: 9998;
+  font-size: 13px;
+  pointer-events: none;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  animation: cuteSparklePop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cuteSparklePop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(24deg);
+  }
+}
+.btn:hover,
+.btn-search:hover,
+.employer-pill-btn:hover {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease !important;
+}
+.btn:active,
+.btn-search:active {
+  transform: scale(0.95) !important;
+}
+.search-box:focus-within {
+  box-shadow: 0 14px 38px rgba(0, 177, 79, 0.26), 0 0 0 4px rgba(0, 230, 107, 0.22) !important;
+}
