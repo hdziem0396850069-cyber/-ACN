@@ -630,6 +630,7 @@
           </div>
         </div>
         <div class="ai-drawer-actions">
+          <a class="ai-icon-btn" href="${window.location.pathname.includes('/pages/') ? 'tro-ly-ai-3d.html' : 'pages/tro-ly-ai-3d.html'}" title="Mở trang Trợ lý ảo AI 3D toàn màn hình"><i class="fas fa-up-right-and-down-left-from-center"></i></a>
           <button type="button" class="ai-icon-btn" id="aiVoiceReplyToggle" title="Bật/tắt AI trả lời bằng giọng nói" aria-pressed="true"><i class="fas fa-volume-high"></i></button>
           <button type="button" class="ai-icon-btn" id="aiSettingsBtn" title="Cấu hình Gemini API Key"><i class="fas fa-key"></i></button>
           <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Đóng"><i class="fas fa-times"></i></button>
