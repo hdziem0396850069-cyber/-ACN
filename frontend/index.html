@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=3">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=4">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -165,47 +165,15 @@
       <div class="hero-orb hero-orb-2"></div>
       <div class="hero-grid-glow"></div>
     </div>
-    <div class="container hero-shell">
-      <div class="hero-row">
-        <div class="hero-copy">
-          <span class="hero-eyebrow"><i class="fas fa-sparkles"></i> Cơ hội thực tập dành riêng cho sinh viên CNTT HUTECH</span>
-          <h1>Tìm việc làm nhanh, việc làm nổi bật trên toàn quốc</h1>
-          <p>Tiếp cận hơn 10.000+ tin tuyển dụng mới mỗi ngày từ các doanh nghiệp uy tín tại Việt Nam</p>
-          <div class="hero-highlights" aria-label="Điểm nổi bật">
-            <span><i class="fas fa-circle-check"></i> Tin tuyển dụng uy tín</span>
-            <span><i class="fas fa-bolt"></i> Ứng tuyển nhanh chóng</span>
-          </div>
-        </div>
-        <div class="hero-side">
-          <div class="hero-visual-stage">
-            <div class="hero-ring" aria-hidden="true"></div>
-            <div class="mini-portrait">
-              <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập ngành công nghệ thông tin đang lập trình">
-            </div>
-            <div class="hero-float-card hero-float-top" aria-hidden="true">
-              <span class="float-dot"></span>
-              <div>
-                <strong>10.000+</strong>
-                <span>Việc làm IT mới</span>
-              </div>
-            </div>
-            <div class="hero-float-card hero-float-bottom" aria-hidden="true">
-              <i class="fas fa-laptop-code"></i>
-              <div>
-                <strong>HUTECH</strong>
-                <span>Kết nối doanh nghiệp</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="container hero-shell topcv-hero-shell">
+      <h1 class="topcv-hero-title">ANDIEM Intern - Tạo CV, Tìm việc làm, Thực tập hiệu quả</h1>
 
       <form class="search-box" action="pages/viec-lam.html" method="get">
         <span class="search-label">Tìm cơ hội phù hợp với bạn</span>
         <div class="search-field search-main category-picker">
           <i class="fas fa-bars"></i>
           <button type="button" class="category-trigger" id="categoryTrigger">
-            <span id="selectedCategory">Danh mục nghề</span>
+            <span id="selectedCategory">Vị trí tuyển dụng, danh mục nghề...</span>
             <i class="fas fa-chevron-down"></i>
           </button>
           <div class="category-menu" id="categoryMenu">
@@ -231,6 +199,43 @@
         </div>
         <button type="submit" class="btn-search"><i class="fas fa-search"></i> Tìm kiếm</button>
       </form>
+
+      <div class="topcv-hero-grid">
+        <aside class="topcv-cat-card" aria-label="Danh mục ngành nghề IT">
+          <ul class="topcv-cat-list">
+            <li><a href="pages/viec-lam.html?linhvuc=Frontend+Developer"><span>Frontend Developer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Backend+Developer"><span>Backend Developer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Fullstack+Developer"><span>Fullstack Developer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=Mobile+Developer"><span>Mobile Developer</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=AI+Engineer"><span>AI Engineer &amp; Data Analyst</span><i class="fas fa-chevron-right"></i></a></li>
+            <li><a href="pages/viec-lam.html?linhvuc=QA+Tester"><span>QA Tester &amp; DevOps</span><i class="fas fa-chevron-right"></i></a></li>
+          </ul>
+          <div class="topcv-cat-footer">
+            <span>1/2</span>
+            <div class="topcv-cat-nav">
+              <a href="pages/viec-lam.html" aria-label="Xem tất cả"><i class="fas fa-chevron-left"></i></a>
+              <a href="pages/viec-lam.html" class="active" aria-label="Xem thêm"><i class="fas fa-chevron-right"></i></a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="topcv-promo-banner">
+          <div class="topcv-promo-visual">
+            <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập CNTT HUTECH">
+          </div>
+          <div class="topcv-promo-content">
+            <div class="topcv-promo-eyebrow">ĐÃ ĐẾN LÚC</div>
+            <h2>NÂNG TẦM SỰ NGHIỆP IT</h2>
+            <p>Mở ra hàng ngàn cơ hội thực tập chất lượng cùng <strong>ANDIEM Intern HUTECH</strong></p>
+            <div class="topcv-promo-badges">
+              <div class="promo-mini-badge"><i class="fas fa-user-check"></i><div><strong>Phỏng vấn 1-1</strong><span>Doanh nghiệp đối tác</span></div></div>
+              <div class="promo-mini-badge"><i class="fas fa-chart-line"></i><div><strong>Cơ hội đột phá</strong><span>Hỗ trợ 3 – 10 triệu</span></div></div>
+              <div class="promo-mini-badge"><i class="fas fa-award"></i><div><strong>Cố vấn HUTECH</strong><span>Chứng nhận mã QR</span></div></div>
+            </div>
+            <a href="pages/viec-lam.html" class="topcv-promo-cta">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
