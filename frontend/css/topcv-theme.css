@@ -835,3 +835,105 @@ button.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== CORPORATE RECRUITMENT POSTER SLIDES (MISA / FPT / VNG) ===== */
+.corp-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+.corp-brand-pill img {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+}
+.corp-brand-pill span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.topcv-slide.slide-corp-blue {
+  grid-template-columns: 1fr 300px;
+  background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%);
+}
+.topcv-slide.slide-corp-blue .topcv-promo-content,
+.topcv-slide.slide-corp-blue h2,
+.topcv-slide.slide-corp-blue p {
+  color: #ffffff;
+}
+.corp-highlight-tag {
+  display: inline-block;
+  background: #fde047;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+.corp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.corp-tags span {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+.corp-tags-gold span {
+  background: rgba(146, 64, 14, 0.10);
+  border-color: rgba(146, 64, 14, 0.25);
+  color: #78350f;
+}
+.corp-tags-orange span {
+  background: rgba(234, 88, 12, 0.10);
+  border-color: rgba(234, 88, 12, 0.25);
+  color: #9a3412;
+}
+.topcv-promo-cta.cta-yellow {
+  background: #facc15;
+  color: #0f172a;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+}
+.topcv-promo-cta.cta-yellow:hover {
+  background: #eab308;
+}
+.topcv-slide.slide-corp-vng {
+  grid-template-columns: 1fr 290px;
+  background: linear-gradient(120deg, #fff7ed 0%, #ffedd5 55%, #fed7aa 100%);
+}
+.topcv-slide.slide-corp-vng h2 {
+  color: #c2410c;
+}
+.corp-highlight-tag.tag-orange {
+  background: #ea580c;
+  color: #ffffff;
+}
+.topcv-promo-cta.cta-orange {
+  background: #ea580c;
+  box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28);
+}
+.topcv-promo-cta.cta-orange:hover {
+  background: #c2410c;
+}
+.topcv-slide.slide-corp-vng .topcv-promo-visual img {
+  object-position: center 20%;
+}
+@media (max-width: 960px) {
+  .topcv-slide.slide-corp-blue,
+  .topcv-slide.slide-corp-vng {
+    grid-template-columns: 1fr;
+  }
+}
