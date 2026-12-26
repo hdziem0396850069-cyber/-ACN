@@ -54,18 +54,18 @@
           <a href="pages/viec-lam.html" class="topcv-nav-link active">Việc làm <i class="fas fa-chevron-down"></i></a>
           <div class="topcv-dropdown">
             <a href="pages/viec-lam.html"><i class="fas fa-search"></i> Tìm việc làm thực tập</a>
-            <a href="pages/ung-tuyen.html"><i class="fas fa-paper-plane"></i> Việc làm đã ứng tuyển</a>
-            <a href="pages/yeu-thich.html"><i class="fas fa-heart"></i> Việc làm đã lưu</a>
+            <a href="pages/ung-tuyen.html" data-requires-auth="student"><i class="fas fa-paper-plane"></i> Việc làm đã ứng tuyển</a>
+            <a href="pages/yeu-thich.html" data-requires-auth="student"><i class="fas fa-heart"></i> Việc làm đã lưu</a>
             <a href="pages/cong-ty.html"><i class="fas fa-building"></i> Danh sách công ty</a>
           </div>
         </div>
 
         <div class="topcv-nav-item has-dropdown">
-          <a href="pages/ung-tuyen.html?tab=cv" class="topcv-nav-link">Tạo CV <i class="fas fa-chevron-down"></i></a>
+          <a href="pages/ung-tuyen.html?tab=cv" class="topcv-nav-link" data-requires-auth="student">Tạo CV <i class="fas fa-chevron-down"></i></a>
           <div class="topcv-dropdown">
-            <a href="pages/ung-tuyen.html?tab=cv"><i class="fas fa-file-pdf"></i> Quản lý &amp; Tải lên CV</a>
-            <a href="pages/ho-so.html"><i class="fas fa-id-card"></i> Hồ sơ sinh viên</a>
-            <a href="pages/giay-xac-nhan.html"><i class="fas fa-qrcode"></i> Giấy xác nhận thực tập QR</a>
+            <a href="pages/ung-tuyen.html?tab=cv" data-requires-auth="student"><i class="fas fa-file-pdf"></i> Quản lý &amp; Tải lên CV</a>
+            <a href="pages/ho-so.html" data-requires-auth="student"><i class="fas fa-id-card"></i> Hồ sơ sinh viên</a>
+            <a href="pages/giay-xac-nhan.html" data-requires-auth="student"><i class="fas fa-qrcode"></i> Giấy xác nhận thực tập QR</a>
           </div>
         </div>
 
@@ -73,8 +73,8 @@
           <a href="pages/ho-tro.html" class="topcv-nav-link">Công cụ <i class="fas fa-chevron-down"></i></a>
           <div class="topcv-dropdown">
             <a href="pages/xac-minh-giay.html"><i class="fas fa-shield-check"></i> Xác minh giấy thực tập</a>
-            <a href="pages/danh-gia-thuc-tap.html"><i class="fas fa-star"></i> Đánh giá thực tập</a>
-            <a href="pages/chat.html"><i class="fas fa-comments"></i> Nhắn tin &amp; Tư vấn</a>
+            <a href="pages/danh-gia-thuc-tap.html" data-requires-auth="lecturer"><i class="fas fa-star"></i> Đánh giá thực tập</a>
+            <a href="pages/chat.html" data-requires-auth="student"><i class="fas fa-comments"></i> Nhắn tin &amp; Tư vấn</a>
             <a href="pages/ho-tro.html"><i class="fas fa-headset"></i> Trung tâm hỗ trợ</a>
           </div>
         </div>
@@ -83,23 +83,23 @@
           <a href="#handbookTitle" class="topcv-nav-link">Cẩm nang nghề nghiệp <i class="fas fa-chevron-down"></i></a>
           <div class="topcv-dropdown topcv-mega-menu">
             <div class="mega-col-left">
-              <a href="#handbookTitle"><span class="mega-icon"><i class="fas fa-compass"></i></span> Định hướng nghề nghiệp</a>
-              <a href="#handbookTitle"><span class="mega-icon"><i class="fas fa-lightbulb"></i></span> Bí kíp tìm việc</a>
+              <a href="#handbookTitle" data-open-handbook="event"><span class="mega-icon"><i class="fas fa-compass"></i></span> Định hướng nghề nghiệp</a>
+              <a href="#handbookTitle" data-open-handbook="cv"><span class="mega-icon"><i class="fas fa-lightbulb"></i></span> Bí kíp tìm việc</a>
               <a href="pages/viec-lam.html"><span class="mega-icon"><i class="fas fa-sack-dollar"></i></span> Chế độ lương thưởng</a>
-              <a href="#handbookTitle"><span class="mega-icon"><i class="fas fa-book"></i></span> Kiến thức chuyên ngành</a>
-              <a href="pages/ung-tuyen.html?tab=cv"><span class="mega-icon"><i class="fas fa-briefcase"></i></span> Hành trang nghề nghiệp</a>
-              <a href="pages/cong-ty.html"><span class="mega-icon"><i class="fas fa-chart-line"></i></span> Thị trường &amp; xu hướng tuyển dụng</a>
+              <a href="#handbookTitle" data-open-handbook="interview"><span class="mega-icon"><i class="fas fa-book"></i></span> Kiến thức chuyên ngành</a>
+              <a href="pages/ung-tuyen.html?tab=cv" data-requires-auth="student"><span class="mega-icon"><i class="fas fa-briefcase"></i></span> Hành trang nghề nghiệp</a>
+              <a href="#handbookTitle" data-open-handbook="wiki"><span class="mega-icon"><i class="fas fa-chart-line"></i></span> Thị trường &amp; xu hướng tuyển dụng</a>
             </div>
             <div class="mega-col-right">
               <div class="mega-heading">Bài viết nổi bật</div>
-              <a href="#handbookTitle" class="mega-article">
+              <a href="#handbookTitle" class="mega-article" data-open-handbook="cv">
                 <img src="assets/handbook-cv-ai.jpg" alt="Hướng dẫn viết CV IT chuẩn ATS bằng AI" loading="lazy">
                 <div class="mega-article-body">
                   <strong>Cách tối ưu CV Thực tập IT chuẩn ATS bằng AI cho sinh viên HUTECH</strong>
                   <p>Hướng dẫn chi tiết cách trình bày dự án, kỹ năng và điểm GPA giúp hồ sơ nổi bật trước nhà tuyển dụng...</p>
                 </div>
               </a>
-              <a href="#handbookTitle" class="mega-article">
+              <a href="#handbookTitle" class="mega-article" data-open-handbook="interview">
                 <img src="assets/handbook-tech-interview.jpg" alt="Kinh nghiệm phỏng vấn thực tập IT" loading="lazy">
                 <div class="mega-article-body">
                   <strong>Bộ câu hỏi phỏng vấn Thực tập sinh IT thường gặp &amp; cách trả lời ghi điểm</strong>
@@ -112,7 +112,7 @@
         </div>
 
         <div class="topcv-nav-item">
-          <a href="pages/hutech-it-pro.html" class="topcv-nav-link topcv-pro-link">HUTECH <span class="topcv-pro-badge">Pro</span></a>
+          <a href="pages/hutech-it-pro.html" class="topcv-nav-link topcv-pro-link" data-requires-auth="lecturer">HUTECH <span class="topcv-pro-badge">Pro</span></a>
         </div>
       </nav>
 
@@ -149,7 +149,7 @@
           </div>
         </div>
 
-        <a href="pages/dang-tin.html" class="employer-cta">
+        <a href="pages/dang-tin.html" class="employer-cta" data-requires-auth="employer">
           <span class="employer-cta-sub">Bạn là nhà tuyển dụng?</span>
           <strong class="employer-cta-main">Đăng tuyển ngay &raquo;</strong>
         </a>
@@ -1408,6 +1408,31 @@
         return false;
       }
     })();
+
+    // Interactive TopCV Nav & Career Handbook Mega Menu
+    document.querySelectorAll('[data-open-handbook]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const handbookId = link.getAttribute('data-open-handbook');
+        const targetCard = document.querySelector(`.handbook-card[data-handbook-id="${handbookId}"]`);
+        if (targetCard) {
+          event.preventDefault();
+          targetCard.click();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const currentUser = getAuthUser();
+        if (!currentUser) {
+          event.preventDefault();
+          const role = link.getAttribute('data-requires-auth') || 'student';
+          const redirectTo = link.getAttribute('href') || '';
+          openAuthModal('login', role, { redirectTo });
+          showAuthMessage('Vui lòng đăng nhập hoặc đăng ký tài khoản để sử dụng tính năng này.');
+        }
+      });
+    });
   </script>
 </body>
 </html>
