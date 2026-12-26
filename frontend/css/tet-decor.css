@@ -1,0 +1,124 @@
+/* ===== VIETNAMESE TET (LUNAR NEW YEAR) DECORATION LAYER ===== */
+.tet-decor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+
+/* Hanging Red-Gold Tet Lanterns */
+.tet-lantern {
+  position: fixed;
+  top: 42px;
+  z-index: 95;
+  pointer-events: none;
+  transform-origin: top center;
+  animation: tetLanternSway 4.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 8px 16px rgba(185, 28, 28, 0.32));
+}
+.tet-lantern-left { left: 16px; }
+.tet-lantern-right { right: 16px; animation-delay: 1.2s; }
+
+.tet-lantern-string {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(180deg, #b91c1c, #facc15);
+  margin: 0 auto;
+}
+.tet-lantern-cap {
+  width: 24px;
+  height: 6px;
+  background: linear-gradient(90deg, #ca8a04, #fde047, #ca8a04);
+  border-radius: 4px;
+  margin: 0 auto;
+}
+.tet-lantern-body {
+  width: 44px;
+  height: 36px;
+  border-radius: 50% / 44%;
+  background: radial-gradient(circle at 38% 35%, #ef4444 0%, #dc2626 55%, #991b1b 100%);
+  border: 1.5px solid #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fef08a;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  box-shadow: inset 0 0 10px rgba(254, 240, 138, 0.35), 0 0 18px rgba(239, 68, 68, 0.35);
+}
+.tet-lantern-tassel {
+  width: 6px;
+  height: 18px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #facc15 0%, #dc2626 35%, #ef4444 100%);
+  border-radius: 0 0 4px 4px;
+}
+
+@keyframes tetLanternSway {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/* Falling Hoa Mai & Hoa Dao Petals */
+.tet-petal {
+  position: absolute;
+  top: -24px;
+  border-radius: 65% 35% 60% 40% / 55% 45% 55% 45%;
+  opacity: 0.85;
+  animation: tetPetalFall linear infinite;
+}
+.tet-petal.mai {
+  background: radial-gradient(circle at 35% 35%, #fef08a, #facc15 70%, #eab308);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.45);
+}
+.tet-petal.dao {
+  background: radial-gradient(circle at 35% 35%, #fbcfe8, #f472b6 70%, #ec4899);
+  box-shadow: 0 0 6px rgba(244, 114, 182, 0.45);
+}
+@keyframes tetPetalFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.85; }
+  90% { opacity: 0.75; }
+  100% {
+    transform: translate3d(var(--drift, 60px), 105vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Festive Tet Top Ticker Accent */
+.top-ticker {
+  background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #b91c1c 100%) !important;
+  color: #fef9c3 !important;
+  border-bottom: 2px solid #facc15 !important;
+}
+.top-ticker .ticker-item {
+  color: #fef9c3 !important;
+}
+.top-ticker .ticker-item i {
+  color: #fde047 !important;
+}
+.top-ticker .ticker-pill {
+  background: linear-gradient(135deg, #facc15, #f59e0b) !important;
+  color: #7f1d1d !important;
+}
+.top-ticker .ticker-item a {
+  background: #facc15 !important;
+  color: #7f1d1d !important;
+}
+.top-ticker .ticker-item a:hover {
+  background: #fde047 !important;
+}
+.top-ticker .ticker-sep {
+  color: rgba(254, 240, 138, 0.5) !important;
+}
+
+@media (max-width: 768px) {
+  .tet-lantern {
+    display: none;
+  }
+}
