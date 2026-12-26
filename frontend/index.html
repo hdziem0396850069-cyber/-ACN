@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANDIEM Intern - Tìm việc làm nhanh</title>
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/home.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/home.css?v=23">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=9">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -48,17 +49,82 @@
         <div class="brand-sub">ANDIEM Intern</div>
       </div>
 
+      <nav class="topcv-nav" aria-label="Điều hướng chính">
+        <div class="topcv-nav-item has-dropdown">
+          <a href="pages/viec-lam.html" class="topcv-nav-link">Việc làm <i class="fas fa-chevron-down"></i></a>
+          <div class="topcv-dropdown">
+            <a href="pages/viec-lam.html"><i class="fas fa-search"></i> Tìm việc làm thực tập</a>
+            <a href="pages/ung-tuyen.html" data-requires-auth="student"><i class="fas fa-paper-plane"></i> Việc làm đã ứng tuyển</a>
+            <a href="pages/yeu-thich.html" data-requires-auth="student"><i class="fas fa-heart"></i> Việc làm đã lưu</a>
+            <a href="pages/cong-ty.html"><i class="fas fa-building"></i> Danh sách công ty</a>
+          </div>
+        </div>
+
+        <div class="topcv-nav-item has-dropdown">
+          <a href="pages/ung-tuyen.html?tab=cv" class="topcv-nav-link" data-requires-auth="student">Tạo CV <i class="fas fa-chevron-down"></i></a>
+          <div class="topcv-dropdown">
+            <a href="pages/ung-tuyen.html?tab=cv" data-requires-auth="student"><i class="fas fa-file-pdf"></i> Quản lý &amp; Tải lên CV</a>
+            <a href="pages/ho-so.html" data-requires-auth="student"><i class="fas fa-id-card"></i> Hồ sơ sinh viên</a>
+            <a href="pages/giay-xac-nhan.html" data-requires-auth="student"><i class="fas fa-qrcode"></i> Giấy xác nhận thực tập QR</a>
+          </div>
+        </div>
+
+        <div class="topcv-nav-item has-dropdown">
+          <a href="pages/ho-tro.html" class="topcv-nav-link">Công cụ <i class="fas fa-chevron-down"></i></a>
+          <div class="topcv-dropdown">
+            <a href="pages/xac-minh-giay.html"><i class="fas fa-shield-check"></i> Xác minh giấy thực tập</a>
+            <a href="pages/danh-gia-thuc-tap.html" data-requires-auth="lecturer"><i class="fas fa-star"></i> Đánh giá thực tập</a>
+            <a href="pages/chat.html" data-requires-auth="student"><i class="fas fa-comments"></i> Nhắn tin &amp; Tư vấn</a>
+            <a href="pages/ho-tro.html"><i class="fas fa-headset"></i> Trung tâm hỗ trợ</a>
+          </div>
+        </div>
+
+        <div class="topcv-nav-item has-dropdown has-mega">
+          <a href="#handbookTitle" class="topcv-nav-link">Cẩm nang nghề nghiệp <i class="fas fa-chevron-down"></i></a>
+          <div class="topcv-dropdown topcv-mega-menu">
+            <div class="mega-col-left">
+              <a href="#handbookTitle" data-open-handbook="event"><span class="mega-icon"><i class="fas fa-compass"></i></span> Định hướng nghề nghiệp</a>
+              <a href="#handbookTitle" data-open-handbook="cv"><span class="mega-icon"><i class="fas fa-lightbulb"></i></span> Bí kíp tìm việc</a>
+              <a href="pages/viec-lam.html"><span class="mega-icon"><i class="fas fa-sack-dollar"></i></span> Chế độ lương thưởng</a>
+              <a href="#handbookTitle" data-open-handbook="interview"><span class="mega-icon"><i class="fas fa-book"></i></span> Kiến thức chuyên ngành</a>
+              <a href="pages/ung-tuyen.html?tab=cv" data-requires-auth="student"><span class="mega-icon"><i class="fas fa-briefcase"></i></span> Hành trang nghề nghiệp</a>
+              <a href="#handbookTitle" data-open-handbook="wiki"><span class="mega-icon"><i class="fas fa-chart-line"></i></span> Thị trường &amp; xu hướng tuyển dụng</a>
+            </div>
+            <div class="mega-col-right">
+              <div class="mega-heading">Bài viết nổi bật</div>
+              <a href="#handbookTitle" class="mega-article" data-open-handbook="cv">
+                <img src="assets/handbook-cv-ai.jpg" alt="Hướng dẫn viết CV IT chuẩn ATS bằng AI" loading="lazy">
+                <div class="mega-article-body">
+                  <strong>Cách tối ưu CV Thực tập IT chuẩn ATS bằng AI cho sinh viên HUTECH</strong>
+                  <p>Hướng dẫn chi tiết cách trình bày dự án, kỹ năng và điểm GPA giúp hồ sơ nổi bật trước nhà tuyển dụng...</p>
+                </div>
+              </a>
+              <a href="#handbookTitle" class="mega-article" data-open-handbook="interview">
+                <img src="assets/handbook-tech-interview.jpg" alt="Kinh nghiệm phỏng vấn thực tập IT" loading="lazy">
+                <div class="mega-article-body">
+                  <strong>Bộ câu hỏi phỏng vấn Thực tập sinh IT thường gặp &amp; cách trả lời ghi điểm</strong>
+                  <p>Tổng hợp các câu hỏi kỹ thuật Frontend, Backend, Data, AI và kỹ năng giao tiếp giúp bạn tự tin vượt qua vòng phỏng vấn...</p>
+                </div>
+              </a>
+              <a href="#handbookTitle" class="mega-more-link">Xem thêm bài viết nổi bật <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </nav>
 
       <div class="header-right">
         <div class="auth-logged-out">
-          <button class="btn btn-auth btn-outline" data-auth="login">Đăng nhập</button>
-          <button class="btn btn-auth btn-primary" data-auth="register">Đăng ký</button>
+          <button class="btn btn-auth btn-outline" data-auth="register">Đăng ký</button>
+          <button class="btn btn-auth btn-primary" data-auth="login">Đăng nhập</button>
         </div>
 
         <div class="auth-logged-in hidden">
           <a href="pages/thong-bao.html" class="icon-btn" title="Thông báo">
             <i class="fas fa-bell"></i>
             <span class="badge">6</span>
+          </a>
+          <a href="pages/chat.html" class="icon-btn" title="Tin nhắn">
+            <i class="fas fa-comment-dots"></i>
           </a>
 
           <div class="user-menu" id="userMenu">
@@ -79,6 +145,7 @@
           </div>
         </div>
 
+        <a href="pages/dang-tin.html" class="employer-pill-btn" data-requires-auth="employer">Đăng tuyển &amp; tìm hồ sơ</a>
       </div>
     </div>
   </header>
@@ -131,7 +198,7 @@
         <div class="search-field search-main category-picker">
           <i class="fas fa-bars"></i>
           <button type="button" class="category-trigger" id="categoryTrigger">
-            <span id="selectedCategory">Danh mục nghề</span>
+            <span id="selectedCategory">Tất cả</span>
             <i class="fas fa-chevron-down"></i>
           </button>
           <div class="category-menu" id="categoryMenu">
@@ -396,6 +463,43 @@
           <span>Đã có nơi thực tập</span>
         </div>
       </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hutech-campus-section" aria-labelledby="campusTitle">
+    <div class="container">
+      <div class="campus-header">
+        <div>
+          <span class="campus-eyebrow"><i class="fas fa-university"></i> Không gian học tập &amp; Kết nối HUTECH</span>
+          <h2 id="campusTitle">Cơ Sở Đại Học Công Nghệ TP.HCM (HUTECH)</h2>
+        </div>
+      </div>
+      <div class="campus-grid">
+        <figure class="campus-card">
+          <img src="assets/campus-saigon-hd.jpg" alt="HUTECH Saigon Campus - 475A Điện Biên Phủ" loading="lazy">
+          <figcaption class="campus-caption">
+            <span class="campus-badge">Saigon Campus</span>
+            <h3>Trụ sở chính 475A Điện Biên Phủ</h3>
+            <p>Không gian năng động trung tâm TP.HCM, nơi diễn ra các ngày hội việc làm &amp; kết nối doanh nghiệp.</p>
+          </figcaption>
+        </figure>
+        <figure class="campus-card">
+          <img src="assets/campus-thuduc-hd.jpg" alt="HUTECH Thu Duc Campus - Khu Công nghệ cao" loading="lazy">
+          <figcaption class="campus-caption">
+            <span class="campus-badge">Thu Duc Campus</span>
+            <h3>Trung tâm Đào tạo Nhân lực Chất lượng cao</h3>
+            <p>Tọa lạc tại Khu Công nghệ cao TP. Thủ Đức, liền kề hệ sinh thái doanh nghiệp công nghệ hàng đầu.</p>
+          </figcaption>
+        </figure>
+        <figure class="campus-card">
+          <img src="assets/campus-event-hd.jpg" alt="Không gian sự kiện và hội thảo HUTECH" loading="lazy">
+          <figcaption class="campus-caption">
+            <span class="campus-badge">HUTECH IT Space</span>
+            <h3>Không gian Sự kiện &amp; Thực tập Doanh nghiệp</h3>
+            <p>Hội trường hiện đại tổ chức phỏng vấn thử, workshop kỹ năng và bảo vệ đồ án thực tập cùng chuyên gia.</p>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -1296,6 +1400,83 @@
         }
         return false;
       }
+    })();
+
+    // Interactive TopCV Nav & Career Handbook Mega Menu
+    document.querySelectorAll('[data-open-handbook]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const handbookId = link.getAttribute('data-open-handbook');
+        const targetCard = document.querySelector(`.handbook-card[data-handbook-id="${handbookId}"]`);
+        if (targetCard) {
+          event.preventDefault();
+          targetCard.click();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-requires-auth]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const currentUser = getAuthUser();
+        if (!currentUser) {
+          event.preventDefault();
+          const role = link.getAttribute('data-requires-auth') || 'student';
+          const redirectTo = link.getAttribute('href') || '';
+          openAuthModal('login', role, { redirectTo });
+          showAuthMessage('Vui lòng đăng nhập hoặc đăng ký tài khoản để sử dụng tính năng này.');
+        }
+      });
+    });
+
+    // Hero Banner Auto-Sliding Carousel
+    (function initHeroCarousel() {
+      const carousel = document.getElementById('heroCarousel');
+      if (!carousel) return;
+      const slides = Array.from(carousel.querySelectorAll('.topcv-slide'));
+      const dots = Array.from(carousel.querySelectorAll('.carousel-dot'));
+      const prevBtn = carousel.querySelector('.carousel-prev');
+      const nextBtn = carousel.querySelector('.carousel-next');
+      let current = 0;
+      let timer = null;
+
+      function goTo(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+      function startAuto() {
+        stopAuto();
+        timer = setInterval(() => goTo(current + 1), 4500);
+      }
+      function stopAuto() {
+        if (timer) clearInterval(timer);
+      }
+      prevBtn?.addEventListener('click', () => { goTo(current - 1); startAuto(); });
+      nextBtn?.addEventListener('click', () => { goTo(current + 1); startAuto(); });
+      dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); startAuto(); }));
+      carousel.addEventListener('mouseenter', stopAuto);
+      carousel.addEventListener('mouseleave', startAuto);
+      startAuto();
+    })();
+
+    // Hero Left Category Card Pagination (1/2 <-> 2/2)
+    (function initCatCardPagination() {
+      const card = document.getElementById('heroCatCard');
+      if (!card) return;
+      const pages = Array.from(card.querySelectorAll('.topcv-cat-list'));
+      const indicator = document.getElementById('catPageIndicator');
+      const prevBtn = document.getElementById('catPrevBtn');
+      const nextBtn = document.getElementById('catNextBtn');
+      let page = 0;
+      function renderPage(nextIdx) {
+        page = Math.max(0, Math.min(pages.length - 1, nextIdx));
+        pages.forEach((ul, i) => ul.classList.toggle('hidden', i !== page));
+        if (indicator) indicator.textContent = `${page + 1}/${pages.length}`;
+        prevBtn?.classList.toggle('active', page > 0);
+        nextBtn?.classList.toggle('active', page < pages.length - 1);
+      }
+      prevBtn?.addEventListener('click', () => renderPage(page - 1));
+      nextBtn?.addEventListener('click', () => renderPage(page + 1));
+      renderPage(0);
     })();
   </script>
 </body>
