@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-const aiSource = fs.readFileSync(path.join(__dirname, '..', 'css', 'js', 'ai-assistant.js'), 'utf8');
+const aiSource = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'css', 'js', 'ai-assistant.js'), 'utf8');
 
 function loadHutechAI(storageEntries = []) {
   const values = new Map(storageEntries);

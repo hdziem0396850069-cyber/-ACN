@@ -18,11 +18,10 @@ body {
   color: #1e293b;
   background-color: #f6f9fc;
   background-image:
-    url('../assets/premium-bg.svg'),
-    radial-gradient(ellipse 80% 50% at 15% -5%, rgba(16, 185, 129, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 90% 15%, rgba(56, 189, 248, 0.07), transparent 55%);
-  background-size: cover, 100% 100%, 100% 100%;
-  background-position: center top, center, center;
+    linear-gradient(rgba(246, 249, 252, 0.78), rgba(246, 249, 252, 0.82)),
+    url('../assets/hutech-bg.jpg');
+  background-size: cover;
+  background-position: center;
   background-attachment: fixed;
   background-repeat: no-repeat;
 }

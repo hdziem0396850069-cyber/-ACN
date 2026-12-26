@@ -31,6 +31,7 @@ const nodemailer = require('nodemailer');
 })();
 
 const ROOT = path.resolve(__dirname, '..');
+const FRONTEND_DIR = path.join(ROOT, 'frontend');
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_DATA_DIR = path.join(os.homedir(), '.hutech-intern-data');
 const COOKIE_NAME = 'hutech_session';
@@ -317,8 +318,7 @@ function createApp(options = {}) {
     const origin = req.get('origin');
     const allowedOrigins = new Set([
       String(env.ALLOWED_ORIGIN || '').trim(),
-      'https://andiemintern.vercel.app',
-      'https://andiem-intern.onrender.com'
+      String(env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '')
     ].filter(Boolean));
     if (origin && allowedOrigins.has(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
@@ -334,8 +334,7 @@ function createApp(options = {}) {
     const origin = req.get('origin');
     const allowedOrigins = new Set([
       String(env.ALLOWED_ORIGIN || '').trim(),
-      'https://andiemintern.vercel.app',
-      'https://andiem-intern.onrender.com'
+      String(env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '')
     ].filter(Boolean));
     if (origin) {
       try {
@@ -2226,12 +2225,12 @@ function createApp(options = {}) {
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Không tìm thấy API.' }));
   app.use((req, res, next) => {
-    if (['/server', '/node_modules', '/.git', '/.github'].some(prefix =>
+    if (['/backend', '/server', '/node_modules', '/.git', '/.github'].some(prefix =>
       req.path === prefix || req.path.startsWith(`${prefix}/`)
     )) return res.status(404).end();
     next();
   });
-  app.use(express.static(ROOT, { dotfiles: 'deny', maxAge: 0, index: 'index.html' }));
+  app.use(express.static(FRONTEND_DIR, { dotfiles: 'deny', maxAge: 0, index: 'index.html' }));
   app.use((req, res) => res.status(404).send('Không tìm thấy trang.'));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);

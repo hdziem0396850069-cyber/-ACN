@@ -15,8 +15,6 @@ services:
         value: 0.0.0.0
       - key: HUTECH_DATA_DIR
         value: /tmp/andiem-intern-data
-      - key: ALLOWED_ORIGIN
-        value: https://andiemintern.vercel.app
       - key: PUBLIC_BASE_URL
         fromService:
           type: web
