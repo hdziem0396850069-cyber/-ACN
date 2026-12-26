@@ -639,6 +639,13 @@
         <input type="password" id="aiApiKeyInput" class="form-control" placeholder="Dán Gemini API Key (tùy chọn)..." />
         <button type="button" class="btn btn-primary" id="aiSaveKeyBtn">Lưu</button>
       </div>
+      <div class="ai-3d-viewport" id="ai3dViewport" title="Kéo chuột để xoay trợ lý 3D 360°">
+        <canvas id="ai3dCanvas"></canvas>
+        <div class="ai-3d-hud">
+          <span class="ai-3d-status" id="ai3dStatus"><i class="fas fa-cube"></i> Kéo để xoay 360°</span>
+          <button type="button" class="ai-3d-talk-btn" id="ai3dTalkBtn" title="Nói chuyện trực tiếp với Trợ lý 3D"><i class="fas fa-microphone"></i> Nói chuyện</button>
+        </div>
+      </div>
       <div class="ai-drawer-messages" id="aiDrawerMessages"></div>
       <div class="ai-quick-prompts" id="aiQuickPrompts">
         <button type="button" data-prompt="Gợi ý việc làm phù hợp với tôi">Gợi ý việc làm</button>
@@ -1251,10 +1258,221 @@
     });
   }
 
+  function initReal3DAvatar() {
+    const viewport = document.getElementById('ai3dViewport');
+    const canvas = document.getElementById('ai3dCanvas');
+    const statusEl = document.getElementById('ai3dStatus');
+    const talkBtn = document.getElementById('ai3dTalkBtn');
+    const launcher = document.getElementById('hutechAiLauncher');
+    if (!viewport || !canvas) return;
+
+    talkBtn?.addEventListener('click', () => {
+      document.getElementById('aiVoiceInputBtn')?.click();
+    });
+
+    let initialized = false;
+    function loadThreeAndBoot() {
+      if (initialized) return;
+      initialized = true;
+      const startScene = () => {
+        const THREE = window.THREE;
+        if (!THREE) return;
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 2, 0.1, 100);
+        camera.position.set(0, 0.25, 4.4);
+
+        const resize = () => {
+          const w = viewport.clientWidth || 340;
+          const h = viewport.clientHeight || 175;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xdff9fb, 0.85));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        keyLight.position.set(3, 5, 4);
+        scene.add(keyLight);
+        const rimLight = new THREE.PointLight(0x00e66b, 1.6, 12);
+        rimLight.position.set(-2.5, 1.5, 2.5);
+        scene.add(rimLight);
+        const cyanLight = new THREE.PointLight(0x38bdf8, 1.4, 12);
+        cyanLight.position.set(2.5, -1, 2.5);
+        scene.add(cyanLight);
+
+        // 3D Robot Group
+        const robot = new THREE.Group();
+        scene.add(robot);
+
+        const whiteMetal = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.35, roughness: 0.22 });
+        const emeraldMetal = new THREE.MeshStandardMaterial({ color: 0x00b14f, metalness: 0.45, roughness: 0.28 });
+        const darkVisor = new THREE.MeshStandardMaterial({ color: 0x071220, metalness: 0.7, roughness: 0.15 });
+        const cyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 });
+        const greenGlow = new THREE.MeshStandardMaterial({ color: 0x00e66b, emissive: 0x00e66b, emissiveIntensity: 1.4 });
+
+        // Head
+        const headGroup = new THREE.Group();
+        headGroup.position.y = 0.55;
+        robot.add(headGroup);
+
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 36), whiteMetal);
+        headMesh.scale.set(1.08, 0.92, 0.96);
+        headGroup.add(headMesh);
+
+        // Visor
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.56, 32, 24, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.32, Math.PI * 0.36), darkVisor);
+        visor.rotation.y = Math.PI * 0.5;
+        visor.position.z = 0.16;
+        headGroup.add(visor);
+
+        // Eyes
+        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), cyanGlow);
+        leftEye.position.set(-0.22, 0.08, 0.62);
+        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), cyanGlow);
+        rightEye.position.set(0.22, 0.08, 0.62);
+        headGroup.add(leftEye, rightEye);
+
+        // 5 Animated Mouth Equalizer Bars
+        const mouthBars = [];
+        for (let i = -2; i <= 2; i++) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.04), greenGlow);
+          bar.position.set(i * 0.085, -0.14, 0.62);
+          headGroup.add(bar);
+          mouthBars.push(bar);
+        }
+
+        // Antenna
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.28, 12), whiteMetal);
+        stalk.position.y = 0.72;
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), greenGlow);
+        orb.position.y = 0.88;
+        headGroup.add(stalk, orb);
+
+        // Torso
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.35, 16, 24), emeraldMetal);
+        torso.position.y = -0.52;
+        robot.add(torso);
+
+        // Chest Core
+        const core = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), cyanGlow);
+        core.position.set(0, -0.46, 0.42);
+        robot.add(core);
+
+        // Articulated Floating Arms
+        const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 12, 16), whiteMetal);
+        leftArm.position.set(-0.68, -0.48, 0.05);
+        leftArm.rotation.z = 0.28;
+        const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 12, 16), whiteMetal);
+        rightArm.position.set(0.68, -0.48, 0.05);
+        rightArm.rotation.z = -0.28;
+        robot.add(leftArm, rightArm);
+
+        // Orbiting 3D Hologram Rings
+        const ring1 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.18, 0.018, 12, 64),
+          new THREE.MeshBasicMaterial({ color: 0x00e66b, transparent: true, opacity: 0.55 })
+        );
+        ring1.rotation.x = Math.PI * 0.42;
+        const ring2 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.36, 0.012, 12, 64),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+        );
+        ring2.rotation.x = Math.PI * 0.52;
+        ring2.rotation.y = 0.35;
+        scene.add(ring1, ring2);
+
+        // Interactive 360° Drag-to-Rotate
+        let isDragging = false;
+        let prevX = 0;
+        let prevY = 0;
+        let targetRotY = 0;
+        let targetRotX = 0;
+
+        const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; };
+        const onMove = (x, y) => {
+          if (!isDragging) return;
+          targetRotY += (x - prevX) * 0.012;
+          targetRotX = Math.max(-0.55, Math.min(0.55, targetRotX + (y - prevY) * 0.009));
+          prevX = x; prevY = y;
+        };
+        const onUp = () => { isDragging = false; };
+
+        viewport.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          onDown(e.clientX, e.clientY);
+          viewport.setPointerCapture?.(e.pointerId);
+        });
+        viewport.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+        viewport.addEventListener('pointerup', onUp);
+        viewport.addEventListener('pointercancel', onUp);
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          const speaking = Boolean(window.speechSynthesis && window.speechSynthesis.speaking);
+          const listening = Boolean(document.getElementById('aiVoiceInputBtn')?.classList.contains('listening'));
+
+          if (!isDragging) {
+            targetRotY += speaking ? 0.008 : 0.003;
+            targetRotX += (0 - targetRotX) * 0.04;
+          }
+          robot.rotation.y += (targetRotY - robot.rotation.y) * 0.12;
+          robot.rotation.x += (targetRotX - robot.rotation.x) * 0.12;
+          robot.position.y = Math.sin(t * 2.2) * 0.09;
+
+          // Blink eyes periodically
+          const blink = (t % 4.2) > 4.05 ? 0.12 : 1;
+          leftEye.scale.y = blink;
+          rightEye.scale.y = blink;
+
+          // Animate mouth equalizer & gestures when speaking
+          mouthBars.forEach((bar, idx) => {
+            const amp = speaking ? (0.7 + Math.abs(Math.sin(t * 14 + idx * 1.4)) * 2.4) : 0.45;
+            bar.scale.y = amp;
+          });
+          headGroup.rotation.x = speaking ? Math.sin(t * 7) * 0.08 : 0;
+          leftArm.rotation.z = 0.28 + (speaking ? Math.sin(t * 8) * 0.22 : Math.sin(t * 2) * 0.06);
+          rightArm.rotation.z = -0.28 - (speaking ? Math.cos(t * 8) * 0.22 : Math.sin(t * 2) * 0.06);
+
+          ring1.rotation.z = t * (speaking ? 1.4 : 0.45);
+          ring2.rotation.z = -t * (listening ? 1.8 : 0.32);
+
+          if (statusEl) {
+            if (listening) statusEl.innerHTML = '<i class="fas fa-microphone"></i> Đang lắng nghe...';
+            else if (speaking) statusEl.innerHTML = '<i class="fas fa-volume-high"></i> Trợ lý 3D đang nói...';
+            else statusEl.innerHTML = '<i class="fas fa-cube"></i> Kéo để xoay 360°';
+          }
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      };
+
+      if (window.THREE) {
+        startScene();
+      } else {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+        script.onload = startScene;
+        document.head.appendChild(script);
+      }
+    }
+
+    launcher?.addEventListener('click', () => setTimeout(loadThreeAndBoot, 60));
+  }
+
   window.HutechAI = { computeJobFit, buildLocalCoverLetter, analyzeCV, isJobOpen };
 
   document.addEventListener('DOMContentLoaded', () => {
     injectFloatingWidget();
+    initReal3DAvatar();
     initJobDetailAI();
     initCvReviewerAI();
   });
