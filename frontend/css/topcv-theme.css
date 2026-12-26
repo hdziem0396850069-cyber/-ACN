@@ -1616,3 +1616,59 @@ button.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== CREATIVE UI POLISH: PROGRESS BAR, SCROLL REVEAL & BACK-TO-TOP ===== */
+.ui-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  z-index: 9999;
+  background: linear-gradient(90deg, #00b14f 0%, #00e66b 55%, #38bdf8 100%);
+  box-shadow: 0 0 10px rgba(0, 230, 107, 0.55);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+.ui-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s ease, transform 0.55s ease !important;
+}
+.ui-reveal.ui-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ui-back-top {
+  position: fixed;
+  right: 22px;
+  bottom: 92px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 177, 79, 0.35);
+  background: rgba(255, 255, 255, 0.94);
+  color: #00b14f;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 89;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: all 0.25s ease;
+}
+.ui-back-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.ui-back-top:hover {
+  background: #00b14f;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 177, 79, 0.35);
+}
