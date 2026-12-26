@@ -590,25 +590,43 @@
   function injectFloatingWidget() {
     if (document.getElementById('hutechAiLauncher')) return;
 
+    const robot3dSvg = `
+      <span class="ai-3d-stage" aria-hidden="true">
+        <span class="ai-3d-ring"></span>
+        <span class="ai-3d-bot">
+          <span class="ai-3d-antenna"></span>
+          <span class="ai-3d-head">
+            <span class="ai-3d-visor">
+              <span class="ai-3d-eye"></span>
+              <span class="ai-3d-eye"></span>
+            </span>
+            <span class="ai-3d-smile"></span>
+          </span>
+          <span class="ai-3d-body"></span>
+        </span>
+        <span class="ai-3d-shadow"></span>
+      </span>
+    `;
+
     const launcher = document.createElement('button');
     launcher.id = 'hutechAiLauncher';
-    launcher.className = 'ai-fab';
+    launcher.className = 'ai-fab ai-fab-3d';
     launcher.type = 'button';
-    launcher.title = 'Trợ lý AI ANDIEM Intern';
-    launcher.setAttribute('aria-label', 'Mở Trợ lý AI');
-    launcher.innerHTML = `<i class="fas fa-wand-magic-sparkles"></i><span>Trợ lý AI</span>`;
+    launcher.title = 'Trợ lý ảo AI 3D · ANDIEM Intern';
+    launcher.setAttribute('aria-label', 'Mở Trợ lý ảo AI 3D');
+    launcher.innerHTML = `${robot3dSvg}<span class="ai-fab-3d-label"><strong>Trợ lý AI 3D</strong><small>Hỏi đáp &amp; Chấm CV</small></span>`;
 
     const drawer = document.createElement('section');
     drawer.id = 'hutechAiDrawer';
     drawer.className = 'ai-drawer hidden';
-    drawer.setAttribute('aria-label', 'Trợ lý AI Hướng nghiệp');
+    drawer.setAttribute('aria-label', 'Trợ lý ảo AI 3D Hướng nghiệp');
     drawer.innerHTML = `
       <div class="ai-drawer-header">
         <div class="ai-drawer-title">
-          <span class="ai-drawer-icon"><i class="fas fa-robot"></i></span>
+          <span class="ai-drawer-icon ai-drawer-icon-3d">${robot3dSvg}</span>
           <div>
-            <strong>HUTECH AI Assistant</strong>
-            <small id="aiModeLabel">Smart AI Engine · Sẵn sàng</small>
+            <strong>HUTECH AI 3D Assistant</strong>
+            <small id="aiModeLabel">Trợ lý ảo 3D · Sẵn sàng</small>
           </div>
         </div>
         <div class="ai-drawer-actions">
