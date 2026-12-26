@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=20">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=21">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -150,13 +150,12 @@
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero hero-video-mode" id="heroVideoSection">
     <div class="hero-bg-wrap" aria-hidden="true">
-      <div class="hero-bg-image"></div>
-      <div class="hero-bg-overlay"></div>
-      <div class="hero-orb hero-orb-1"></div>
-      <div class="hero-orb hero-orb-2"></div>
-      <div class="hero-grid-glow"></div>
+      <video class="hero-bg-video" id="heroBgVideo" autoplay muted loop playsinline poster="assets/hcm-skyline-poster.jpg">
+        <source src="https://assets.mixkit.co/videos/41537/41537-720.mp4" type="video/mp4">
+      </video>
+      <div class="hero-bg-overlay hero-video-overlay"></div>
     </div>
     <div class="container hero-shell">
       <div class="hero-row">
@@ -170,24 +169,15 @@
           </div>
         </div>
         <div class="hero-side">
-          <div class="hero-visual-stage">
-            <div class="hero-ring" aria-hidden="true"></div>
-            <div class="mini-portrait">
-              <img src="assets/it-intern-hero.png" alt="Sinh viên thực tập ngành công nghệ thông tin đang lập trình">
+          <div class="hero-video-switcher-card">
+            <div class="hero-vid-meta">
+              <span class="hero-vid-badge"><i class="fas fa-film"></i> Video <strong id="heroVidIndex">1/4</strong></span>
+              <span class="hero-vid-title" id="heroVidTitle">Toàn cảnh Đô thị Công nghệ</span>
             </div>
-            <div class="hero-float-card hero-float-top" aria-hidden="true">
-              <span class="float-dot"></span>
-              <div>
-                <strong>10.000+</strong>
-                <span>Việc làm IT mới</span>
-              </div>
-            </div>
-            <div class="hero-float-card hero-float-bottom" aria-hidden="true">
-              <i class="fas fa-laptop-code"></i>
-              <div>
-                <strong>HUTECH</strong>
-                <span>Kết nối doanh nghiệp</span>
-              </div>
+            <div class="hero-vid-controls">
+              <button type="button" class="hero-vid-btn" id="heroVidPrev" title="Video trước"><i class="fas fa-chevron-left"></i></button>
+              <button type="button" class="hero-vid-btn hero-vid-next-pill" id="heroVidNext" title="Chuyển video khác"><i class="fas fa-forward"></i> Đổi video</button>
+              <button type="button" class="hero-vid-btn" id="heroVidPlayPause" title="Tạm dừng / Phát"><i class="fas fa-pause"></i></button>
             </div>
           </div>
         </div>
@@ -426,23 +416,6 @@
 
       <div class="job-grid" id="job-list"></div>
     </div>
-  </section>
-
-  <section class="cinematic-video-section" aria-label="Video giới thiệu kết nối thực tập CNTT HUTECH">
-    <video class="cinematic-video-bg" id="cinematicBgVideo" autoplay muted loop playsinline poster="assets/hcm-skyline-poster.jpg">
-      <source src="https://assets.mixkit.co/videos/41537/41537-720.mp4" type="video/mp4">
-    </video>
-    <div class="cinematic-video-overlay"></div>
-    <div class="cinematic-video-content">
-      <h2>Kết Nối Tài Năng CNTT HUTECH,<br>Bứt Phá Tương Lai Cùng AI</h2>
-      <div class="cinematic-video-actions">
-        <a href="pages/viec-lam.html" class="cinematic-cta-btn">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
-        <a href="pages/tro-ly-ai-3d.html" class="cinematic-cta-ghost"><i class="fas fa-cube"></i> Trải nghiệm AI 3D</a>
-      </div>
-    </div>
-    <button type="button" class="cinematic-toggle-btn" id="cinematicToggleBtn" title="Tạm dừng / Phát video" aria-label="Tạm dừng hoặc phát video">
-      <i class="fas fa-pause"></i>
-    </button>
   </section>
 
   <section class="section stats-section">
@@ -1601,19 +1574,54 @@
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
     })();
 
-    // Cinematic Video Play/Pause Toggle
-    (function initCinematicVideo() {
-      const vid = document.getElementById('cinematicBgVideo');
-      const btn = document.getElementById('cinematicToggleBtn');
-      if (!vid || !btn) return;
-      btn.addEventListener('click', () => {
+    // Hero Multi-Video Switcher (Click Hero or Buttons to Switch Videos)
+    (function initHeroVideoPlaylist() {
+      const hero = document.getElementById('heroVideoSection');
+      const vid = document.getElementById('heroBgVideo');
+      const idxEl = document.getElementById('heroVidIndex');
+      const titleEl = document.getElementById('heroVidTitle');
+      const prevBtn = document.getElementById('heroVidPrev');
+      const nextBtn = document.getElementById('heroVidNext');
+      const playBtn = document.getElementById('heroVidPlayPause');
+      if (!vid) return;
+
+      const playlist = [
+        { src: 'https://assets.mixkit.co/videos/41537/41537-720.mp4', poster: 'assets/hcm-skyline-poster.jpg', title: 'Toàn cảnh Đô thị Công nghệ' },
+        { src: 'https://assets.mixkit.co/videos/42926/42926-720.mp4', poster: 'assets/it-intern-hero.png', title: 'Lập trình & Phát triển Phần mềm' },
+        { src: 'https://assets.mixkit.co/videos/43527/43527-720.mp4', poster: 'assets/ach-career.jpg', title: 'Làm việc nhóm Doanh nghiệp IT' },
+        { src: 'https://assets.mixkit.co/videos/41640/41640-720.mp4', poster: 'assets/ach-icpc.jpg', title: 'Trí tuệ Nhân tạo & Dữ liệu số' }
+      ];
+      let current = 0;
+
+      function switchVideo(nextIdx) {
+        current = (nextIdx + playlist.length) % playlist.length;
+        const item = playlist[current];
+        vid.poster = item.poster;
+        vid.src = item.src;
+        vid.load();
+        vid.play().catch(() => {});
+        if (idxEl) idxEl.textContent = `${current + 1}/${playlist.length}`;
+        if (titleEl) titleEl.textContent = item.title;
+        if (playBtn) playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+      }
+
+      prevBtn?.addEventListener('click', (e) => { e.stopPropagation(); switchVideo(current - 1); });
+      nextBtn?.addEventListener('click', (e) => { e.stopPropagation(); switchVideo(current + 1); });
+      playBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
         if (vid.paused) {
           vid.play().catch(() => {});
-          btn.innerHTML = '<i class="fas fa-pause"></i>';
+          playBtn.innerHTML = '<i class="fas fa-pause"></i>';
         } else {
           vid.pause();
-          btn.innerHTML = '<i class="fas fa-play"></i>';
+          playBtn.innerHTML = '<i class="fas fa-play"></i>';
         }
+      });
+
+      // Clicking empty area on Hero switches to next video
+      hero?.addEventListener('click', (e) => {
+        if (e.target.closest('form, button, a, input, select, .category-menu, .hero-video-switcher-card')) return;
+        switchVideo(current + 1);
       });
     })();
   </script>
