@@ -937,3 +937,70 @@ button.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== FIXED-HEIGHT LOCKED CAROUSEL (ZERO LAYOUT JUMP) ===== */
+.topcv-cat-card,
+.topcv-carousel {
+  height: 310px;
+}
+.topcv-carousel-track,
+.topcv-slide,
+.topcv-promo-visual {
+  height: 310px !important;
+  min-height: 310px !important;
+  max-height: 310px !important;
+}
+.topcv-slide {
+  grid-template-columns: 1fr 310px !important;
+  align-items: stretch !important;
+}
+.topcv-promo-content {
+  padding: 20px 26px 34px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.topcv-promo-content h2 {
+  font-size: clamp(20px, 2.2vw, 26px) !important;
+  margin: 2px 0 6px !important;
+}
+.topcv-promo-content p {
+  font-size: 13.5px !important;
+  margin: 0 0 12px !important;
+  line-height: 1.45;
+}
+.topcv-promo-visual {
+  overflow: hidden;
+  position: relative;
+}
+.topcv-promo-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+.topcv-promo-cta {
+  width: fit-content;
+  padding: 9px 22px !important;
+  font-size: 13.5px !important;
+}
+@media (max-width: 960px) {
+  .topcv-cat-card,
+  .topcv-carousel,
+  .topcv-carousel-track,
+  .topcv-slide {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  .topcv-slide {
+    grid-template-columns: 1fr !important;
+  }
+  .topcv-promo-visual {
+    height: 190px !important;
+    min-height: 190px !important;
+    max-height: 190px !important;
+  }
+}
