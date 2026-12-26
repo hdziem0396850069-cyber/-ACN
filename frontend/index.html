@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=21">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=22">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -169,16 +169,16 @@
           </div>
         </div>
         <div class="hero-side">
-          <div class="hero-video-switcher-card">
-            <div class="hero-vid-meta">
-              <span class="hero-vid-badge"><i class="fas fa-film"></i> Video <strong id="heroVidIndex">1/4</strong></span>
-              <span class="hero-vid-title" id="heroVidTitle">Toàn cảnh Đô thị Công nghệ</span>
+          <div class="hero-vid-visual-card" id="heroVidNext" role="button" tabindex="0" title="Bấm để chuyển video nền tiếp theo">
+            <img id="heroVidThumb" src="assets/hcm-skyline-poster.jpg" alt="Xem trước video nền">
+            <div class="hero-vid-visual-overlay">
+              <span class="hero-vid-play-circle"><i class="fas fa-play"></i></span>
+              <div class="hero-vid-visual-caption">
+                <span class="hero-vid-badge"><i class="fas fa-film"></i> <strong id="heroVidIndex">1/4</strong></span>
+                <span class="hero-vid-title" id="heroVidTitle">Toàn cảnh Đô thị Công nghệ</span>
+              </div>
             </div>
-            <div class="hero-vid-controls">
-              <button type="button" class="hero-vid-btn" id="heroVidPrev" title="Video trước"><i class="fas fa-chevron-left"></i></button>
-              <button type="button" class="hero-vid-btn hero-vid-next-pill" id="heroVidNext" title="Chuyển video khác"><i class="fas fa-forward"></i> Đổi video</button>
-              <button type="button" class="hero-vid-btn" id="heroVidPlayPause" title="Tạm dừng / Phát"><i class="fas fa-pause"></i></button>
-            </div>
+            <button type="button" class="hero-vid-mini-pause" id="heroVidPlayPause" title="Tạm dừng / Phát" aria-label="Tạm dừng hoặc phát"><i class="fas fa-pause"></i></button>
           </div>
         </div>
       </div>
@@ -1580,7 +1580,7 @@
       const vid = document.getElementById('heroBgVideo');
       const idxEl = document.getElementById('heroVidIndex');
       const titleEl = document.getElementById('heroVidTitle');
-      const prevBtn = document.getElementById('heroVidPrev');
+      const thumbEl = document.getElementById('heroVidThumb');
       const nextBtn = document.getElementById('heroVidNext');
       const playBtn = document.getElementById('heroVidPlayPause');
       if (!vid) return;
@@ -1600,12 +1600,12 @@
         vid.src = item.src;
         vid.load();
         vid.play().catch(() => {});
+        if (thumbEl) thumbEl.src = item.poster;
         if (idxEl) idxEl.textContent = `${current + 1}/${playlist.length}`;
         if (titleEl) titleEl.textContent = item.title;
         if (playBtn) playBtn.innerHTML = '<i class="fas fa-pause"></i>';
       }
 
-      prevBtn?.addEventListener('click', (e) => { e.stopPropagation(); switchVideo(current - 1); });
       nextBtn?.addEventListener('click', (e) => { e.stopPropagation(); switchVideo(current + 1); });
       playBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1620,7 +1620,7 @@
 
       // Clicking empty area on Hero switches to next video
       hero?.addEventListener('click', (e) => {
-        if (e.target.closest('form, button, a, input, select, .category-menu, .hero-video-switcher-card')) return;
+        if (e.target.closest('form, button, a, input, select, .category-menu, .hero-vid-visual-card')) return;
         switchVideo(current + 1);
       });
     })();
