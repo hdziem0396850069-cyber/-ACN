@@ -94,4 +94,47 @@
   });
 
   document.body.appendChild(runner);
+
+  // Harmonious Emerald-Gold-Red Tet Side Banners (only shown on wide desktop >= 1380px)
+  const inPages = window.location.pathname.includes('/pages/');
+  const jobsHref = inPages ? 'viec-lam.html' : 'pages/viec-lam.html';
+  const ai3dHref = inPages ? 'tro-ly-ai-3d.html' : 'pages/tro-ly-ai-3d.html';
+
+  const fwSvg = `<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#facc15" stroke-width="2" stroke-linecap="round">
+      <line x1="40" y1="6" x2="40" y2="20"/><line x1="40" y1="60" x2="40" y2="74"/>
+      <line x1="6" y1="40" x2="20" y2="40"/><line x1="60" y1="40" x2="74" y2="40"/>
+      <line x1="16" y1="16" x2="26" y2="26"/><line x1="54" y1="54" x2="64" y2="64"/>
+      <line x1="64" y1="16" x2="54" y2="26"/><line x1="26" y1="54" x2="16" y2="64"/>
+    </g>
+    <circle cx="40" cy="40" r="4" fill="#fde047"/>
+  </svg>`;
+
+  const sideWrap = document.createElement('div');
+  sideWrap.innerHTML = `
+    <div class="tet-firework tet-fw-left" aria-hidden="true">${fwSvg}</div>
+    <div class="tet-firework tet-fw-right" aria-hidden="true">${fwSvg}</div>
+    <a href="${jobsHref}" class="tet-side-banner tet-side-left">
+      <button type="button" class="tet-side-close" aria-label="Ẩn banner">&times;</button>
+      <span class="tet-side-tag">Tết 2027</span>
+      <span class="tet-side-title">XUÂN<br>ĐINH MÙI</span>
+      <span class="tet-side-desc">Săn Thực Tập IT<br>Hỗ trợ 3–10TR</span>
+      <span class="tet-side-cta">XEM NGAY</span>
+    </a>
+    <a href="${ai3dHref}" class="tet-side-banner tet-side-right">
+      <button type="button" class="tet-side-close" aria-label="Ẩn banner">&times;</button>
+      <span class="tet-side-tag">HUTECH AI</span>
+      <span class="tet-side-title">TRỢ LÝ<br>AI 3D</span>
+      <span class="tet-side-desc">Chấm CV ATS<br>Nhận Quà Xuân</span>
+      <span class="tet-side-cta">THỬ NGAY</span>
+    </a>
+  `;
+  sideWrap.querySelectorAll('.tet-side-close').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.closest('.tet-side-banner')?.remove();
+    });
+  });
+  document.body.appendChild(sideWrap);
 })();
