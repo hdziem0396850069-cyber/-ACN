@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=15">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=16">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -503,6 +503,70 @@
       </div>
     </div>
   </section>
+
+  <section class="section hutech-achievements-section" aria-labelledby="achievementsTitle">
+    <div class="container">
+      <div class="achievements-header">
+        <div>
+          <span class="achievements-eyebrow"><i class="fas fa-trophy"></i> Tự hào Sinh viên Khoa CNTT HUTECH</span>
+          <h2 id="achievementsTitle">Tin Nổi Bật &amp; Thành Tựu Sinh Viên CNTT</h2>
+        </div>
+      </div>
+
+      <div class="achievements-grid">
+        <article class="achievement-card" data-ach-id="got-talent" tabindex="0">
+          <div class="achievement-thumb">
+            <img src="assets/campus-saigon-hd.jpg" alt="Sinh viên Khoa CNTT HUTECH đạt giải thưởng công nghệ" loading="lazy">
+            <span class="achievement-tag">CUỘC THI HỌC THUẬT</span>
+          </div>
+          <div class="achievement-body">
+            <div class="achievement-meta"><i class="far fa-calendar-alt"></i> 2026 &bull; Khoa CNTT HUTECH</div>
+            <h3>Sinh viên CNTT HUTECH tỏa sáng tại HUTECH IT Got Talent với các sản phẩm AI &amp; An ninh mạng</h3>
+            <p>Hàng trăm đội thi tranh tài ở 4 bảng An ninh mạng, Phần mềm, Khoa học dữ liệu và Trí tuệ nhân tạo – Blockchain, nhiều sản phẩm được doanh nghiệp công nghệ đánh giá cao.</p>
+            <span class="achievement-more">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </article>
+
+        <article class="achievement-card" data-ach-id="icpc" tabindex="0">
+          <div class="achievement-thumb">
+            <img src="assets/campus-event-hd.jpg" alt="Đội tuyển Olympic Tin học và ICPC HUTECH" loading="lazy">
+            <span class="achievement-tag tag-blue">OLYMPIC &amp; ICPC</span>
+          </div>
+          <div class="achievement-body">
+            <div class="achievement-meta"><i class="far fa-calendar-alt"></i> 2026 &bull; Lập trình thi đấu</div>
+            <h3>Đội tuyển Sinh viên HUTECH liên tiếp ghi dấu ấn tại Olympic Tin học Việt Nam &amp; ICPC Châu Á</h3>
+            <p>Khẳng định năng lực tư duy thuật toán, lập trình hiệu năng cao và tinh thần đồng đội bền bỉ của sinh viên Khoa Công nghệ Thông tin trên đấu trường quốc gia và khu vực.</p>
+            <span class="achievement-more">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </article>
+
+        <article class="achievement-card" data-ach-id="career" tabindex="0">
+          <div class="achievement-thumb">
+            <img src="assets/campus-thuduc-hd.jpg" alt="Sinh viên CNTT HUTECH thực tập tại doanh nghiệp lớn" loading="lazy">
+            <span class="achievement-tag tag-gold">KẾT NỐI DOANH NGHIỆP</span>
+          </div>
+          <div class="achievement-body">
+            <div class="achievement-meta"><i class="far fa-calendar-alt"></i> 2026 &bull; Thực tập &amp; Việc làm</div>
+            <h3>Hơn 95% Sinh viên CNTT HUTECH sớm gia nhập dự án thực tế tại FPT, VNG, MISA, Bosch, Viettel</h3>
+            <p>Nhờ mô hình đào tạo gắn liền doanh nghiệp và ngày hội IT Career Day thường niên, sinh viên năm 3–4 nhanh chóng đạt vị trí Thực tập sinh và Fresher thu nhập hấp dẫn.</p>
+            <span class="achievement-more">Xem chi tiết <i class="fas fa-arrow-right"></i></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="ach-modal hidden" id="achModal" role="dialog" aria-modal="true" aria-labelledby="achModalTitle">
+    <div class="ach-modal-box">
+      <button type="button" class="ach-modal-close" id="closeAchModal" aria-label="Đóng">&times;</button>
+      <img id="achModalImg" src="" alt="">
+      <div class="ach-modal-content">
+        <span class="achievement-tag" id="achModalTag">TIN NỔI BẬT</span>
+        <h3 id="achModalTitle"></h3>
+        <p id="achModalText"></p>
+      </div>
+    </div>
+  </div>
 
   <section class="section handbook-section" aria-labelledby="handbookTitle">
     <div class="container">
@@ -1476,6 +1540,48 @@
       prevBtn?.addEventListener('click', () => renderPage(page - 1));
       nextBtn?.addEventListener('click', () => renderPage(page + 1));
       renderPage(0);
+    })();
+
+    // Featured HUTECH IT Achievements Modal
+    (function initAchievementsModal() {
+      const modal = document.getElementById('achModal');
+      const closeBtn = document.getElementById('closeAchModal');
+      if (!modal) return;
+      const details = {
+        'got-talent': {
+          tag: 'CUỘC THI HỌC THUẬT',
+          img: 'assets/campus-saigon-hd.jpg',
+          title: 'Sinh viên CNTT HUTECH tỏa sáng tại HUTECH IT Got Talent với các sản phẩm AI & An ninh mạng',
+          text: 'Hội thi Tìm kiếm Tài năng Công nghệ Thông tin (HUTECH IT Got Talent) là sân chơi học thuật lớn nhất năm của Khoa CNTT HUTECH, quy tụ hàng trăm đội thi tranh tài ở 4 bảng: An ninh mạng, Phần mềm, Khoa học dữ liệu và Trí tuệ nhân tạo – Chuỗi khối. Nhiều đề tài xuất sắc như trợ lý AI hỗ trợ giáo dục, hệ thống phát hiện xâm nhập mạng và nền tảng chuyển đổi số đã được doanh nghiệp bảo trợ HCA đánh giá cao và tuyển thẳng thực tập.'
+        },
+        'icpc': {
+          tag: 'OLYMPIC & ICPC',
+          img: 'assets/campus-event-hd.jpg',
+          title: 'Đội tuyển Sinh viên HUTECH liên tiếp ghi dấu ấn tại Olympic Tin học Việt Nam & ICPC Châu Á',
+          text: 'Các đội tuyển lập trình thi đấu của Khoa CNTT HUTECH thường xuyên đạt nhiều giải thưởng cao tại kỳ thi Olympic Tin học Sinh viên Việt Nam (OLP) và Kỳ thi Lập trình Sinh viên Quốc tế ICPC khu vực Châu Á. Thành tích này đến từ các câu lạc bộ học thuật sôi nổi, sự hướng dẫn sát sao của giảng viên và môi trường rèn luyện thuật toán chuyên sâu.'
+        },
+        'career': {
+          tag: 'KẾT NỐI DOANH NGHIỆP',
+          img: 'assets/campus-thuduc-hd.jpg',
+          title: 'Hơn 95% Sinh viên CNTT HUTECH sớm gia nhập dự án thực tế tại FPT, VNG, MISA, Bosch, Viettel',
+          text: 'Với mạng lưới hơn 48+ doanh nghiệp công nghệ đối tác chiến lược tại TP.HCM và Khu Công nghệ cao Thủ Đức, sinh viên Khoa CNTT HUTECH được tham gia Học kỳ Doanh nghiệp, thực tập hưởng trợ cấp 3–10 triệu/tháng và cấp Giấy xác nhận hoàn thành thực tập tích hợp mã QR xác minh minh bạch.'
+        }
+      };
+      document.querySelectorAll('.achievement-card[data-ach-id]').forEach(card => {
+        const open = () => {
+          const item = details[card.dataset.achId];
+          if (!item) return;
+          document.getElementById('achModalTag').textContent = item.tag;
+          document.getElementById('achModalImg').src = item.img;
+          document.getElementById('achModalTitle').textContent = item.title;
+          document.getElementById('achModalText').textContent = item.text;
+          modal.classList.remove('hidden');
+        };
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+      closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
     })();
   </script>
 </body>
