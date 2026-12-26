@@ -203,3 +203,33 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* ===== FULL VIETNAMESE LION DANCE TROUPE (ĐỘI MÚA LÂN) ===== */
+.tet-troupe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.94), rgba(220, 38, 38, 0.94));
+  border: 2px solid #facc15;
+  box-shadow: 0 10px 24px rgba(185, 28, 28, 0.38);
+  backdrop-filter: blur(6px);
+}
+.tet-troupe-member {
+  display: inline-flex;
+  align-items: center;
+}
+.tet-ong-dia {
+  animation: tetHopBounce 0.55s ease-in-out infinite alternate;
+}
+.tet-lion-head {
+  animation: tetHopBounce 0.65s ease-in-out 0.15s infinite alternate;
+}
+.tet-drummer {
+  animation: tetWiggle 0.45s ease-in-out infinite alternate;
+}
+.tet-drum-icon {
+  font-size: 22px;
+  line-height: 1;
+}
