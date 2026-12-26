@@ -1709,3 +1709,114 @@ button.btn {
 .search-box:focus-within {
   box-shadow: 0 14px 38px rgba(0, 177, 79, 0.26), 0 0 0 4px rgba(0, 230, 107, 0.22) !important;
 }
+
+/* ===== FULL-WIDTH CINEMATIC VIDEO SHOWCASE SECTION ===== */
+.cinematic-video-section {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #040d18;
+  margin: 18px 0;
+}
+.cinematic-video-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.cinematic-video-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(4, 13, 24, 0.42) 0%, rgba(4, 13, 24, 0.56) 55%, rgba(4, 13, 24, 0.68) 100%);
+}
+.cinematic-video-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 920px;
+}
+.cinematic-video-content h2 {
+  font-size: clamp(28px, 4.2vw, 50px);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.22;
+  margin: 0 0 24px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+}
+.cinematic-video-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.cinematic-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: #00b14f;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 177, 79, 0.38);
+  transition: transform 0.22s ease, background 0.2s ease;
+}
+.cinematic-cta-btn:hover {
+  background: #009643;
+  transform: translateY(-2px);
+}
+.cinematic-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, transform 0.22s ease;
+}
+.cinematic-cta-ghost:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-2px);
+}
+.cinematic-toggle-btn {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(4, 13, 24, 0.62);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease;
+}
+.cinematic-toggle-btn:hover {
+  background: #00b14f;
+  border-color: #00e66b;
+}
+@media (max-width: 768px) {
+  .cinematic-video-section {
+    min-height: 340px;
+  }
+}

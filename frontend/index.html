@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand-logo.svg">
   <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/home.css?v=23">
-  <link rel="stylesheet" href="css/topcv-theme.css?v=19">
+  <link rel="stylesheet" href="css/topcv-theme.css?v=20">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -426,6 +426,23 @@
 
       <div class="job-grid" id="job-list"></div>
     </div>
+  </section>
+
+  <section class="cinematic-video-section" aria-label="Video giới thiệu kết nối thực tập CNTT HUTECH">
+    <video class="cinematic-video-bg" id="cinematicBgVideo" autoplay muted loop playsinline poster="assets/hcm-skyline-poster.jpg">
+      <source src="https://assets.mixkit.co/videos/41537/41537-720.mp4" type="video/mp4">
+    </video>
+    <div class="cinematic-video-overlay"></div>
+    <div class="cinematic-video-content">
+      <h2>Kết Nối Tài Năng CNTT HUTECH,<br>Bứt Phá Tương Lai Cùng AI</h2>
+      <div class="cinematic-video-actions">
+        <a href="pages/viec-lam.html" class="cinematic-cta-btn">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
+        <a href="pages/tro-ly-ai-3d.html" class="cinematic-cta-ghost"><i class="fas fa-cube"></i> Trải nghiệm AI 3D</a>
+      </div>
+    </div>
+    <button type="button" class="cinematic-toggle-btn" id="cinematicToggleBtn" title="Tạm dừng / Phát video" aria-label="Tạm dừng hoặc phát video">
+      <i class="fas fa-pause"></i>
+    </button>
   </section>
 
   <section class="section stats-section">
@@ -1582,6 +1599,22 @@
       });
       closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
       modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    })();
+
+    // Cinematic Video Play/Pause Toggle
+    (function initCinematicVideo() {
+      const vid = document.getElementById('cinematicBgVideo');
+      const btn = document.getElementById('cinematicToggleBtn');
+      if (!vid || !btn) return;
+      btn.addEventListener('click', () => {
+        if (vid.paused) {
+          vid.play().catch(() => {});
+          btn.innerHTML = '<i class="fas fa-pause"></i>';
+        } else {
+          vid.pause();
+          btn.innerHTML = '<i class="fas fa-play"></i>';
+        }
+      });
     })();
   </script>
   <script src="css/js/ui-polish.js?v=2" defer></script>
