@@ -641,6 +641,15 @@
       </div>
       <div class="ai-3d-viewport" id="ai3dViewport" title="Kéo chuột để xoay trợ lý 3D 360°">
         <canvas id="ai3dCanvas"></canvas>
+        <div class="ai-3d-top-controls">
+          <button type="button" class="ai-3d-chip" id="ai3dSkinBtn" title="Đổi nhân vật AI 3D"><i class="fas fa-palette"></i> <span id="ai3dSkinName">Robot HUTECH</span></button>
+          <div class="ai-3d-moods" id="ai3dMoods" role="group" aria-label="Biểu cảm AI">
+            <button type="button" class="ai-3d-mood active" data-mood="happy" title="Vui vẻ">😊</button>
+            <button type="button" class="ai-3d-mood" data-mood="love" title="Yêu thích">😍</button>
+            <button type="button" class="ai-3d-mood" data-mood="wink" title="Nháy mắt">😉</button>
+            <button type="button" class="ai-3d-mood" data-mood="surprised" title="Ngạc nhiên">😮</button>
+          </div>
+        </div>
         <div class="ai-3d-hud">
           <span class="ai-3d-status" id="ai3dStatus"><i class="fas fa-cube"></i> Kéo để xoay 360°</span>
           <button type="button" class="ai-3d-talk-btn" id="ai3dTalkBtn" title="Nói chuyện trực tiếp với Trợ lý 3D"><i class="fas fa-microphone"></i> Nói chuyện</button>
@@ -1306,86 +1315,162 @@
         cyanLight.position.set(2.5, -1, 2.5);
         scene.add(cyanLight);
 
-        // 3D Robot Group
+        // 3D Cute Chibi Robot Group
         const robot = new THREE.Group();
         scene.add(robot);
 
-        const whiteMetal = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.35, roughness: 0.22 });
-        const emeraldMetal = new THREE.MeshStandardMaterial({ color: 0x00b14f, metalness: 0.45, roughness: 0.28 });
-        const darkVisor = new THREE.MeshStandardMaterial({ color: 0x071220, metalness: 0.7, roughness: 0.15 });
-        const cyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 });
-        const greenGlow = new THREE.MeshStandardMaterial({ color: 0x00e66b, emissive: 0x00e66b, emissiveIntensity: 1.4 });
+        const SKINS = [
+          { id: 'robot', name: 'Robot HUTECH', head: 0xf8fafc, body: 0x00b14f, accent: 0x00e66b, eye: 0x38bdf8, earType: 'pods' },
+          { id: 'cat',   name: 'Mèo AI',       head: 0xfff1f2, body: 0xf472b6, accent: 0xfb7185, eye: 0xf43f5e, earType: 'cat' },
+          { id: 'bunny', name: 'Thỏ Công Nghệ',head: 0xf0f9ff, body: 0x38bdf8, accent: 0x0ea5e9, eye: 0x60a5fa, earType: 'bunny' },
+          { id: 'bear',  name: 'Gấu Cyber',    head: 0xfffbeb, body: 0xf59e0b, accent: 0xfbbf24, eye: 0x34d399, earType: 'bear' }
+        ];
+        let skinIdx = Math.max(0, SKINS.findIndex(s => s.id === localStorage.getItem('hutech_ai_3d_skin')));
+        let currentMood = 'happy';
 
-        // Head
+        const whiteMetal = new THREE.MeshStandardMaterial({ color: SKINS[skinIdx].head, metalness: 0.22, roughness: 0.28 });
+        const bodyMetal = new THREE.MeshStandardMaterial({ color: SKINS[skinIdx].body, metalness: 0.35, roughness: 0.3 });
+        const darkVisor = new THREE.MeshStandardMaterial({ color: 0x0b1628, metalness: 0.55, roughness: 0.18 });
+        const eyeGlow = new THREE.MeshStandardMaterial({ color: SKINS[skinIdx].eye, emissive: SKINS[skinIdx].eye, emissiveIntensity: 1.4 });
+        const accentGlow = new THREE.MeshStandardMaterial({ color: SKINS[skinIdx].accent, emissive: SKINS[skinIdx].accent, emissiveIntensity: 1.3 });
+        const cheekMat = new THREE.MeshBasicMaterial({ color: 0xff7eb6, transparent: true, opacity: 0.65 });
+        const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        // Head (Cute Chibi Proportions)
         const headGroup = new THREE.Group();
-        headGroup.position.y = 0.55;
+        headGroup.position.y = 0.45;
         robot.add(headGroup);
 
-        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 36), whiteMetal);
-        headMesh.scale.set(1.08, 0.92, 0.96);
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.74, 36, 36), whiteMetal);
+        headMesh.scale.set(1.12, 0.94, 0.98);
         headGroup.add(headMesh);
 
         // Visor
-        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.56, 32, 24, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.32, Math.PI * 0.36), darkVisor);
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.61, 32, 24, -Math.PI * 0.38, Math.PI * 0.76, Math.PI * 0.31, Math.PI * 0.38), darkVisor);
         visor.rotation.y = Math.PI * 0.5;
-        visor.position.z = 0.16;
+        visor.position.z = 0.17;
         headGroup.add(visor);
 
-        // Eyes
-        const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), cyanGlow);
-        leftEye.position.set(-0.22, 0.08, 0.62);
-        const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), cyanGlow);
-        rightEye.position.set(0.22, 0.08, 0.62);
+        // Big Kawaii Eyes + Sparkles
+        const leftEye = new THREE.Group();
+        leftEye.position.set(-0.24, 0.08, 0.68);
+        const rightEye = new THREE.Group();
+        rightEye.position.set(0.24, 0.08, 0.68);
+        const eyeGeo = new THREE.SphereGeometry(0.11, 20, 20);
+        const sparkGeo = new THREE.SphereGeometry(0.036, 12, 12);
+        leftEye.add(new THREE.Mesh(eyeGeo, eyeGlow));
+        const lSpark = new THREE.Mesh(sparkGeo, sparkleMat);
+        lSpark.position.set(0.035, 0.04, 0.085);
+        leftEye.add(lSpark);
+        rightEye.add(new THREE.Mesh(eyeGeo, eyeGlow));
+        const rSpark = new THREE.Mesh(sparkGeo, sparkleMat);
+        rSpark.position.set(0.035, 0.04, 0.085);
+        rightEye.add(rSpark);
         headGroup.add(leftEye, rightEye);
+
+        // Rosy Kawaii Cheeks
+        const leftCheek = new THREE.Mesh(new THREE.CircleGeometry(0.085, 20), cheekMat);
+        leftCheek.position.set(-0.38, -0.09, 0.64);
+        leftCheek.rotation.y = -0.35;
+        const rightCheek = new THREE.Mesh(new THREE.CircleGeometry(0.085, 20), cheekMat);
+        rightCheek.position.set(0.38, -0.09, 0.64);
+        rightCheek.rotation.y = 0.35;
+        headGroup.add(leftCheek, rightCheek);
 
         // 5 Animated Mouth Equalizer Bars
         const mouthBars = [];
         for (let i = -2; i <= 2; i++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.04), greenGlow);
-          bar.position.set(i * 0.085, -0.14, 0.62);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.04), accentGlow);
+          bar.position.set(i * 0.08, -0.15, 0.69);
           headGroup.add(bar);
           mouthBars.push(bar);
         }
 
-        // Antenna
-        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.28, 12), whiteMetal);
-        stalk.position.y = 0.72;
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 20), greenGlow);
-        orb.position.y = 0.88;
-        headGroup.add(stalk, orb);
+        // Interchangeable Cute Ears Group
+        const earGroups = { pods: new THREE.Group(), cat: new THREE.Group(), bunny: new THREE.Group(), bear: new THREE.Group() };
+        // 1. Robot Headphones
+        const lPod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 20), bodyMetal);
+        lPod.rotation.z = Math.PI / 2; lPod.position.set(-0.82, 0.02, 0);
+        const rPod = lPod.clone(); rPod.position.x = 0.82;
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.24, 12), whiteMetal);
+        stalk.position.y = 0.78;
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 20), accentGlow);
+        orb.position.y = 0.94;
+        earGroups.pods.add(lPod, rPod, stalk, orb);
+        // 2. Cat Ears
+        const catEarGeo = new THREE.ConeGeometry(0.22, 0.44, 16);
+        const lCat = new THREE.Mesh(catEarGeo, bodyMetal); lCat.position.set(-0.46, 0.72, 0); lCat.rotation.z = 0.32;
+        const rCat = new THREE.Mesh(catEarGeo, bodyMetal); rCat.position.set(0.46, 0.72, 0); rCat.rotation.z = -0.32;
+        earGroups.cat.add(lCat, rCat);
+        // 3. Bunny Ears
+        const bunnyGeo = new THREE.CapsuleGeometry(0.13, 0.46, 12, 16);
+        const lBun = new THREE.Mesh(bunnyGeo, whiteMetal); lBun.position.set(-0.32, 0.95, 0); lBun.rotation.z = 0.18;
+        const rBun = new THREE.Mesh(bunnyGeo, whiteMetal); rBun.position.set(0.32, 0.95, 0); rBun.rotation.z = -0.18;
+        earGroups.bunny.add(lBun, rBun);
+        // 4. Bear Ears
+        const bearGeo = new THREE.SphereGeometry(0.22, 20, 20);
+        const lBear = new THREE.Mesh(bearGeo, bodyMetal); lBear.position.set(-0.56, 0.62, 0);
+        const rBear = new THREE.Mesh(bearGeo, bodyMetal); rBear.position.set(0.56, 0.62, 0);
+        earGroups.bear.add(lBear, rBear);
+        Object.values(earGroups).forEach(g => headGroup.add(g));
 
-        // Torso
-        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.35, 16, 24), emeraldMetal);
-        torso.position.y = -0.52;
+        // Chubby Cute Torso
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 0.26, 16, 24), bodyMetal);
+        torso.position.y = -0.56;
         robot.add(torso);
 
-        // Chest Core
-        const core = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), cyanGlow);
-        core.position.set(0, -0.46, 0.42);
+        // Chest Heart/Core
+        const core = new THREE.Mesh(new THREE.CircleGeometry(0.14, 24), accentGlow);
+        core.position.set(0, -0.5, 0.41);
         robot.add(core);
 
-        // Articulated Floating Arms
-        const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 12, 16), whiteMetal);
-        leftArm.position.set(-0.68, -0.48, 0.05);
-        leftArm.rotation.z = 0.28;
-        const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 12, 16), whiteMetal);
-        rightArm.position.set(0.68, -0.48, 0.05);
-        rightArm.rotation.z = -0.28;
+        // Cute Chubby Floating Arms
+        const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.26, 12, 16), whiteMetal);
+        leftArm.position.set(-0.62, -0.5, 0.08);
+        leftArm.rotation.z = 0.34;
+        const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.26, 12, 16), whiteMetal);
+        rightArm.position.set(0.62, -0.5, 0.08);
+        rightArm.rotation.z = -0.34;
         robot.add(leftArm, rightArm);
 
         // Orbiting 3D Hologram Rings
         const ring1 = new THREE.Mesh(
-          new THREE.TorusGeometry(1.18, 0.018, 12, 64),
-          new THREE.MeshBasicMaterial({ color: 0x00e66b, transparent: true, opacity: 0.55 })
+          new THREE.TorusGeometry(1.22, 0.016, 12, 64),
+          new THREE.MeshBasicMaterial({ color: SKINS[skinIdx].accent, transparent: true, opacity: 0.55 })
         );
         ring1.rotation.x = Math.PI * 0.42;
         const ring2 = new THREE.Mesh(
-          new THREE.TorusGeometry(1.36, 0.012, 12, 64),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4 })
+          new THREE.TorusGeometry(1.4, 0.011, 12, 64),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
         );
         ring2.rotation.x = Math.PI * 0.52;
         ring2.rotation.y = 0.35;
         scene.add(ring1, ring2);
+
+        const skinNameEl = document.getElementById('ai3dSkinName');
+        const applySkin = (idx) => {
+          skinIdx = (idx + SKINS.length) % SKINS.length;
+          const s = SKINS[skinIdx];
+          localStorage.setItem('hutech_ai_3d_skin', s.id);
+          whiteMetal.color.setHex(s.head);
+          bodyMetal.color.setHex(s.body);
+          accentGlow.color.setHex(s.accent);
+          accentGlow.emissive.setHex(s.accent);
+          eyeGlow.color.setHex(s.eye);
+          eyeGlow.emissive.setHex(s.eye);
+          ring1.material.color.setHex(s.accent);
+          Object.entries(earGroups).forEach(([k, g]) => { g.visible = (k === s.earType); });
+          if (skinNameEl) skinNameEl.textContent = s.name;
+        };
+        applySkin(skinIdx);
+
+        document.getElementById('ai3dSkinBtn')?.addEventListener('click', () => applySkin(skinIdx + 1));
+        document.querySelectorAll('#ai3dMoods .ai-3d-mood').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentMood = btn.dataset.mood || 'happy';
+            document.querySelectorAll('#ai3dMoods .ai-3d-mood').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
 
         // Interactive 360° Drag-to-Rotate
         let isDragging = false;
@@ -1420,26 +1505,48 @@
           const listening = Boolean(document.getElementById('aiVoiceInputBtn')?.classList.contains('listening'));
 
           if (!isDragging) {
-            targetRotY += speaking ? 0.008 : 0.003;
+            targetRotY += speaking ? 0.008 : (currentMood === 'love' ? 0.012 : 0.003);
             targetRotX += (0 - targetRotX) * 0.04;
           }
           robot.rotation.y += (targetRotY - robot.rotation.y) * 0.12;
           robot.rotation.x += (targetRotX - robot.rotation.x) * 0.12;
-          robot.position.y = Math.sin(t * 2.2) * 0.09;
+          const hop = currentMood === 'surprised' ? Math.abs(Math.sin(t * 5)) * 0.14 : Math.sin(t * 2.4) * 0.09;
+          robot.position.y = hop;
 
-          // Blink eyes periodically
-          const blink = (t % 4.2) > 4.05 ? 0.12 : 1;
-          leftEye.scale.y = blink;
-          rightEye.scale.y = blink;
+          // Mood-based Eye & Cheek Expressions
+          const autoBlink = (t % 4.0) > 3.85 ? 0.14 : 1;
+          if (currentMood === 'wink') {
+            leftEye.scale.set(1, 0.15, 1);
+            rightEye.scale.set(1.05, autoBlink, 1);
+          } else if (currentMood === 'surprised') {
+            leftEye.scale.set(1.28, 1.28, 1);
+            rightEye.scale.set(1.28, 1.28, 1);
+          } else if (currentMood === 'love') {
+            const pulse = 1.1 + Math.sin(t * 7) * 0.15;
+            leftEye.scale.set(pulse, pulse, 1);
+            rightEye.scale.set(pulse, pulse, 1);
+            eyeGlow.color.setHex(0xff5c8a);
+            eyeGlow.emissive.setHex(0xff5c8a);
+          } else {
+            leftEye.scale.set(1, autoBlink, 1);
+            rightEye.scale.set(1, autoBlink, 1);
+            eyeGlow.color.setHex(SKINS[skinIdx].eye);
+            eyeGlow.emissive.setHex(SKINS[skinIdx].eye);
+          }
+          cheekMat.opacity = currentMood === 'love' ? 0.92 : 0.62;
 
-          // Animate mouth equalizer & gestures when speaking
+          // Animate mouth equalizer & cute gestures
           mouthBars.forEach((bar, idx) => {
-            const amp = speaking ? (0.7 + Math.abs(Math.sin(t * 14 + idx * 1.4)) * 2.4) : 0.45;
+            let amp = 0.45;
+            if (speaking) amp = 0.7 + Math.abs(Math.sin(t * 14 + idx * 1.4)) * 2.4;
+            else if (currentMood === 'surprised') amp = idx === 2 ? 2.1 : 0.35;
+            else if (currentMood === 'happy' || currentMood === 'love') amp = (idx === 0 || idx === 4) ? 0.9 : 0.5;
             bar.scale.y = amp;
           });
+          headGroup.rotation.z = currentMood === 'wink' ? 0.1 : Math.sin(t * 1.8) * 0.04;
           headGroup.rotation.x = speaking ? Math.sin(t * 7) * 0.08 : 0;
-          leftArm.rotation.z = 0.28 + (speaking ? Math.sin(t * 8) * 0.22 : Math.sin(t * 2) * 0.06);
-          rightArm.rotation.z = -0.28 - (speaking ? Math.cos(t * 8) * 0.22 : Math.sin(t * 2) * 0.06);
+          leftArm.rotation.z = 0.34 + (speaking || currentMood === 'love' ? Math.sin(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
+          rightArm.rotation.z = -0.34 - (speaking || currentMood === 'love' ? Math.cos(t * 8) * 0.28 : Math.sin(t * 2) * 0.08);
 
           ring1.rotation.z = t * (speaking ? 1.4 : 0.45);
           ring2.rotation.z = -t * (listening ? 1.8 : 0.32);

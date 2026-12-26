@@ -1370,3 +1370,70 @@ button.btn {
   background: #009643;
   transform: translateY(-1px);
 }
+
+/* ===== CUTE 3D AI SKIN SWITCHER & EXPRESSION CONTROLS ===== */
+.ai-3d-viewport {
+  height: 195px !important;
+}
+.ai-3d-top-controls {
+  position: absolute;
+  inset: 8px 10px auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+.ai-3d-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(2, 18, 28, 0.76);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ai-3d-chip:hover {
+  background: rgba(0, 177, 79, 0.85);
+  border-color: #00e66b;
+}
+.ai-3d-moods {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(2, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 3px 5px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.ai-3d-mood {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.ai-3d-mood:hover {
+  transform: scale(1.18);
+  background: rgba(255, 255, 255, 0.16);
+}
+.ai-3d-mood.active {
+  background: rgba(0, 177, 79, 0.85);
+  transform: scale(1.1);
+}
