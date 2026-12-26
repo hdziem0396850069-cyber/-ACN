@@ -1144,11 +1144,11 @@ button.btn {
 }
 .hero-bg-overlay {
   background:
-    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(16, 185, 129, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 50% at 88% 15%, rgba(56, 189, 248, 0.20), transparent 55%),
-    linear-gradient(125deg, rgba(11, 24, 42, 0.56) 0%, rgba(15, 36, 54, 0.42) 50%, rgba(11, 24, 42, 0.58) 100%) !important;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(16, 185, 129, 0.24), transparent 60%),
+    radial-gradient(ellipse 55% 50% at 88% 15%, rgba(56, 189, 248, 0.22), transparent 55%),
+    linear-gradient(125deg, rgba(8, 20, 36, 0.72) 0%, rgba(12, 32, 48, 0.62) 50%, rgba(8, 20, 36, 0.74) 100%) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 .hero h1 {
   color: #ffffff !important;
