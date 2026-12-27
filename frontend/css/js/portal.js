@@ -2597,6 +2597,16 @@
             rows.forEach((row, index) => { $('strong', row).textContent = values[`field${index}`]; });
             state[heading] = values;
             saveProfileState();
+            if (heading === 'Thông tin cá nhân') {
+              const addrRowIndex = rows.findIndex(r => /địa chỉ/i.test($('span', r)?.textContent || ''));
+              const newAddr = addrRowIndex >= 0 ? String(values[`field${addrRowIndex}`] || '').trim() : '';
+              const gpsInput = $('#studentAddressInput');
+              const geocodeBtn = $('#btnGeocodeAddress');
+              if (newAddr && newAddr !== 'Chưa cập nhật' && gpsInput) {
+                gpsInput.value = newAddr;
+                if (geocodeBtn) geocodeBtn.click();
+              }
+            }
             toast('Đã lưu hồ sơ.');
           });
           return;
