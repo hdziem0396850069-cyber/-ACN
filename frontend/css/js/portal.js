@@ -26,6 +26,49 @@
       : '';
   }
 
+  function getActiveCvsKey() {
+    try {
+      const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || sessionStorage.getItem('HUTECH IT_user') || 'null');
+      const identity = String(user?.email || user?.id || '').trim().toLowerCase();
+      if (identity) return `${PORTAL_KEYS.cvs}.${encodeURIComponent(identity)}`;
+    } catch { /* ignore */ }
+    return PORTAL_KEYS.cvs;
+  }
+
+  function saveUploadedCvToLibrary(cvFileName, cvFileType, cvFileData) {
+    if (!cvFileName) return;
+    const key = getActiveCvsKey();
+    const list = read(key, []);
+    const cleanName = String(cvFileName).replace(/\.[^.]+$/, '').trim() || cvFileName;
+    const ext = (cvFileType || String(cvFileName).split('.').pop() || 'PDF').toUpperCase();
+    const today = new Date().toLocaleDateString('vi-VN');
+    const existingIdx = list.findIndex(item => String(item.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+    if (existingIdx >= 0) {
+      list[existingIdx] = {
+        ...list[existingIdx],
+        type: ext,
+        date: today,
+        ...(cvFileData ? { data: cvFileData } : {})
+      };
+    } else {
+      list.unshift({
+        id: Date.now(),
+        name: cleanName,
+        type: ext,
+        date: today,
+        default: list.length === 0,
+        data: cvFileData || ''
+      });
+    }
+    try {
+      write(key, list);
+    } catch {
+      // If base64 exceeds localStorage quota, store metadata without raw data
+      const trimmed = list.map((item, idx) => (idx === 0 ? { ...item, data: '' } : item));
+      try { write(key, trimmed); } catch { /* ignore */ }
+    }
+  }
+
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1148,6 +1191,9 @@
             ChungChi: payload.certificates
           };
         }
+        if (values.cvFileName) {
+          saveUploadedCvToLibrary(values.cvFileName, values.cvFileType, values.cvFileData);
+        }
         const stored = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
         write(PORTAL_KEYS.applications, [createdApp, ...stored.filter(a => String(a.MaDon) !== String(createdApp.MaDon))]);
         studentApplications = [createdApp, ...studentApplications.filter(a => String(a.MaDon) !== String(createdApp.MaDon))];
@@ -1217,7 +1263,10 @@
             LoiNhan: (values.letter || '').trim()
           };
           studentApplications = studentApplications.map(a => String(a.MaDon) === String(item.MaDon) ? updatedItem : a);
-          const stored = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
+          if (values.cvFileName) {
+          saveUploadedCvToLibrary(values.cvFileName, values.cvFileType, values.cvFileData);
+        }
+        const stored = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
           write(PORTAL_KEYS.applications, stored.map(a => String(a.MaDon) === String(item.MaDon) ? updatedItem : a));
           renderApplications($('.tabs [data-status].active')?.dataset.status || 'ALL', studentApplications);
           toast('Đã cập nhật nội dung đơn ứng tuyển.');
@@ -1350,6 +1399,9 @@
           };
         }
         studentApplications.unshift(createdApp);
+        if (values.cvFileName) {
+          saveUploadedCvToLibrary(values.cvFileName, values.cvFileType, values.cvFileData);
+        }
         const stored = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
         write(PORTAL_KEYS.applications, [createdApp, ...stored.filter(a => String(a.MaDon) !== String(createdApp.MaDon))]);
         addNotification('Ứng tuyển thành công', `Đơn ứng tuyển ${job.TieuDe} đã được gửi.`);
@@ -2809,34 +2861,12 @@
     ];
     window.SAMPLE_CV_TEMPLATES = SAMPLE_CV_TEMPLATES;
 
-    const initial = [
-      { id: 1, name: 'CV Frontend Developer', type: 'PDF', date: '05/10/2026', default: true, data: '', sampleData: SAMPLE_CV_TEMPLATES[0] },
-      { id: 2, name: 'CV Online - Fullstack', type: 'ONLINE', date: '01/09/2026', default: false, data: '', sampleData: SAMPLE_CV_TEMPLATES[2] }
-    ];
-    let cvs = read(PORTAL_KEYS.cvs, initial);
-    // Attach default sampleData to built-in sample CVs if missing
-    cvs = cvs.map(cv => {
-      if (cv.sampleData || cv.data) return cv;
-      if (/frontend/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[0] };
-      if (/backend/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[1] };
-      if (/fullstack/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[2] };
-      if (/mobile|flutter/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[3] };
-      if (/qa|test/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[4] };
-      if (/data|ai/i.test(cv.name)) return { ...cv, sampleData: SAMPLE_CV_TEMPLATES[5] };
-      return cv;
-    });
-    // Older versions copied each application attachment into the CV library too.
-    // The application remains the canonical copy, so drop only those exact duplicates.
-    const applicationFiles = new Set(read(PORTAL_KEYS.applications, []).map(item => item.CVFileData).filter(Boolean));
-    let removedDuplicate = false;
-    cvs = cvs.map(cv => {
-      if (!cv.data || !applicationFiles.has(cv.data)) return cv;
-      removedDuplicate = true;
-      return { ...cv, data: '' };
-    });
-    if (removedDuplicate) {
-      try { write(PORTAL_KEYS.cvs, cvs); } catch { /* Leave recovery to the next successful save. */ }
-    }
+    const cvsKey = getActiveCvsKey();
+    let cvs = read(cvsKey, []);
+    if (!Array.isArray(cvs)) cvs = [];
+    const saveCvs = () => {
+      try { write(cvsKey, cvs); } catch { /* ignore quota error */ }
+    };
     const upload = document.createElement('input');
     upload.type = 'file';
     upload.accept = '.pdf,.doc,.docx';
@@ -3027,7 +3057,7 @@
         </div></article>`;
       }).join('') +
         '<button class="cv-card add-new" type="button" data-cv-upload><i class="fas fa-plus-circle"></i><span>Thêm CV mới</span><small style="margin-top:4px;font-size:12px;">Hỗ trợ PDF, DOC, DOCX</small></button>';
-      write(PORTAL_KEYS.cvs, cvs);
+      saveCvs();
       window.dispatchEvent(new CustomEvent('hutech:cvs-updated', { detail: cvs }));
     };
 
