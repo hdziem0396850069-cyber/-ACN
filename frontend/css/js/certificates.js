@@ -809,6 +809,32 @@
             });
           }
           writeLocalTracking(localList);
+          const targetEmail = (email || item.studentEmail || '').trim();
+          if (targetEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+            try {
+              const mailRes = await api('/api/employer/notify-student-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  to: targetEmail,
+                  studentName: item.studentName || 'Sinh viên',
+                  company: item.companyName || 'Doanh nghiệp',
+                  position: item.position || 'Thực tập sinh CNTT',
+                  type: 'EVALUATION',
+                  score,
+                  rating,
+                  note: comments,
+                  startDate: item.startsOn || '',
+                  endDate: item.endsOn || ''
+                })
+              });
+              if (mailRes?.delivery === 'email') {
+                successMsg += ` Đã gửi email thông báo trực tiếp tới ${targetEmail}.`;
+              }
+            } catch {
+              // Keep evaluation saved even if email delivery fails
+            }
+          }
           showMessage(status, successMsg);
           close();
           await loadAllStudents();
