@@ -466,7 +466,7 @@
     };
   }
 
-  function showAICandidateReview(job, applications) {
+  function showAICandidateReview(job, applications, allEmployerApps = []) {
     $('.portal-modal')?.remove();
     const directApps = Array.isArray(applications) ? applications : [];
     const ranked = directApps
@@ -533,9 +533,10 @@
     };
 
     const allSystemApps = read(PORTAL_KEYS.applications, DON_UNG_TUYEN);
+    const serverApps = Array.isArray(allEmployerApps) ? allEmployerApps : [];
     const knownCandidates = [];
     const seenCandidateNames = new Set();
-    for (const app of [...directApps, ...allSystemApps]) {
+    for (const app of [...directApps, ...serverApps, ...allSystemApps]) {
       const name = String(app?.TenUngVien || '').trim();
       const key = name.toLowerCase().replace(/\s+/g, ' ');
       if (name && !seenCandidateNames.has(key)) {
@@ -1554,9 +1555,12 @@
       const aiButton = event.target.closest('[data-manage-job]');
       const toggleButton = event.target.closest('[data-toggle-job]');
       if (aiButton) {
-        const job = currentJobs.find(item => item.MaTin === Number(aiButton.dataset.manageJob));
-        const related = employerApplications.filter(app => app.MaTin === Number(aiButton.dataset.manageJob));
-        showAICandidateReview(job, related);
+        const jobId = String(aiButton.dataset.manageJob || '');
+        const job = currentJobs.find(item => String(item.MaTin) === jobId);
+        const related = employerApplications.filter(app =>
+          String(app.MaTin) === jobId || (job?.TieuDe && app.TieuDe === job.TieuDe)
+        );
+        showAICandidateReview(job, related, employerApplications);
       }
       if (toggleButton) {
         const id = Number(toggleButton.dataset.toggleJob);
