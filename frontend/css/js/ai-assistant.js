@@ -277,18 +277,40 @@
     const profileSkills = normalizeSkills(profile.skills);
     const tplSkills = Array.isArray(tpl?.skills) ? tpl.skills : [];
     const textSkills = extractSkillsFromText(`${extractedText} ${cv?.name || ''}`);
-    const detectedSkills = [...new Set([...tplSkills, ...textSkills, ...profileSkills])];
+    const isUploadedFile = !tpl && Boolean(cv?.data || extractedText);
+    const detectedSkills = isUploadedFile
+      ? [...new Set(textSkills)]
+      : [...new Set([...tplSkills, ...textSkills, ...profileSkills])];
 
-    const gpaVal = parseFloat(tpl?.gpa || profile.gpa || '0');
-    const hasGpa = !Number.isNaN(gpaVal) && gpaVal > 0;
+    const textGpaMatch = extractedText.match(/(?:gpa|điểm\s*tb|điểm\s*trung\s*bình)[^0-9]{0,12}(\d(?:[.,]\d{1,2})?)/i);
+    const textGpaVal = textGpaMatch ? parseFloat(textGpaMatch[1].replace(',', '.')) : 0;
+    const validTextGpa = !Number.isNaN(textGpaVal) && textGpaVal > 0 && textGpaVal <= 4.0 ? textGpaVal : 0;
+    const gpaVal = isUploadedFile
+      ? validTextGpa
+      : parseFloat(tpl?.gpa || validTextGpa || profile.gpa || '0');
+    const hasGpa = !Number.isNaN(gpaVal) && gpaVal > 0 && gpaVal <= 4.0;
+
     const projectsText = tpl?.projects
       ? tpl.projects.map(p => `${p.title} ${p.role} ${p.tech} ${p.desc}`).join(' | ')
-      : (extractedText || String(profile.projects || ''));
-    const projectCount = tpl?.projects ? tpl.projects.length : (projectsText.length > 80 ? 2 : projectsText.length > 15 ? 1 : 0);
-    const hasGithub = /github\.com|gitlab\.com|portfolio|vercel\.app|netlify\.app/i.test(`${tpl?.github || ''} ${projectsText} ${extractedText}`);
-    const hasMetrics = /\d+%|\d+\+|\d+\s*(người|user|api|test|bug|dòng|lượt)/i.test(`${projectsText} ${extractedText}`);
-    const hasCert = Boolean((tpl?.certificates && tpl.certificates.length) || /toeic|ielts|aws|coursera|istqb|google|meta|chứng chỉ/i.test(`${extractedText} ${profile.rawText || ''}`));
-    const hasContact = Boolean((tpl?.email && tpl?.phone) || (profile.email) || /@/.test(extractedText));
+      : (isUploadedFile ? extractedText : (extractedText || String(profile.projects || '')));
+    const projectKeywordMatches = (projectsText.match(/(?:dự án|đồ án|project|kinh nghiệm|experience|thực tập|intern)/gi) || []).length;
+    const projectCount = tpl?.projects
+      ? tpl.projects.length
+      : (projectKeywordMatches >= 3 ? 2 : projectKeywordMatches >= 1 ? 1 : 0);
+
+    const hasGithub = /github\.com|gitlab\.com|portfolio|vercel\.app|netlify\.app|behance\.net|dribbble\.com/i.test(`${tpl?.github || ''} ${projectsText} ${extractedText}`);
+    const hasMetrics = /\d+%|\d+\+\s*(?:người|user|api|test|bug|dòng|lượt|dự án|khách hàng)|\d+\s*(?:người dùng|user|api|test case|lượt)/i.test(`${projectsText} ${extractedText}`);
+    const hasCert = isUploadedFile
+      ? /toeic|ielts|aws|coursera|istqb|google\s+cert|meta\s+cert|chứng chỉ|certificate/i.test(extractedText)
+      : Boolean((tpl?.certificates && tpl.certificates.length) || /toeic|ielts|aws|coursera|istqb|google|meta|chứng chỉ/i.test(`${extractedText} ${profile.rawText || ''}`));
+    const hasContact = isUploadedFile
+      ? (/@/.test(extractedText) || /(?:0|\+84)\d{9,10}/.test(extractedText.replace(/[\s.-]/g, '')))
+      : Boolean((tpl?.email && tpl?.phone) || profile.email || /@/.test(extractedText));
+    const hasEducation = isUploadedFile
+      ? /(?:đại học|hutech|cao đẳng|học vấn|education|chuyên ngành|công nghệ thông tin|kỹ thuật phần mềm|sinh viên|gpa)/i.test(extractedText)
+      : true;
+    const cvSignalCount = [hasContact, hasEducation, detectedSkills.length >= 2, projectCount >= 1, hasGpa || hasCert].filter(Boolean).length;
+    const looksLikeNonCv = isUploadedFile && cvSignalCount <= 1;
     const isPdf = String(cv?.type || '').toUpperCase() === 'PDF';
     const isDocx = String(cv?.type || '').toUpperCase() === 'DOCX';
 
@@ -331,16 +353,16 @@
     );
 
     const eduScore = Math.min(100,
-      (hasGpa ? (gpaVal >= 3.5 ? 65 : gpaVal >= 3.2 ? 55 : gpaVal >= 3.0 ? 45 : 30) : 25) +
-      (hasCert ? 35 : 10)
+      (hasGpa ? (gpaVal >= 3.5 ? 65 : gpaVal >= 3.2 ? 55 : gpaVal >= 3.0 ? 45 : 30) : (hasEducation ? 25 : 0)) +
+      (hasCert ? 35 : 0)
     );
 
     const jobFitScore = focusFit ? Math.min(100, focusFit.score) : Math.min(100, Math.round(skillScore * 0.7 + projectScore * 0.3));
 
     const atsScore = Math.min(100,
-      (isPdf ? 45 : isDocx ? 35 : 28) +
-      (hasContact ? 25 : 5) +
-      (detectedSkills.length >= 4 ? 15 : 5) +
+      (isPdf ? 40 : isDocx ? 30 : 20) +
+      (hasContact ? 25 : 0) +
+      (detectedSkills.length >= 4 ? 20 : detectedSkills.length >= 1 ? 10 : 0) +
       (projectCount >= 1 ? 15 : 0)
     );
 
@@ -395,16 +417,21 @@
       }
     ];
 
-    const score = Math.min(98, Math.max(25, Math.round(
+    const rawWeightedScore = Math.round(
       skillScore * 0.25 +
       projectScore * 0.22 +
       jobFitScore * 0.20 +
       eduScore * 0.13 +
       atsScore * 0.12 +
       bonusScore * 0.08
-    )));
+    );
+    const score = looksLikeNonCv
+      ? Math.min(20, rawWeightedScore)
+      : Math.min(98, Math.max(0, rawWeightedScore));
 
-    let verdict = 'Cần nâng cấp nhiều trước khi nộp';
+    let verdict = looksLikeNonCv
+      ? 'Tệp này không giống CV thực tập (thiếu thông tin liên hệ, học vấn, kỹ năng hoặc dự án)'
+      : 'Cần nâng cấp nhiều trước khi nộp';
     let levelClass = 'weak';
     if (score >= 85) {
       verdict = 'Xuất sắc — Sẵn sàng ứng tuyển doanh nghiệp lớn';
