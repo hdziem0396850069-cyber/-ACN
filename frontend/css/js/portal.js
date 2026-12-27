@@ -1090,19 +1090,27 @@
     const loadAndRender = async (status = $('.tabs [data-status].active')?.dataset.status || 'ALL') => {
       let user = null;
       try { user = JSON.parse(localStorage.getItem('HUTECH IT_user') || 'null'); } catch { user = null; }
+      try {
+        const me = await apiRequest('/api/auth/me');
+        if (me?.user) {
+          user = me.user;
+          try { localStorage.setItem('HUTECH IT_user', JSON.stringify(user)); } catch {}
+        }
+      } catch { /* fallback to cached user */ }
       if (!user) {
         renderApplications(status, []);
         return;
       }
-      const { applications: localApps } = getCurrentStudentApplications();
-      let serverApps = [];
       try {
         const result = await apiRequest('/api/student/applications');
-        serverApps = Array.isArray(result.applications) ? result.applications : [];
+        studentApplications = Array.isArray(result.applications) ? result.applications : [];
       } catch {
-        serverApps = [];
+        const email = String(user.email || '').trim().toLowerCase();
+        const { applications: localApps } = getCurrentStudentApplications();
+        studentApplications = email
+          ? localApps.filter(app => String(app?.EmailUngVien || '').trim().toLowerCase() === email)
+          : [];
       }
-      studentApplications = mergeApplications(serverApps, localApps);
       renderApplications(status, studentApplications);
     };
     loadAndRender('ALL');
