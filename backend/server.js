@@ -38,7 +38,7 @@ const COOKIE_NAME = 'hutech_session';
 const SESSION_HOURS = 8;
 const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
-const STUDENT_NUMBER_PATTERN = /^\d{10,32}$/;
+const STUDENT_NUMBER_PATTERN = /^\d{10}$/;
 const DEMO_ACCOUNTS = [
   { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'Doanh nghiệp', previousNames: ['Nhà tuyển dụng', 'Công ty ABC'] },
   { role: 'lecturer', email: 'giangvien@gmail.com', name: 'Nguyễn Văn An', previousName: 'Giảng viên' },
@@ -249,7 +249,7 @@ function createUser(db, { email, name, role, password, studentNumber = null, all
         throw new HttpError(400, 'MSSV không hợp lệ.');
       }
     } else if (!normalizedStudentNumber || !STUDENT_NUMBER_PATTERN.test(normalizedStudentNumber)) {
-      throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+      throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có đúng 10 chữ số.');
     }
   }
   if (role !== 'student' && normalizedStudentNumber) throw new HttpError(400, 'Chỉ sinh viên mới có MSSV.');
@@ -717,7 +717,7 @@ function createApp(options = {}) {
             ? existing.student_number
             : String(studentNumber).trim();
           if (!normalizedStudentNumber || !STUDENT_NUMBER_PATTERN.test(normalizedStudentNumber)) {
-            throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+            throw new HttpError(400, 'MSSV chỉ được nhập chữ số và phải có đúng 10 chữ số.');
           }
           const credential = hashPassword(password);
           db.prepare(`

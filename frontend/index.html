@@ -729,10 +729,10 @@
 
         <div class="form-group hidden" id="studentNumberGroup">
           <label for="studentNumber">Mã số sinh viên</label>
-          <input id="studentNumber" name="studentNumber" type="text" inputmode="numeric" class="form-control" pattern="[0-9]{10,32}" minlength="10" maxlength="32" autocomplete="off" placeholder="Nhập MSSV (tối thiểu 10 chữ số)" title="MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số" />
+          <input id="studentNumber" name="studentNumber" type="text" inputmode="numeric" class="form-control" pattern="[0-9]{10}" minlength="10" maxlength="10" autocomplete="off" placeholder="Nhập MSSV (đúng 10 chữ số)" title="MSSV chỉ được nhập chữ số và phải có đúng 10 chữ số" />
           <div class="field-hint" id="studentNumberHint" aria-live="polite">
             <i class="fas fa-circle-info" aria-hidden="true"></i>
-            <span>Lưu ý: MSSV chỉ được nhập chữ số, tối thiểu 10 chữ số.</span>
+            <span>Lưu ý: MSSV chỉ được nhập chữ số, đúng 10 chữ số.</span>
           </div>
         </div>
 
@@ -1192,24 +1192,24 @@
       const value = studentNumberInputEl.value.trim();
       let state = '';
       let icon = 'fa-circle-info';
-      let text = 'Lưu ý: MSSV chỉ được nhập chữ số, tối thiểu 10 chữ số.';
+      let text = 'Lưu ý: MSSV chỉ được nhập chữ số, đúng 10 chữ số.';
 
       if (rejectedNonDigit) {
         state = 'error';
         icon = 'fa-circle-exclamation';
         text = value.length === 0
-          ? 'MSSV không được nhập chữ, chỉ được nhập chữ số (tối thiểu 10 chữ số).'
+          ? 'MSSV không được nhập chữ, chỉ được nhập chữ số (đúng 10 chữ số).'
           : value.length < 10
-            ? `MSSV không được nhập chữ! Cần tối thiểu 10 chữ số (hiện có ${value.length}/10).`
-            : `MSSV không được nhập chữ (chỉ giữ lại ${value.length} chữ số).`;
+            ? `MSSV không được nhập chữ! Cần đúng 10 chữ số (hiện có ${value.length}/10).`
+            : `MSSV không được nhập chữ (chỉ giữ lại ${value.length}/10 chữ số).`;
       } else if (value.length > 0 && value.length < 10) {
         state = 'error';
         icon = 'fa-circle-exclamation';
-        text = `MSSV cần tối thiểu 10 chữ số (hiện có ${value.length}/10 chữ số).`;
-      } else if (value.length >= 10) {
+        text = `MSSV phải có đúng 10 chữ số (hiện có ${value.length}/10 chữ số).`;
+      } else if (value.length === 10) {
         state = 'success';
         icon = 'fa-circle-check';
-        text = `MSSV hợp lệ (${value.length} chữ số).`;
+        text = `MSSV hợp lệ (10/10 chữ số).`;
       }
 
       studentNumberHintEl.className = `field-hint${state ? ` ${state}` : ''}`;
@@ -1227,9 +1227,9 @@
         }
       });
       studentNumberInputEl.addEventListener('input', () => {
-        const digitsOnly = studentNumberInputEl.value.replace(/\D+/g, '');
-        const hadNonDigit = studentNumberInputEl.value !== digitsOnly;
-        if (hadNonDigit) {
+        const digitsOnly = studentNumberInputEl.value.replace(/\D+/g, '').slice(0, 10);
+        const hadNonDigit = /[^\d]/.test(studentNumberInputEl.value);
+        if (studentNumberInputEl.value !== digitsOnly) {
           studentNumberInputEl.value = digitsOnly;
         }
         updateStudentNumberHint({ rejectedNonDigit: hadNonDigit });
@@ -1254,8 +1254,8 @@
         showAuthMessage('Chỉ sinh viên có thể tự đăng ký. Tài khoản khác do quản trị viên cấp.');
         return;
       }
-      if (mode === 'register' && role === 'student' && !/^\d{10,32}$/.test(payload.studentNumber)) {
-        showAuthMessage('MSSV chỉ được nhập chữ số và phải có ít nhất 10 chữ số.');
+      if (mode === 'register' && role === 'student' && !/^\d{10}$/.test(payload.studentNumber)) {
+        showAuthMessage('MSSV chỉ được nhập chữ số và phải có đúng 10 chữ số.');
         studentNumberInputEl?.focus();
         return;
       }
