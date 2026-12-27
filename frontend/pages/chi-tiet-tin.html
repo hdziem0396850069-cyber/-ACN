@@ -51,11 +51,14 @@
       admin: { label: 'Quản trị viên', href: 'admin.html', btn: 'Về trang Quản trị' }
     };
     const roleInfo = rolePortalMap[userRole] || null;
-    const matchedCompany = (typeof CONG_TY !== 'undefined' && Array.isArray(CONG_TY))
-      ? CONG_TY.find(c => String(c.Ten || c.TenDoanhNghiep || '').trim().toLowerCase() === String(job.TenDoanhNghiep || '').trim().toLowerCase())
+    const matchedCompany = (typeof DOANH_NGHIEP !== 'undefined' && Array.isArray(DOANH_NGHIEP))
+      ? DOANH_NGHIEP.find(c =>
+          (job.MaDoanhNghiep && c.MaDoanhNghiep === job.MaDoanhNghiep) ||
+          String(c.TenDoanhNghiep || '').trim().toLowerCase() === String(job.TenDoanhNghiep || '').trim().toLowerCase()
+        )
       : null;
-    const companyFanpage = job.LinkFanpage || matchedCompany?.LinkFanpage || '';
-    const companyWebsite = job.LinkWebsite || matchedCompany?.LinkWebsite || '';
+    const companyFanpage = job.LinkFanpage || matchedCompany?.LinkFanpage || `https://www.facebook.com/search/top/?q=${encodeURIComponent(job.TenDoanhNghiep || '')}`;
+    const companyWebsite = job.LinkWebsite || matchedCompany?.LinkWebsite || `https://www.google.com/search?q=${encodeURIComponent(job.TenDoanhNghiep || '')}`;
 
     document.getElementById('detail-container').innerHTML = `
       <div class="detail-layout">
@@ -143,10 +146,9 @@
             <h4>Về công ty</h4>
             <img src="${escapeHTML(jobLogo)}" style="width:48px;height:48px;border-radius:8px;margin:8px 0;" alt="">
             <p><strong>${escapeHTML(job.TenDoanhNghiep)}</strong></p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
-              ${companyFanpage ? `<a href="${escapeHTML(companyFanpage)}" target="_blank" rel="noopener noreferrer" class="link-more"><i class="fab fa-facebook"></i> Fanpage</a>` : ''}
-              ${companyWebsite ? `<a href="${escapeHTML(companyWebsite)}" target="_blank" rel="noopener noreferrer" class="link-more"><i class="fas fa-globe"></i> Website</a>` : ''}
-              ${!companyFanpage && !companyWebsite ? `<a href="cong-ty.html" class="link-more">Fanpage & Website</a>` : ''}
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;">
+              <a href="${escapeHTML(companyFanpage)}" target="_blank" rel="noopener noreferrer" class="link-more"><i class="fab fa-facebook"></i> Fanpage</a>
+              <a href="${escapeHTML(companyWebsite)}" target="_blank" rel="noopener noreferrer" class="link-more"><i class="fas fa-globe"></i> Website</a>
             </div>
           </div>
         </aside>
