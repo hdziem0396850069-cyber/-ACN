@@ -3486,7 +3486,8 @@
     if (!location.pathname.endsWith('/hutech-it-pro.html')) return;
     let user;
     try { user = JSON.parse(localStorage.getItem('HUTECH IT_user')); } catch { user = null; }
-    $('#lecturerAccountName').textContent = 'Giảng viên';
+    const lecturerNameEl = $('#lecturerAccountName');
+    if (lecturerNameEl) lecturerNameEl.textContent = 'Giảng viên';
     $('#lecturerAccountEmail').textContent = user.email;
     $('#lecturerLogout').addEventListener('click', () => {
       localStorage.removeItem('HUTECH IT_user');
