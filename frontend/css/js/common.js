@@ -673,7 +673,7 @@ if (document.readyState === 'loading') {
     'doanh-nghiep.html': ['employer'],
     'dang-tin.html': ['employer'],
     'hutech-it-pro.html': ['lecturer'],
-    'danh-gia-thuc-tap.html': ['lecturer'],
+    'danh-gia-thuc-tap.html': ['employer', 'lecturer'],
     'admin.html': ['admin'],
     'thong-bao.html': ['student', 'employer', 'lecturer', 'admin'],
     'chat.html': ['student', 'employer', 'lecturer', 'admin']
