@@ -40,7 +40,7 @@ const REMEMBER_SESSION_DAYS = 30;
 const ROLES = new Set(['student', 'employer', 'lecturer', 'admin']);
 const STUDENT_NUMBER_PATTERN = /^\d{10,32}$/;
 const DEMO_ACCOUNTS = [
-  { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'Công ty ABC', previousName: 'Nhà tuyển dụng' },
+  { role: 'employer', email: 'nhatuyendung@gmail.com', name: 'Doanh nghiệp', previousNames: ['Nhà tuyển dụng', 'Công ty ABC'] },
   { role: 'lecturer', email: 'giangvien@gmail.com', name: 'Nguyễn Văn An', previousName: 'Giảng viên' },
   { role: 'admin', email: 'admin@gmail.com', name: 'Admin' }
 ];
@@ -295,7 +295,10 @@ function createApp(options = {}) {
       const existing = db.prepare('SELECT id, name FROM users WHERE email = ?').get(account.email);
       if (!existing) {
         createUser(db, { ...account, password: demoPassword, allowWeakPassword: true });
-      } else if (account.previousName && existing.name === account.previousName) {
+      } else if (
+        (account.previousName && existing.name === account.previousName) ||
+        (Array.isArray(account.previousNames) && account.previousNames.includes(existing.name))
+      ) {
         db.prepare('UPDATE users SET name = ? WHERE id = ?').run(account.name, existing.id);
       }
     }
