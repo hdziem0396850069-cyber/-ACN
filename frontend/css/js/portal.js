@@ -2468,51 +2468,21 @@
       return hasPersonalDetails(record) ? 2 : 1;
     };
 
-    const candidates = [];
-    const pushCandidate = record => {
-      if (isProfileRecord(record)) candidates.push(record);
-    };
-    pushCandidate(read(PORTAL_KEYS.profile, null));
-    if (profileKey !== PORTAL_KEYS.profile) {
-      pushCandidate(read(profileKey, null));
-    }
-    try {
-      const prefix = `${PORTAL_KEYS.profile}.`;
-      for (let i = 0; i < localStorage.length; i += 1) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) {
-          pushCandidate(read(k, null));
-        }
+    const activeUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('HUTECH IT_user') || sessionStorage.getItem('HUTECH IT_user') || 'null');
+      } catch {
+        return null;
       }
-    } catch { /* ignore storage scan error */ }
+    })();
 
-    let state = {};
-    if (candidates.length) {
-      candidates.sort((a, b) => getProfileScore(b) - getProfileScore(a));
-      state = { ...candidates[0] };
-      // Preserve GPS location if it was saved in another record
-      if (!state['Chỗ ở hiện tại']) {
-        const withLoc = candidates.find(c => c['Chỗ ở hiện tại']);
-        if (withLoc) state['Chỗ ở hiện tại'] = withLoc['Chỗ ở hiện tại'];
-      }
-    }
+    const savedForUser = read(profileKey, null);
+    let state = isProfileRecord(savedForUser) ? { ...savedForUser } : {};
 
     const saveProfileState = () => {
       const currentKey = getActiveProfileKey();
-      const latestShared = read(PORTAL_KEYS.profile, null);
-      if (!state['Chỗ ở hiện tại'] && latestShared?.['Chỗ ở hiện tại']) {
-        state['Chỗ ở hiện tại'] = latestShared['Chỗ ở hiện tại'];
-      }
       state._updatedAt = Date.now();
-      write(PORTAL_KEYS.profile, state);
-      if (currentKey !== PORTAL_KEYS.profile) {
-        write(currentKey, state);
-      }
-      const editedEmail = String(state?.['Thông tin cá nhân']?.email || '').trim().toLowerCase();
-      if (editedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editedEmail)) {
-        const emailKey = `${PORTAL_KEYS.profile}.${encodeURIComponent(editedEmail)}`;
-        if (emailKey !== currentKey) write(emailKey, state);
-      }
+      write(currentKey, state);
     };
 
     const updateAvatar = (card, fullName) => {
@@ -2583,29 +2553,55 @@
         });
       });
     });
-    if (Object.keys(state).length) {
+    const applyUserToProfileCards = (userObj) => {
       cards.forEach(card => {
         const heading = $('.card-header h3', card)?.textContent.replace(/^[^\p{L}]*/u, '').trim();
         const saved = state[heading];
-        if (!saved) return;
-        if (heading === 'Thông tin cá nhân' || heading === 'Nguyện vọng thực tập') {
+        if (heading === 'Thông tin cá nhân') {
+          const displayName = saved?.fullName || userObj?.name || 'Sinh viên';
+          const displayMssv = saved?.mssv || userObj?.studentNumber || userObj?.student_number || 'Chưa cập nhật';
+          const displayEmail = saved?.email || userObj?.email || 'Chưa cập nhật';
+          const nameEl = $('.profile-avatar-row h2', card);
+          const mssvEl = $('.profile-avatar-row .mssv', card);
+          const emailEl = $('.profile-avatar-row .email', card);
+          if (nameEl) nameEl.textContent = displayName;
+          updateAvatar(card, displayName);
+          if (mssvEl) mssvEl.textContent = `MSSV: ${displayMssv}`;
+          if (emailEl) emailEl.innerHTML = `<i class="fas fa-envelope"></i> ${escapeHtml(displayEmail)}`;
           $$('.info-row', card).forEach((row, index) => {
-            if (saved[`field${index}`]) $('strong', row).textContent = saved[`field${index}`];
+            const val = saved?.[`field${index}`];
+            $('strong', row).textContent = val && val.trim() ? val : 'Chưa cập nhật';
           });
-          if (saved.fullName) {
-            $('.profile-avatar-row h2', card).textContent = saved.fullName;
-            updateAvatar(card, saved.fullName);
-          }
-          if (saved.mssv && $('.profile-avatar-row .mssv', card)) {
-            $('.profile-avatar-row .mssv', card).textContent = `MSSV: ${saved.mssv.trim()}`;
-          }
-          if (saved.email) $('.profile-avatar-row .email', card).innerHTML = `<i class="fas fa-envelope"></i> ${escapeHtml(saved.email)}`;
+        } else if (heading === 'Nguyện vọng thực tập') {
+          $$('.info-row', card).forEach((row, index) => {
+            const val = saved?.[`field${index}`];
+            if (val && val.trim()) {
+              $('strong', row).textContent = val;
+            } else if (!saved) {
+              $('strong', row).textContent = 'Chưa cập nhật';
+            }
+          });
         } else if (Array.isArray(saved)) {
           const list = $('.skill-tags, .project-list, .simple-list', card);
           if (list) renderItems(list, saved);
         }
       });
-    }
+    };
+
+    applyUserToProfileCards(activeUser);
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data?.user) {
+          const serverKey = data.user.email
+            ? `${PORTAL_KEYS.profile}.${encodeURIComponent(String(data.user.email).trim().toLowerCase())}`
+            : profileKey;
+          const serverSaved = read(serverKey, null);
+          if (isProfileRecord(serverSaved)) state = { ...serverSaved };
+          applyUserToProfileCards(data.user);
+        }
+      })
+      .catch(() => {});
   }
 
   function initCVs() {
