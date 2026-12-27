@@ -26,18 +26,19 @@
       : '';
   }
 
-  function getActiveCvsKey() {
+  function getActiveCvsKey(userObj = null) {
     try {
-      const user = JSON.parse(localStorage.getItem('HUTECH IT_user') || sessionStorage.getItem('HUTECH IT_user') || 'null');
+      const user = userObj || JSON.parse(localStorage.getItem('HUTECH IT_user') || sessionStorage.getItem('HUTECH IT_user') || 'null');
       const identity = String(user?.email || user?.id || '').trim().toLowerCase();
       if (identity) return `${PORTAL_KEYS.cvs}.${encodeURIComponent(identity)}`;
     } catch { /* ignore */ }
-    return PORTAL_KEYS.cvs;
+    return '';
   }
 
   function saveUploadedCvToLibrary(cvFileName, cvFileType, cvFileData) {
     if (!cvFileName) return;
     const key = getActiveCvsKey();
+    if (!key) return;
     const list = read(key, []);
     const cleanName = String(cvFileName).replace(/\.[^.]+$/, '').trim() || cvFileName;
     const ext = (cvFileType || String(cvFileName).split('.').pop() || 'PDF').toUpperCase();
@@ -2869,10 +2870,11 @@
     ];
     window.SAMPLE_CV_TEMPLATES = SAMPLE_CV_TEMPLATES;
 
-    const cvsKey = getActiveCvsKey();
-    let cvs = read(cvsKey, []);
+    let cvsKey = getActiveCvsKey();
+    let cvs = cvsKey ? read(cvsKey, []) : [];
     if (!Array.isArray(cvs)) cvs = [];
     const saveCvs = () => {
+      if (!cvsKey) return;
       try { write(cvsKey, cvs); } catch { /* ignore quota error */ }
     };
     const upload = document.createElement('input');
@@ -3176,6 +3178,20 @@
       render();
     });
     render();
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (!data?.user) return;
+        try { localStorage.setItem('HUTECH IT_user', JSON.stringify(data.user)); } catch {}
+        const freshKey = getActiveCvsKey(data.user);
+        if (freshKey && freshKey !== cvsKey) {
+          cvsKey = freshKey;
+          const freshList = read(cvsKey, []);
+          cvs = Array.isArray(freshList) ? freshList : [];
+          render();
+        }
+      })
+      .catch(() => {});
   }
 
   function initNotifications() {
@@ -3215,6 +3231,20 @@
       render();
     });
     render();
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (!data?.user) return;
+        try { localStorage.setItem('HUTECH IT_user', JSON.stringify(data.user)); } catch {}
+        const freshKey = getActiveCvsKey(data.user);
+        if (freshKey && freshKey !== cvsKey) {
+          cvsKey = freshKey;
+          const freshList = read(cvsKey, []);
+          cvs = Array.isArray(freshList) ? freshList : [];
+          render();
+        }
+      })
+      .catch(() => {});
   }
 
   function initChat() {
